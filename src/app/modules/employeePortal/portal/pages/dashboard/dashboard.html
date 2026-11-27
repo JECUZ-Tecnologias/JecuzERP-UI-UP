@@ -1,158 +1,544 @@
-﻿<div class="dashboard-container">
-  <!-- Métricas Principais -->
-  <div class="metrics-row">
-    <div class="metric-card" *ngFor="let m of metrics">
-      <div class="metric-icon {{ m.colorClass }}"><i class="bi {{ m.icon }}"></i></div>
-      <div class="metric-info">
-        <h3>{{ m.label }}</h3>
-        <div class="value">{{ m.value }}{{ m.suffix }}</div>
-        <div class="metric-trend {{ m.trendClass }}">
-          <i class="bi {{ m.trendIcon }}"></i> {{ m.trend }}
+﻿<div class="dashboard-wrapper">
+
+  <!-- ================= Cabeçalho ================= -->
+  <header class="dashboard-header">
+    <div class="greeting">
+      <h1>{{ greeting }}, {{ userName }}!</h1>
+      <p>{{ clockDate }} · Acompanhe a sua assiduidade, férias, remuneração e pedidos num só lugar.</p>
+    </div>
+
+    <div class="header-tools">
+      <!-- Pesquisa em todas as páginas do portal -->
+      <div class="search-wrap">
+        <label class="search-box">
+          <i class="bi bi-search"></i>
+          <input
+            type="search"
+            placeholder="Pesquisar no portal..."
+            aria-label="Pesquisar no portal"
+            autocomplete="off"
+            [value]="searchTerm"
+            (input)="onSearch($any($event.target).value)"
+            (focus)="searchOpen = true"
+            (keydown.escape)="clearSearch()"
+          />
+        </label>
+
+        @if (searchOpen && searchTerm.trim()) {
+          <ul class="search-results" role="listbox">
+            @for (r of searchResults; track r.route) {
+              <li>
+                <a [routerLink]="r.route" (click)="clearSearch()">
+                  <span>{{ r.label }}</span>
+                  <small>{{ r.group }}</small>
+                </a>
+              </li>
+            } @empty {
+              <li class="empty">Nenhum resultado para "{{ searchTerm }}"</li>
+            }
+          </ul>
+        }
+      </div>
+
+      <a routerLink="/portal/notifications" class="icon-btn" aria-label="Notificações">
+        <i class="bi bi-bell"></i>
+        @if (notificationsCount > 0) {
+          <span class="badge">{{ notificationsCount }}</span>
+        }
+      </a>
+    </div>
+  </header>
+
+  <div class="overview-bar">
+    <h2>Visão Geral</h2>
+    <div class="overview-actions">
+      <a routerLink="/portal/helpdesk/new" class="btn-secondary">Abrir Atendimento</a>
+      <a routerLink="/portal/requests/new" class="btn-primary">+ Novo Pedido</a>
+    </div>
+  </div>
+
+  <!-- ================= KPIs (clicáveis) ================= -->
+  <section class="kpi-row" aria-label="Indicadores">
+    @for (kpi of kpis; track kpi.label) {
+      <a class="kpi-card" [routerLink]="kpi.route">
+        <div class="kpi-ring" [ngClass]="kpi.color" [style.--p]="kpi.progress">
+          <i class="bi" [ngClass]="kpi.icon"></i>
+        </div>
+        <div class="kpi-info">
+          <span class="value">{{ kpi.value }}</span>
+          <span class="label">{{ kpi.label }}</span>
+          <span class="kpi-hint">{{ kpi.hint }}</span>
+        </div>
+      </a>
+    }
+  </section>
+
+  <!-- ================= Acesso rápido ================= -->
+  <section class="quick-row" aria-label="Acesso rápido">
+    @for (q of quickLinks; track q.route) {
+      <a class="quick-tile" [routerLink]="q.route">
+        <span class="q-icon"><i class="bi" [ngClass]="q.icon"></i></span>
+        <span class="q-label">{{ q.label }}</span>
+      </a>
+    }
+  </section>
+
+  <!-- ================= Linha: Salário + Desempenho ================= -->
+  <div class="charts-row-1">
+
+    <!-- Evolução Salarial -->
+    <section class="card chart-card-lg">
+      <div class="card-header">
+        <div class="title-group">
+          <a routerLink="/portal/payments/salary" class="select-pill link">
+            Evolução Salarial <i class="bi bi-arrow-up-right"></i>
+          </a>
+        </div>
+        <div class="header-actions">
+          <span class="sort-label">Período</span>
+          <select class="select-pill small" aria-label="Período da evolução salarial" (change)="setSalaryRange($any($event.target).value)">
+            @for (o of rangeOptions; track o) {
+              <option [value]="o" [selected]="o === salaryRange">Últimos {{ o }} anos</option>
+            }
+          </select>
+          <button type="button" class="btn-icon" aria-label="Transferir gráfico" (click)="downloadChart('salary')">
+            <i class="bi bi-download"></i>
+          </button>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- Gráficos Principais -->
-  <div class="main-grid">
-    <div class="card">
-      <div class="card-header">
-        <h2>Distribuição do Tempo</h2>
-        <select><option>Este Mês</option><option>Mês Passado</option></select>
-      </div>
-      <div class="chart-wrapper chart-small">
-        <canvas #timeDonut></canvas>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-header">
-        <h2>Desempenho Mensal</h2>
-        <select><option>2026</option><option>2025</option></select>
-      </div>
-      <div class="chart-wrapper chart-small">
-        <canvas #performanceBar></canvas>
-      </div>
-    </div>
-  </div>
+      <div class="chart-container">
+        <canvas #salaryLine role="img" aria-label="Gráfico de linhas da evolução salarial por ano"></canvas>
 
-  <!-- Gauges -->
-  <div class="gauges-row">
-    <div class="gauge-card card">
-      <span class="gauge-label" style="background: linear-gradient(135deg, #10B981, #34D399);">Excelente</span>
-      <h3>Assiduidade</h3>
-      <div class="gauge-chart"><canvas #attendanceGauge></canvas></div>
-      <p class="gauge-desc">98%</p>
-    </div>
-    <div class="gauge-card card">
-      <span class="gauge-label" style="background: linear-gradient(135deg, #F59E0B, #FBBF24);">Em Progresso</span>
-      <h3>Metas Atingidas</h3>
-      <div class="gauge-chart"><canvas #goalsGauge></canvas></div>
-      <p class="gauge-desc">75%</p>
-    </div>
-    <div class="gauge-card card">
-      <span class="gauge-label" style="background: linear-gradient(135deg, #1E56A0, #2A63B0);">Completo</span>
-      <h3>Perfil</h3>
-      <div class="gauge-chart"><canvas #profileGauge></canvas></div>
-      <p class="gauge-desc">90%</p>
-    </div>
-    <div class="gauge-card card">
-      <span class="gauge-label" style="background: linear-gradient(135deg, #8B5CF6, #A78BFA);">Em Curso</span>
-      <h3>Formações</h3>
-      <div class="gauge-chart"><canvas #trainingGauge></canvas></div>
-      <p class="gauge-desc">40%</p>
-    </div>
-  </div>
+        @if (salaryMarker; as m) {
+          <span class="marker-line" [style.left.px]="m.x" [style.top.px]="m.y" [style.height.px]="m.bottom - m.y"></span>
 
-  <!-- Widgets Secundários -->
-  <div class="widgets-row">
-    <div class="mini-widget">
-      <div class="widget-icon icon-blue"><i class="bi bi-megaphone"></i></div>
-      <div class="widget-info"><h4>Comunicados</h4><p>3 novos esta semana</p></div>
-    </div>
-    <div class="mini-widget">
-      <div class="widget-icon icon-cyan"><i class="bi bi-people"></i></div>
-      <div class="widget-info"><h4>Equipa</h4><p>8 colegas no departamento</p></div>
-    </div>
-    <div class="mini-widget">
-      <div class="widget-icon icon-green"><i class="bi bi-folder2-open"></i></div>
-      <div class="widget-info"><h4>Documentos</h4><p>5 para revisar</p></div>
-    </div>
-    <div class="mini-widget">
-      <div class="widget-icon icon-purple"><i class="bi bi-headset"></i></div>
-      <div class="widget-info"><h4>Atendimento</h4><p>1 ticket aberto</p></div>
-    </div>
-  </div>
-
-  <!-- Atividades Recentes e Próximos Eventos -->
-  <div class="info-row">
-    <div class="card activities-card">
-      <div class="card-header"><h2>Atividades Recentes</h2></div>
-      <ul class="activity-list">
-        <li *ngFor="let act of activities">
-          <i class="bi {{ act.icon }} activity-icon {{ act.iconBg }}"></i>
-          <div class="activity-text">
-            <span>{{ act.text }}</span>
-            <small>{{ act.time }}</small>
+          <div class="floating-tooltip" [style.left.px]="m.x">
+            <span class="year">{{ salaryTip.year }}</span>
+            <div class="data-grid">
+              <div class="data"><span class="dot blue"></span> Bruto: {{ salaryTip.gross }}k</div>
+              <div class="data"><span class="dot aqua"></span> Líquido: {{ salaryTip.net }}k</div>
+              <div class="data"><span class="dot sky"></span> Descontos: {{ salaryTip.ded }}k</div>
+            </div>
           </div>
-        </li>
-      </ul>
-    </div>
-    <div class="card events-card">
-      <div class="card-header"><h2>Próximos Eventos</h2></div>
-      <ul class="event-list">
-        <li *ngFor="let ev of upcomingEvents">
-          <span class="event-dot {{ ev.color }}"></span>
-          <div class="event-info">
-            <strong>{{ ev.title }}</strong>
-            <small>{{ ev.date }}</small>
-          </div>
-        </li>
-      </ul>
-    </div>
-  </div>
+        }
+      </div>
 
-  <!-- Tabela de Solicitações com alternância Lista/Grid -->
-  <div class="card table-card">
-    <div class="card-header">
-      <h2>Últimas Solicitações</h2>
-      <div class="view-toggle">
-        <button class="view-btn" [class.active]="viewMode === 'list'" (click)="setViewMode('list')" title="Visualização em Lista">
-          <i class="bi bi-list-ul"></i>
-        </button>
-        <button class="view-btn" [class.active]="viewMode === 'grid'" (click)="setViewMode('grid')" title="Visualização em Grid">
-          <i class="bi bi-grid-3x3-gap"></i>
+      <!-- Legenda clicável: mostra/esconde séries -->
+      <ul class="chart-legend" aria-label="Legenda do gráfico">
+        @for (s of salarySeries; track s.key; let i = $index) {
+          <li>
+            <button type="button" class="legend-toggle" [class.off]="!s.visible" [attr.aria-pressed]="s.visible" (click)="toggleSalarySeries(i)">
+              <span class="dot" [ngClass]="s.color"></span>
+              <span class="legend-label">{{ s.label }}</span>
+              <strong>{{ salaryValue(s.key) }}k</strong>
+            </button>
+          </li>
+        }
+        <li class="unit-note">Valores em milhares (k) · {{ salaryPeriodLabel }} · clique no gráfico para escolher o ano</li>
+      </ul>
+
+      <nav class="chip-row" aria-label="Remuneração">
+        @for (l of salaryLinks; track l.route) {
+          <a class="chip" [routerLink]="l.route">{{ l.label }}</a>
+        }
+      </nav>
+    </section>
+
+    <!-- Avaliação de Desempenho -->
+    <section class="card chart-card-sm">
+      <div class="card-header">
+        <h2>Avaliação de Desempenho</h2>
+        <button type="button" class="btn-icon" aria-label="Transferir gráfico" (click)="downloadChart('gauge')">
+          <i class="bi bi-download"></i>
         </button>
       </div>
-    </div>
-
-    <!-- MODO LISTA -->
-    <div class="table-wrapper" *ngIf="viewMode === 'list'">
-      <table class="data-table">
-        <thead>
-          <tr><th>Tipo</th><th>Data</th><th>Status</th><th>Ação</th></tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let req of recentRequests">
-            <td><i class="bi {{ req.icon }}" [style.color]="req.color"></i> {{ req.type }}</td>
-            <td>{{ req.date }}</td>
-            <td><span class="status-badge {{ req.statusClass }}">{{ req.status }}</span></td>
-            <td><a href="#" class="table-link">{{ req.action }}</a></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <!-- MODO GRID -->
-    <div class="grid-wrapper" *ngIf="viewMode === 'grid'">
-      <div class="request-card" *ngFor="let req of recentRequests">
-        <div class="request-card-header">
-          <i class="bi {{ req.icon }}" [style.color]="req.color"></i>
-          <span class="status-badge {{ req.statusClass }}">{{ req.status }}</span>
+      <div class="gauge-container">
+        <canvas #performanceGauge role="img" [attr.aria-label]="'Medidor de desempenho: ' + performanceScore + ' por cento'"></canvas>
+        <div class="gauge-center">
+          <span class="thumb"><i class="bi bi-trophy"></i></span>
+          <span class="value">{{ performanceScore }}%</span>
         </div>
-        <h3>{{ req.type }}</h3>
-        <p class="request-date"><i class="bi bi-calendar3"></i> {{ req.date }}</p>
-        <a href="#" class="table-link">{{ req.action }}</a>
       </div>
-    </div>
+      <div class="gauge-labels">
+        <span>0%</span>
+        <span>100%</span>
+      </div>
+
+      <div class="gauge-footer">
+        <span class="level-badge">{{ performanceLevel }}</span>
+        <span class="delta" [class.negative]="performanceDelta < 0">
+          <i class="bi" [ngClass]="performanceDelta >= 0 ? 'bi-arrow-up-right' : 'bi-arrow-down-right'"></i>
+          {{ performanceDelta >= 0 ? '+' : '' }}{{ performanceDelta }} p.p. vs. ciclo anterior
+        </span>
+      </div>
+      <a routerLink="/portal/evaluations" class="card-link">Ver avaliações de desempenho <i class="bi bi-arrow-right"></i></a>
+    </section>
   </div>
+
+  <!-- ================= Linha: Ponto + Assiduidade ================= -->
+  <div class="charts-row-2">
+
+    <!-- Ponto em tempo real -->
+    <section class="card ponto-card">
+      <div class="card-header">
+        <h2>Ponto</h2>
+        <a routerLink="/portal/attendance/time" class="card-link inline">Abrir <i class="bi bi-arrow-up-right"></i></a>
+      </div>
+
+      <div class="clock">
+        <span class="clock-time">{{ clockTime }}</span>
+        <span class="clock-date">{{ clockDate }}</span>
+      </div>
+
+      <div class="ponto-status" [class.in]="clockedIn">
+        <span class="status-dot"></span>
+        {{ clockedIn ? 'Em serviço' : 'Fora de serviço' }}
+      </div>
+
+      <button type="button" class="btn-punch" [class.out]="clockedIn" (click)="togglePunch()">
+        <i class="bi" [ngClass]="clockedIn ? 'bi-box-arrow-right' : 'bi-box-arrow-in-right'"></i>
+        {{ clockedIn ? 'Registar Saída' : 'Registar Entrada' }}
+      </button>
+
+      <div class="ponto-stats">
+        <div class="footer-stat">
+          <span class="footer-label">Horário previsto</span>
+          <strong>{{ scheduleLabel }}</strong>
+        </div>
+        <div class="footer-stat">
+          <span class="footer-label">Trabalhado hoje</span>
+          <strong>{{ workedLabel }}</strong>
+        </div>
+      </div>
+
+      <ul class="punch-list" aria-label="Registos de hoje">
+        @for (p of recentPunches; track p.time.getTime()) {
+          <li>
+            <span class="punch-type" [class.out]="p.type === 'Saída'">{{ p.type }}</span>
+            <span>{{ formatTime(p.time) }}</span>
+          </li>
+        } @empty {
+          <li class="empty">Ainda sem registos hoje</li>
+        }
+      </ul>
+    </section>
+
+    <!-- Assiduidade -->
+    <section class="card chart-card-md">
+      <div class="card-header">
+        <div class="title-group">
+          <a routerLink="/portal/attendance/time-history" class="select-pill link">
+            Minha Assiduidade <i class="bi bi-arrow-up-right"></i>
+          </a>
+        </div>
+        <div class="header-actions">
+          <span class="sort-label">Período</span>
+          <select class="select-pill small" aria-label="Período da assiduidade" (change)="setAttendanceRange($any($event.target).value)">
+            @for (o of monthRangeOptions; track o) {
+              <option [value]="o" [selected]="o === attendanceRange">Últimos {{ o }} meses</option>
+            }
+          </select>
+          <button type="button" class="btn-icon" aria-label="Transferir gráfico" (click)="downloadChart('attendance')">
+            <i class="bi bi-download"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <canvas #attendanceBar role="img" aria-label="Gráfico de barras com dias trabalhados e faltas por mês"></canvas>
+
+        @if (attendanceMarker; as m) {
+          <span class="marker-line" [style.left.px]="m.x" [style.top.px]="m.y" [style.height.px]="m.bottom - m.y"></span>
+          <span class="marker-dot" [style.left.px]="m.x" [style.top.px]="m.y"></span>
+
+          <div class="floating-tooltip with-ring" [style.left.px]="m.x">
+            <div class="tip-text">
+              <span class="year">{{ attendanceTip.month }}</span>
+              <div class="data"><span class="dot blue"></span> Trabalhados: {{ attendanceTip.worked }}</div>
+              <div class="data"><span class="dot sky"></span> Faltas/ausências: {{ attendanceTip.absent }}</div>
+            </div>
+            <div class="mini-ring" [style.--p]="attendanceTip.rate" title="Taxa de presença">
+              <span>{{ attendanceTip.rate }}%</span>
+            </div>
+          </div>
+        }
+      </div>
+
+      <ul class="chart-legend" aria-label="Legenda do gráfico">
+        @for (s of attendanceSeries; track s.key; let i = $index) {
+          <li>
+            <button type="button" class="legend-toggle" [class.off]="!s.visible" [attr.aria-pressed]="s.visible" (click)="toggleAttendanceSeries(i)">
+              <span class="dot" [ngClass]="s.color"></span>
+              <span class="legend-label">{{ s.label }}</span>
+              <strong>{{ attendanceValue(s.key) }}</strong>
+            </button>
+          </li>
+        }
+        <li class="unit-note">{{ attendancePeriodLabel }} · clique numa barra para ver o mês</li>
+      </ul>
+
+      <nav class="chip-row" aria-label="Assiduidade">
+        @for (l of attendanceLinks; track l.route) {
+          <a class="chip" [routerLink]="l.route">{{ l.label }}</a>
+        }
+      </nav>
+    </section>
+  </div>
+
+  <!-- ================= Linha: Objetivos + Formações + Férias ================= -->
+  <div class="triple-row">
+
+    <!-- Objetivos -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Objetivos</h2>
+        <a routerLink="/portal/evaluations/objectives" class="card-link inline">Ver todos <i class="bi bi-arrow-up-right"></i></a>
+      </div>
+
+      <div class="team-list">
+        @for (o of objectives; track o.name) {
+          <a class="progress-row" routerLink="/portal/evaluations/objectives">
+            <div class="team-head">
+              <span class="team-name">{{ o.name }}</span>
+              <span class="team-value">{{ o.value }}%</span>
+            </div>
+            <div class="team-track" role="progressbar" [attr.aria-valuenow]="o.value" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="o.name">
+              <div class="team-fill" [ngClass]="o.color" [style.width.%]="o.value"></div>
+            </div>
+            <small class="row-meta">Prazo: {{ o.due }}</small>
+          </a>
+        }
+      </div>
+
+      <div class="card-footer">
+        <div class="footer-stat">
+          <span class="footer-label">Progresso médio</span>
+          <strong>{{ objectivesAverage }}%</strong>
+        </div>
+        <nav class="chip-row tight" aria-label="Carreira">
+          @for (l of careerLinks; track l.route) {
+            <a class="chip" [routerLink]="l.route">{{ l.label }}</a>
+          }
+        </nav>
+      </div>
+    </section>
+
+    <!-- Formações em curso -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Formações em Curso</h2>
+        <a routerLink="/portal/training/in-progress" class="card-link inline">Ver todas <i class="bi bi-arrow-up-right"></i></a>
+      </div>
+
+      <div class="team-list">
+        @for (t of trainings; track t.title) {
+          <a class="progress-row" routerLink="/portal/training/in-progress">
+            <div class="team-head">
+              <span class="team-name">{{ t.title }}</span>
+              <span class="team-value">{{ t.value }}%</span>
+            </div>
+            <div class="team-track" role="progressbar" [attr.aria-valuenow]="t.value" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="t.title">
+              <div class="team-fill" [ngClass]="t.color" [style.width.%]="t.value"></div>
+            </div>
+          </a>
+        }
+      </div>
+
+      <div class="card-footer">
+        <div class="footer-stat">
+          <span class="footer-label">Concluídas</span>
+          <strong>{{ completedTrainings }}</strong>
+        </div>
+        <nav class="chip-row tight" aria-label="Formação">
+          @for (l of trainingLinks; track l.route) {
+            <a class="chip" [routerLink]="l.route">{{ l.label }}</a>
+          }
+        </nav>
+      </div>
+    </section>
+
+    <!-- Férias -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Férias e Licenças</h2>
+        <a routerLink="/portal/vacation/mine" class="card-link inline">Minhas férias <i class="bi bi-arrow-up-right"></i></a>
+      </div>
+
+      <div class="vacation-body">
+        <div class="big-ring" [style.--p]="vacationProgress">
+          <div class="big-ring-inner">
+            <strong>{{ vacationBalance }}</strong>
+            <span>dias livres</span>
+          </div>
+        </div>
+        <div class="vacation-info">
+          <div class="footer-stat">
+            <span class="footer-label">Já gozados</span>
+            <strong>{{ vacation.taken }} de {{ vacation.total }} dias</strong>
+          </div>
+          <div class="footer-stat">
+            <span class="footer-label">Próximas férias</span>
+            <strong>{{ vacation.next }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <a routerLink="/portal/vacation/request" class="btn-primary block">Solicitar Férias</a>
+
+      <nav class="chip-row" aria-label="Férias">
+        @for (l of vacationLinks; track l.route) {
+          <a class="chip" [routerLink]="l.route">{{ l.label }}</a>
+        }
+      </nav>
+    </section>
+  </div>
+
+  <!-- ================= Linha: Comunicação + Equipa ================= -->
+  <div class="charts-row-3">
+
+    <!-- Comunicação (tabs reativas) -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Comunicação</h2>
+        <a [routerLink]="activeCommRoute" class="card-link inline">Ver todos <i class="bi bi-arrow-up-right"></i></a>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Comunicação">
+        @for (t of commTabs; track t.key) {
+          <button
+            type="button"
+            role="tab"
+            class="tab"
+            [class.active]="activeCommTab === t.key"
+            [attr.aria-selected]="activeCommTab === t.key"
+            (click)="setCommTab(t.key)"
+          >
+            {{ t.label }}
+          </button>
+        }
+      </div>
+
+      <ul class="news-list">
+        @for (item of commItems; track item.title) {
+          <li>
+            <a [routerLink]="activeCommRoute">
+              <span class="news-title">{{ item.title }}</span>
+              <span class="news-date">{{ item.date }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <!-- Minha Equipa -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Minha Equipa</h2>
+        <a routerLink="/portal/my-team" class="card-link inline">Ver equipa <i class="bi bi-arrow-up-right"></i></a>
+      </div>
+
+      <ul class="team-members">
+        @for (m of team; track m.name) {
+          <li>
+            <a routerLink="/portal/my-team">
+              <span class="avatar">{{ initials(m.name) }}</span>
+              <span class="member-info">
+                <strong>{{ m.name }}</strong>
+                <small>{{ m.role }}</small>
+              </span>
+              <span class="member-status" [ngClass]="m.status === 'Presente' ? 'on' : m.status === 'Férias' ? 'vac' : 'off'">{{ m.status }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+
+      <nav class="chip-row" aria-label="Organização">
+        <a class="chip" routerLink="/portal/employee-directory">Diretório</a>
+        <a class="chip" routerLink="/portal/organogram">Organograma</a>
+        <a class="chip" routerLink="/portal/vacation/team">Férias da Equipa</a>
+      </nav>
+    </section>
+  </div>
+
+  <!-- ================= Linha: Perfil + Benefícios + Serviços ================= -->
+  <div class="triple-row">
+
+    <!-- Perfil -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Meu Perfil</h2>
+        <a routerLink="/portal/profile/personal" class="card-link inline">Editar <i class="bi bi-arrow-up-right"></i></a>
+      </div>
+
+      <div class="profile-head">
+        <div class="mini-ring big" [style.--p]="profileCompletion"><span>{{ profileCompletion }}%</span></div>
+        <p>Perfil completo. Preencha as secções em falta para manter os seus dados atualizados.</p>
+      </div>
+
+      <ul class="check-list">
+        @for (s of profileSections; track s.route) {
+          <li>
+            <a [routerLink]="s.route">
+              <i class="bi" [ngClass]="s.done ? 'bi-check-circle-fill done' : 'bi-circle pending'"></i>
+              <span>{{ s.label }}</span>
+              <small>{{ s.done ? 'Completo' : 'Em falta' }}</small>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <!-- Benefícios -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Benefícios</h2>
+        <a routerLink="/portal/benefits/mine" class="card-link inline">Meus benefícios <i class="bi bi-arrow-up-right"></i></a>
+      </div>
+
+      <ul class="check-list">
+        @for (b of benefits; track b.name) {
+          <li>
+            <a routerLink="/portal/benefits/mine">
+              <span class="b-icon"><i class="bi" [ngClass]="b.icon"></i></span>
+              <span>{{ b.name }}</span>
+              <small class="status-chip" [class.available]="b.status !== 'Ativo'">{{ b.status }}</small>
+            </a>
+          </li>
+        }
+      </ul>
+
+      <nav class="chip-row" aria-label="Benefícios">
+        <a class="chip" routerLink="/portal/benefits/available">Disponíveis</a>
+        <a class="chip" routerLink="/portal/benefits/history">Histórico</a>
+      </nav>
+    </section>
+
+    <!-- Serviços -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Serviços</h2>
+        <a routerLink="/portal/helpdesk" class="card-link inline">Central de Ajuda <i class="bi bi-arrow-up-right"></i></a>
+      </div>
+
+      <ul class="check-list">
+        @for (s of services; track s.route) {
+          <li>
+            <a [routerLink]="s.route">
+              <span class="b-icon"><i class="bi" [ngClass]="s.icon"></i></span>
+              <span>{{ s.label }}</span>
+              <small class="count" [class.zero]="s.count === 0">{{ s.count }}</small>
+            </a>
+          </li>
+        }
+      </ul>
+
+      <nav class="chip-row" aria-label="Documentos">
+        <a class="chip" routerLink="/portal/documents/declarations">Declarações</a>
+        <a class="chip" routerLink="/portal/documents/certificates">Certificados</a>
+        <a class="chip" routerLink="/portal/requests/history">Histórico de Pedidos</a>
+      </nav>
+    </section>
+  </div>
+
 </div>
