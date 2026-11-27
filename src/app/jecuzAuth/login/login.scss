@@ -1,276 +1,429 @@
 @use 'sass:color';
-@use 'variables' as *;
 
-.login-wrapper {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+// Variáveis de Cor baseadas na imagem
+$bg-gradient-start: #52c8fa;
+$bg-gradient-mid: #1f77b4;
+$bg-gradient-end: #0d4c75;
+$card-bg: #f4f7f9;
+$text-white: #ffffff;
+$text-dark: #1a2b3c;
+$text-muted: #5a6e7f;
+$input-bg: #eef2f6;
+$brand-blue: #2a85c7;
+$brand-blue-dark: #1e6396;
+$error-color: #dc3545;
+$success-color: #10b981;
+
+.login-page {
+  position: relative;
   min-height: 100vh;
-  padding: 1rem;
-  background: linear-gradient(145deg, #e8edf2 0%, #dce2e8 100%);
-  font-family: "Inter", "Roboto", sans-serif;
-}
-
-.login-card {
-  width: 380px;
-  max-width: 100%;
-  padding: 2.5rem 2rem;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
-  text-align: center;
-  animation: fadeIn 0.5s ease-in-out;
-  transition: all 0.3s ease;
-
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
-  }
-}
-
-/* ===== LOGO ===== */
-.login-logo {
-  margin-bottom: 1.5rem;
-
-  img {
-    max-width: 180px;
-    height: auto;
-  }
-}
-
-/* ===== HEADER ===== */
-.header {
-  margin-bottom: 2rem;
-
-  h1 {
-    font-size: 1.6rem;
-    font-weight: 700;
-    color: $text-primary;
-    margin-bottom: 0.3rem;
-  }
-
-  p {
-    color: $text-secondary;
-    font-size: 0.95rem;
-  }
-}
-
-/* ===== INPUT ===== */
-.input-group {
   display: flex;
-  align-items: center;
-  flex-wrap: nowrap;
-  min-width: 0;
-  background: #f9fafc;
-  border: 1.5px solid #d1d5db;
-  border-radius: 10px;
-  padding: 0.75rem 0.9rem;
-  margin-bottom: 1rem;
-  transition: all 0.25s ease;
+  flex-direction: column;
+  background: linear-gradient(135deg, $bg-gradient-start 0%, $bg-gradient-mid 50%, $bg-gradient-end 100%);
+  font-family: 'Inter', 'Roboto', sans-serif;
+  overflow-x: hidden;
+  color: $text-white;
 
-  &:focus-within {
-    border-color: $accent;
-    box-shadow: 0 0 0 4px rgba($accent, 0.1);
-    background: #fff;
+  /* Brilho no fundo */
+  .bg-glow {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at 10% 20%, rgba(255,255,255,0.1) 0%, transparent 50%);
+    z-index: 0;
+    pointer-events: none;
   }
 
-  &.invalid-field {
-    border-color: #dc3545;
-    background: #fff8f8;
-
-    &:focus-within {
-      box-shadow: 0 0 0 4px rgba(#dc3545, 0.1);
-    }
-
-    i {
-      color: #dc3545;
-    }
+  .page-container {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+    padding: 40px;
+    min-height: 100vh;
   }
 
-  i {
-    color: #777;
-    font-size: 20px;
-    margin-right: 0.5rem;
-    flex-shrink: 0;
-    transition: color 0.3s ease;
-  }
-
-  input {
-    flex: 1 1 auto;
-    min-width: 0;
-    border: none;
-    outline: none;
-    background: transparent;
-    font-size: 0.95rem;
-    color: $text-primary;
-
-    &::placeholder {
-      color: #aaa;
-      transition: all 0.2s ease;
-    }
-
-    &:focus::placeholder {
-      opacity: 0.6;
-    }
-  }
-
-  .toggle {
-    margin-left: 0.5rem;
-    background: none;
-    border: none;
-    outline: none;
-    cursor: pointer;
+  /* ===== LOGOTIPO SUPERIOR (CORRIGIDO) ===== */
+  .top-logo {
+    position: absolute;
+    top: 66px;
+    left: 40px;
     display: flex;
     align-items: center;
-    color: #777;
-    transition: color 0.25s ease;
-    flex-shrink: 0;
+    gap: 12px; /* Espaço entre o ícone e o texto */
+
+    .logo-icon {
+      height: 50px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .brand-text-group {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .brand-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: 1;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+      white-space: nowrap; /* IMPEDE QUEBRA DE LINHA NO TEXTO DO LOGO */
+
+      .erp-text {
+        color: #07339a; /* Azul claro para a sigla ERP */
+        font-weight: 600;
+      }
+    }
+
+    .brand-subtext {
+      font-size: 0.7rem;
+      color: rgba(255, 255, 255, 0.9);
+      letter-spacing: 0.2px;
+      white-space: nowrap; /* IMPEDE QUEBRA DE LINHA NO SUBTEXTO */
+    }
+  }
+
+  /* Área Central */
+  .main-content {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    width: 100%;
+  }
+
+  /* Textos Laterais */
+  .left-text {
+    position: absolute;
+    left: 0;
+    top: 15%;
+    max-width: 320px;
+
+    h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: $text-white;
+      letter-spacing: -0.5px;
+    }
+  }
+
+  .right-text {
+    position: absolute;
+    right: 0;
+    bottom: 55px;
+    max-width: 340px;
+
+    h2 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    p {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.85);
+      font-weight: 400;
+    }
+
+  }
+
+  .footer-right {
+      align-items: center;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+  /* Card Central */
+  .login-card {
+    background-color: #ffffffbf;
+    width: 100%;
+    max-width: 420px;
+    border-radius: 30px;
+    padding: 40px 35px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    color: $text-dark;
+    z-index: 2;
+
+    /* ===== EFEITO DE FLUTUAR ===== */
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
 
     &:hover {
-      color: $accent;
+      transform: translateY(-8px);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-logo {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 35px;
+
+      img {
+        height: 45px;
+        width: auto;
+        max-width: 100%; /* Garante que o logo não rebente o cartão em telas minúsculas */
+      }
+    }
+
+    /* Alertas Angular */
+    .alert {
+      display: flex;
+      align-items: flex-start; /* Alinha ao topo se o texto for grande */
+      gap: 8px;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 1.2rem;
+      word-break: break-word; /* Evita que o texto do alerta quebre o layout */
+
+      i {
+        flex-shrink: 0; /* Impede que o ícone seja esmagado */
+        margin-top: 2px;
+      }
+
+      &.alert-danger {
+        background-color: #fef2f2;
+        color: $error-color;
+        border: 1px solid #fecaca;
+      }
+      &.alert-success {
+        background-color: #ecfdf5;
+        color: $success-color;
+        border: 1px solid #a7f3d0;
+      }
+    }
+
+    /* Formulário */
+    .login-form {
+      display: flex;
+      flex-direction: column;
+
+      .form-group {
+        margin-bottom: 18px;
+
+        label {
+          display: block;
+          font-size: 0.85rem;
+          color: $text-muted;
+          margin-bottom: 8px;
+          font-weight: 500;
+        }
+
+        .input-wrapper {
+          display: flex;
+          align-items: center;
+          background-color: $input-bg;
+          border: 1px solid transparent;
+          border-radius: 12px;
+          padding: 0 16px;
+          height: 52px;
+          transition: all 0.2s ease;
+
+          &:focus-within {
+            border-color: $brand-blue;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba($brand-blue, 0.1);
+          }
+
+          &.invalid-field {
+            border-color: $error-color;
+            background-color: #fff8f8;
+
+            i {
+              color: $error-color;
+            }
+          }
+
+          i {
+            color: #9ca3af;
+            font-size: 1.1rem;
+            margin-right: 12px;
+            transition: color 0.2s ease;
+            flex-shrink: 0;
+          }
+
+          input {
+            flex: 1;
+            min-width: 0; /* CRÍTICO: Impede que o input empurre o layout e quebre a linha */
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 0.95rem;
+            color: $text-dark;
+
+            &::placeholder {
+              color: #a0aec0;
+            }
+          }
+
+          .toggle-password {
+            background: none;
+            border: none;
+            color: #9ca3af;
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            transition: color 0.2s;
+            flex-shrink: 0;
+
+            &:hover {
+              color: $brand-blue;
+            }
+          }
+        }
+
+        .error-message {
+          color: $error-color;
+          font-size: 12px;
+          margin-top: 6px;
+          padding-left: 4px;
+        }
+      }
+
+      .forgot-link {
+        display: block;
+        text-align: right;
+        font-size: 0.85rem;
+        color: $brand-blue;
+        text-decoration: none;
+        margin-top: 5px;
+        margin-bottom: 25px;
+        cursor: pointer;
+
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+
+      .btn-login {
+        width: 100%;
+        height: 52px;
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(to right, #46b0ff, #146b9e);
+        color: $text-white;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: filter 0.2s, box-shadow 0.2s;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        
+        /* Evita quebra de linha e centraliza o texto do botão perfeitamente */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+
+        &:hover:not([disabled]) {
+          filter: brightness(1.1);
+          box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        &[disabled] {
+          opacity: 0.7;
+          cursor: not-allowed;
+        }
+      }
+    }
+
+    .register-link {
+      text-align: center;
+      font-size: 0.85rem;
+      color: $text-muted;
+      margin-top: 35px;
+
+      a {
+        color: $brand-blue;
+        text-decoration: none;
+        font-weight: 600;
+        cursor: pointer;
+
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+    }
+  }
+
+  /* Rodapé */
+  .login-footer {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 20px;
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.6);
+    position: relative;
+    z-index: 1;
+    
+    /* Permite que o rodapé quebre de forma elegante se não houver espaço */
+    flex-wrap: wrap; 
+    gap: 10px;
+  }
+}
+
+/* ========================================================= */
+/* ===== RESPONSIVIDADE (MOBILE E TABLETS) ===== */
+/* ========================================================= */
+
+@media (max-width: 1150px) {
+  .login-page {
+    .left-text, .right-text {
+      display: none;
+    }
+
+    .top-logo {
+      display: none;
+    }
+
+    .page-container {
+      padding: 30px;
+    }
+
+    .main-content {
+      min-height: 60vh;
+    }
+
+    /* Correção do Rodapé em Tablets: Centra e empilha para não quebrar as palavras */
+    .login-footer {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
     }
   }
 }
 
-.error-message {
-  color: #dc3545;
-  font-size: 0.8rem;
-  text-align: left;
-  margin-top: -0.6rem;
-  margin-bottom: 0.8rem;
-  padding-left: 0.4rem;
-  animation: fadeIn 0.2s ease-in-out;
-}
-
-/* ===== BOTÃO ===== */
-.btn-login {
-  width: 100%;
-  padding: 0.9rem 0;
-  border: none;
-  border-radius: 10px;
-  background: $accent;
-  color: white;
-  font-weight: 600;
-  font-size: 1rem;
-  letter-spacing: 0.3px;
-  box-shadow: 0 6px 14px rgba($accent, 0.25);
-  cursor: pointer;
-  transition: all 0.25s ease;
-
-  &:hover {
-    background: color.scale($accent, $lightness: -5%);
-    box-shadow: 0 8px 18px rgba($accent, 0.35);
-  }
-
-  &:active {
-    transform: scale(0.98);
-  }
-}
-
-/* ===== LINK ===== */
-.forgot {
-  display: block;
-  margin-left: auto;
-  margin-bottom: 0.8rem;
-  width: fit-content;
-  color: $accent;
-  font-size: 0.9rem;
-  text-decoration: none;
-  transition: all 0.25s ease;
-  cursor: pointer;
-
-  &:hover {
-    text-decoration: underline;
-    color: color.scale($accent, $lightness: -10%);
-  }
-}
-
-/* ===== LINK ACCOUNT ===== */
-.account {
-  margin-top: 1rem;
-  font-size: 0.9rem;
-  color: $text-secondary;
-  text-align: center;
-
-  a {
-    margin-left: 4px;
-    color: $accent;
-    cursor: pointer;
-    text-decoration: none;
-    font-weight: 500;
-
-    &:hover {
-      text-decoration: underline;
-      color: color.scale($accent, $lightness: -10%);
-    }
-  }
-}
-
-/* ===== ANIMAÇÃO ===== */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* ===== RESPONSIVO ===== */
 @media (max-width: 480px) {
-  .login-card {
-    padding: 2rem 1.5rem;
-  }
+  .login-page {
+    .page-container {
+      padding: 20px 15px;
+    }
 
-  .login-logo img {
-    max-width: 150px;
-  }
-}
+    .login-card {
+      padding: 30px 20px;
+      border-radius: 20px;
 
-@media (max-width: 360px) {
-  .login-card {
-    padding: 1.5rem 1rem;
-  }
+      .card-logo img {
+        height: 35px;
+      }
+    }
 
-  .login-logo img {
-    max-width: 130px;
-  }
-
-  .input-group {
-    padding: 0.5rem 0.6rem;
-  }
-
-  .input-group i {
-    font-size: 17px;
-    margin-right: 0.3rem;
-  }
-
-  .input-group input {
-    font-size: 0.85rem;
-  }
-
-  .toggle {
-    margin-left: 0.3rem;
-  }
-
-  .btn-login {
-    padding: 0.8rem 0;
-  }
-}
-
-@media (max-width: 320px) {
-  .input-group i {
-    font-size: 16px;
-  }
-
-  .input-group input {
-    font-size: 0.8rem;
-  }
-
-  .login-logo img {
-    max-width: 110px;
+    .login-footer {
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+      padding-bottom: 20px;
+    }
   }
 }

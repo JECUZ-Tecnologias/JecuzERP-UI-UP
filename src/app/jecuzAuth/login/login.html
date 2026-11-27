@@ -1,87 +1,121 @@
-<div class="login-wrapper">
-  <div class="login-card">
-     <!-- Logotipo -->
-    <div class="login-logo">
-      <img src="img/erp-logo.png" alt="JECUZ ERP" />
+<div class="login-page">
+  <!-- Efeito de brilho no fundo -->
+  <div class="bg-glow"></div>
+
+
+  <div class="page-container">
+    
+    <!-- Logotipo Superior (CORRIGIDO) -->
+    <div class="top-logo">
+      <!-- 1. Apenas o Ícone Quadrado (Substitua o 'src' pelo caminho do seu ícone real) -->
+      <img src="favicon.png" alt="JECUZ Icon" class="logo-icon" />
+      
+      <!-- 2. O Texto formatado via HTML -->
+      <div class="brand-text-group">
+        <div class="brand-title">JECUZ <span class="erp-text">ERP</span></div>
+        <div class="brand-subtext">Software de Gestão empresarial</div>
+      </div>
     </div>
 
-    <div class="header">
-      <h1>Bem-vindo</h1>
-      <p>Entre na sua conta</p>
+    <!-- Conteúdo Central (3 Colunas) -->
+    <div class="main-content">
+      
+      <!-- Texto Esquerdo -->
+      <div class="left-text">
+        <h1>Bem-vindo ao Futuro da<br>Gestão Empresarial.</h1>
+      </div>
+
+      <!-- Card de Login (Formulário) -->
+      <div class="login-card">
+        
+        <div class="card-logo">
+          <!-- Substitua o src pelo caminho do seu logotipo dentro do card -->
+          <img src="img/erp-logo.png" alt="jecuz ERP" />
+        </div>
+
+        <!-- Alertas Angular -->
+        @if (errorMessage) {
+          <div class="alert alert-danger" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <div>{{ errorMessage }}</div>
+          </div>
+        }
+
+        @if (successMessage) {
+          <div class="alert alert-success" role="alert">
+            <i class="bi bi-check-circle-fill"></i>
+            <div>{{ successMessage }}</div>
+          </div>
+        }
+
+        <!-- Formulário Angular -->
+        <form [formGroup]="form" (ngSubmit)="login()" class="login-form">
+          
+          <!-- Campo: Utilizador -->
+          <div class="form-group">
+            <label for="userName">E-mail ou usuário</label>
+            <div class="input-wrapper" [class.invalid-field]="form.get('userName')?.invalid && form.get('userName')?.touched">
+              <i class="bi bi-person"></i>
+              <input 
+                id="userName"
+                formControlName="userName" 
+                type="text" 
+                placeholder="nome@empresa.pt" 
+                required 
+              />
+            </div>
+            @if (form.get('userName')?.invalid && form.get('userName')?.touched) {
+              <div class="error-message">Usuário ou E-mail é obrigatório.</div>
+            }
+          </div>
+
+          <!-- Campo: Palavra-passe -->
+          <div class="form-group">
+            <label for="password">Palavra-passe</label>
+            <div class="input-wrapper" [class.invalid-field]="form.get('password')?.invalid && form.get('password')?.touched">
+              <i class="bi bi-lock"></i>
+              <input 
+                id="password"
+                [type]="hide ? 'password' : 'text'" 
+                formControlName="password" 
+                placeholder="••••••••••" 
+                required 
+              />
+              <button type="button" class="toggle-password" (click)="hide = !hide" aria-label="Mostrar senha">
+                <i class="bi" [ngClass]="hide ? 'bi-eye-slash' : 'bi-eye'"></i>
+              </button>
+            </div>
+            @if (form.get('password')?.invalid && form.get('password')?.touched) {
+              <div class="error-message">Palavra-passe é obrigatória.</div>
+            }
+          </div>
+
+          <a class="forgot-link" (click)="goToForgotPassword()">Esqueceu a senha?</a>
+
+          <button type="submit" class="btn-login" [disabled]="isLoading">
+            {{ isLoading ? 'A entrar...' : 'Entrar' }}
+          </button>
+        </form>
+
+        <p class="register-link">
+          Não tem uma conta? <a (click)="goToRegister()">Criar conta</a>
+        </p>
+
+      </div>
+
+      <!-- Texto Direito -->
+      <div class="right-text">
+        <h2>Jecuz ERP</h2>
+        <p>A <strong>Jecuz ERP</strong> é a plataforma inteligente que unifica todos os setores da sua empresa em um só lugar. Desenvolvido para otimizar processos, reduzir custos e impulsionar a tomada de decisão, nossa solução oferece controle total sobre finanças, estoque, vendas e operações.</p>
+        <div class="footer-right">Jecuz ERP Version: 1.0</div>
+      </div>
+
     </div>
 
-    @if (errorMessage) {
-      <div
-        class="alert alert-danger d-flex align-items-center small py-2 mb-3"
-        role="alert"
-      >
-        <i class="bi bi-exclamation-triangle-fill me-2"></i>
-        <div>{{ errorMessage }}</div>
-      </div>
-    }
+    <!-- Rodapé -->
+    <footer class="login-footer">
+      <div class="footer-left">Jecuz Tecnologias Todos os Direitos Reservados</div>
+    </footer>
 
-    @if (successMessage) {
-      <div
-        class="alert alert-success d-flex align-items-center small py-2 mb-3"
-        role="alert"
-      >
-        <i class="bi bi-check-circle-fill me-2"></i>
-        <div>{{ successMessage }}</div>
-      </div>
-    }
-
-    <form [formGroup]="form" (ngSubmit)="login()" class="login-form">
-      <div
-        class="input-group"
-        [class.invalid-field]="
-          form.get('userName')?.invalid && form.get('userName')?.touched
-        "
-      >
-        <i class="bi bi-person"></i>
-        <input
-          formControlName="userName"
-          type="text"
-          placeholder="E-mail ou usuário"
-          required
-        />
-      </div>
-      @if (form.get("userName")?.invalid && form.get("userName")?.touched) {
-        <div class="error-message">Usuário ou E-mail é obrigatório.</div>
-      }
-
-      <div
-        class="input-group"
-        [class.invalid-field]="
-          form.get('password')?.invalid && form.get('password')?.touched
-        "
-      >
-        <i class="bi bi-lock"></i>
-        <input
-          [type]="hide ? 'password' : 'text'"
-          formControlName="password"
-          placeholder="Senha"
-          required
-        />
-        <button
-          type="button"
-          class="toggle"
-          (click)="hide = !hide"
-          aria-label="Mostrar senha"
-        >
-          <i class="bi" [ngClass]="hide ? 'bi-eye-slash' : 'bi-eye'"></i>
-        </button>
-      </div>
-      @if (form.get("password")?.invalid && form.get("password")?.touched) {
-        <div class="error-message">Senha é obrigatória.</div>
-      }
-
-      <a class="forgot" (click)="goToForgotPassword()">Esqueceu a senha?</a>
-      <button type="submit" class="btn-login">Entrar</button>
-    </form>
-
-    <p class="account">
-      Não tem uma conta?
-      <a (click)="goToRegister()">Criar conta</a>
-    </p>
   </div>
 </div>
