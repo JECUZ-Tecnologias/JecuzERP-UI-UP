@@ -1,190 +1,358 @@
-﻿<div class="personal-profile-page">
+﻿<div class="profile-page">
 
-  <!-- Loading -->
-  <div *ngIf="loading" class="loading-state">
-    <div class="spinner"></div>
-    <p>A carregar perfil...</p>
-  </div>
+  <!-- ============ A carregar ============ -->
+  @if (loading) {
+    <div class="state-box" role="status">
+      <div class="spinner"></div>
+      <p>A carregar perfil...</p>
+    </div>
+  } @else if (error || !profile) {
+    <!-- ============ Erro ============ -->
+    <div class="state-box">
+      <span class="state-icon"><i class="fas fa-exclamation-triangle"></i></span>
+      <h3>Não foi possível carregar o perfil</h3>
+      <p>Verifique a ligação e tente novamente.</p>
+      <button type="button" class="btn-primary" (click)="loadProfile()">
+        <i class="fas fa-redo"></i> Tentar novamente
+      </button>
+    </div>
+  } @else {
 
-  <ng-container *ngIf="!loading && profile">
+    @if (profile; as p) {
 
-    <!-- Cabeçalho do perfil -->
-    <header class="profile-header">
-      <div class="profile-photo">
-        <img [src]="profile.personalInfo.photoUrl" [alt]="profile.personalInfo.fullName">
-        <button class="photo-edit" aria-label="Alterar foto">
-          <i class="fas fa-camera"></i>
-        </button>
-      </div>
-      <div class="profile-info">
-        <h1>{{ profile.personalInfo.fullName }}</h1>
-        <p class="position">
-          <i class="fas fa-briefcase"></i>
-          {{ profile.personalInfo.position }}
-        </p>
-        <div class="profile-meta">
-          <span class="meta-item">
-            <i class="fas fa-id-badge"></i>
-            {{ profile.personalInfo.employeeId }}
-          </span>
-          <span class="meta-item">
-            <i class="fas fa-building"></i>
-            {{ profile.personalInfo.department }}
-          </span>
-          <span class="meta-item">
-            <i class="fas fa-calendar-check"></i>
-            Desde {{ formatDate(profile.personalInfo.hireDate) }}
-          </span>
+      <!-- ============ Cabeçalho ============ -->
+      <header class="page-header">
+        <div class="titles">
+          <h1>Meu Perfil</h1>
+          <p>Consulte e mantenha os seus dados pessoais atualizados.</p>
         </div>
-      </div>
-      <div class="profile-actions">
-        <a routerLink="/portal/profile/edit" class="btn-primary">
-          <i class="fas fa-edit"></i> Editar Perfil
-        </a>
-      </div>
-    </header>
+        <div class="header-actions">
+          <a routerLink="/portal/documents/declarations" class="btn-secondary">
+            <i class="fas fa-file-signature"></i> Pedir Declaração
+          </a>
+          <a routerLink="/portal/profile/edit" class="btn-primary">
+            <i class="fas fa-edit"></i> Editar Perfil
+          </a>
+        </div>
+      </header>
 
-    <!-- Grid de secções -->
-    <div class="profile-sections">
+      <!-- ============ Cartão de identidade ============ -->
+      <section class="hero" aria-label="Identificação do colaborador">
+        <div class="avatar-wrap">
+          @if (p.personalInfo.photoUrl && !photoFailed) {
+            <img [src]="p.personalInfo.photoUrl" [alt]="p.personalInfo.fullName" (error)="photoFailed = true">
+          } @else {
+            <span class="avatar-fallback">{{ getInitials(p.personalInfo.fullName) }}</span>
+          }
+          <a routerLink="/portal/profile/edit" class="photo-edit" aria-label="Alterar foto">
+            <i class="fas fa-camera"></i>
+          </a>
+        </div>
 
-      <!-- Dados Pessoais -->
-      <section class="info-card">
-        <div class="card-header">
-          <div class="card-title">
-            <div class="icon-wrap icon-blue">
-              <i class="fas fa-user"></i>
-            </div>
-            <h2>Dados Pessoais</h2>
+        <div class="hero-info">
+          <h2>{{ p.personalInfo.fullName }}</h2>
+          <p class="position"><i class="fas fa-briefcase"></i> {{ p.personalInfo.position }}</p>
+          <div class="hero-chips">
+            <span class="hero-chip"><i class="fas fa-id-badge"></i> {{ p.personalInfo.employeeId }}</span>
+            <span class="hero-chip"><i class="fas fa-building"></i> {{ p.personalInfo.department }}</span>
+            <span class="hero-chip"><i class="fas fa-calendar-check"></i> Desde {{ formatDate(p.personalInfo.hireDate) }}</span>
           </div>
         </div>
-        <div class="card-body">
+
+        <div class="completion" [style.--p]="completion" title="Completude do perfil">
+          <div class="completion-ring"><span>{{ completion }}%</span></div>
+          <small>Perfil completo</small>
+        </div>
+      </section>
+
+      <!-- ============ Alertas de documentos ============ -->
+      @if (expiredCount > 0) {
+        <div class="alert alert-danger" role="alert">
+          <i class="fas fa-times-circle"></i>
+          <span>
+            Tem <strong>{{ expiredCount }}</strong> {{ expiredCount === 1 ? 'documento expirado' : 'documentos expirados' }}.
+            Renove-{{ expiredCount === 1 ? 'o' : 'os' }} para manter o seu processo em dia.
+          </span>
+          <a routerLink="/portal/requests/new" class="alert-link">Abrir pedido</a>
+        </div>
+      }
+      @if (expiringCount > 0) {
+        <div class="alert alert-warning" role="status">
+          <i class="fas fa-exclamation-triangle"></i>
+          <span>
+            <strong>{{ expiringCount }}</strong> {{ expiringCount === 1 ? 'documento expira' : 'documentos expiram' }} nos próximos 90 dias.
+          </span>
+          <a routerLink="/portal/requests/new" class="alert-link">Abrir pedido</a>
+        </div>
+      }
+
+      <!-- ============ Resumo ============ -->
+      <section class="stats-row" aria-label="Resumo">
+        <div class="stat-card">
+          <span class="stat-icon"><i class="fas fa-birthday-cake"></i></span>
+          <div>
+            <span class="stat-value">{{ getAge(p.personalInfo.birthDate) }} anos</span>
+            <span class="stat-label">Idade</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon"><i class="fas fa-hourglass-half"></i></span>
+          <div>
+            <span class="stat-value">{{ getTenure(p.personalInfo.hireDate) }}</span>
+            <span class="stat-label">Tempo na empresa</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon"><i class="fas fa-id-card"></i></span>
+          <div>
+            <span class="stat-value">{{ validDocsCount }} de {{ p.identifications.length }}</span>
+            <span class="stat-label">Documentos válidos</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon"><i class="fas fa-address-book"></i></span>
+          <div>
+            <span class="stat-value">{{ p.contacts.length }}</span>
+            <span class="stat-label">Contactos registados</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ Atalhos ============ -->
+      <nav class="quick-row" aria-label="Outras secções do perfil">
+        @for (l of profileLinks; track l.route) {
+          <a class="quick-tile" [routerLink]="l.route">
+            <span class="q-icon"><i class="fas" [ngClass]="l.icon"></i></span>
+            <span class="q-label">{{ l.label }}</span>
+          </a>
+        }
+      </nav>
+
+      <!-- ============ Campos em falta ============ -->
+      @if (missingItems.length > 0) {
+        <div class="missing-box">
+          <div class="missing-head">
+            <i class="fas fa-clipboard-list"></i>
+            <strong>Por completar no seu perfil</strong>
+          </div>
+          <div class="missing-chips">
+            @for (m of missingItems; track m) {
+              <a routerLink="/portal/profile/edit" class="chip">{{ m }}</a>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- ============ Secções ============ -->
+      <div class="sections">
+
+        <!-- Dados Pessoais -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="icon-wrap"><i class="fas fa-user"></i></span>
+              <h2>Dados Pessoais</h2>
+            </div>
+            <a routerLink="/portal/profile/edit" class="card-link">Editar <i class="fas fa-arrow-right"></i></a>
+          </div>
           <div class="info-grid">
-            <div class="info-item">
+            <div class="info-item span-2">
               <span class="info-label">Nome completo</span>
-              <span class="info-value">{{ profile.personalInfo.fullName }}</span>
+              <span class="info-value">{{ p.personalInfo.fullName }}</span>
             </div>
             <div class="info-item">
               <span class="info-label">Data de nascimento</span>
-              <span class="info-value">
-                {{ formatDate(profile.personalInfo.birthDate) }}
-                <small class="muted">({{ getAge(profile.personalInfo.birthDate) }} anos)</small>
-              </span>
+              <span class="info-value">{{ formatDate(p.personalInfo.birthDate) }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Idade</span>
+              <span class="info-value">{{ getAge(p.personalInfo.birthDate) }} anos</span>
             </div>
             <div class="info-item">
               <span class="info-label">Género</span>
-              <span class="info-value">{{ getGenderLabel(profile.personalInfo.gender) }}</span>
+              <span class="info-value">{{ getGenderLabel(p.personalInfo.gender) }}</span>
             </div>
             <div class="info-item">
               <span class="info-label">Nacionalidade</span>
-              <span class="info-value">{{ profile.personalInfo.nationality }}</span>
+              <span class="info-value">{{ p.personalInfo.nationality }}</span>
             </div>
             <div class="info-item">
               <span class="info-label">Estado civil</span>
-              <span class="info-value">{{ profile.personalInfo.maritalStatus }}</span>
+              <span class="info-value">{{ p.personalInfo.maritalStatus }}</span>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Documentos de Identificação -->
-      <section class="info-card">
-        <div class="card-header">
-          <div class="card-title">
-            <div class="icon-wrap icon-purple">
-              <i class="fas fa-id-card"></i>
+        <!-- Dados na Empresa -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="icon-wrap"><i class="fas fa-briefcase"></i></span>
+              <h2>Vínculo com a Empresa</h2>
             </div>
-            <h2>Documentos de Identificação</h2>
+            <a routerLink="/portal/profile/professional" class="card-link">Ver tudo <i class="fas fa-arrow-right"></i></a>
           </div>
-        </div>
-        <div class="card-body">
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Nº de colaborador</span>
+              <span class="info-value mono">{{ p.personalInfo.employeeId }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Departamento</span>
+              <span class="info-value">{{ p.personalInfo.department }}</span>
+            </div>
+            <div class="info-item span-2">
+              <span class="info-label">Cargo</span>
+              <span class="info-value">{{ p.personalInfo.position }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Data de admissão</span>
+              <span class="info-value">{{ formatDate(p.personalInfo.hireDate) }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Tempo na empresa</span>
+              <span class="info-value">{{ getTenure(p.personalInfo.hireDate) }}</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Documentos de Identificação -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="icon-wrap"><i class="fas fa-id-card"></i></span>
+              <h2>Documentos de Identificação</h2>
+            </div>
+            <a routerLink="/portal/documents/personal" class="card-link">Meus documentos <i class="fas fa-arrow-right"></i></a>
+          </div>
+
           <div class="doc-list">
-            <div *ngFor="let doc of profile.identifications" class="doc-item"
-                 [class.warning]="isDocumentExpiring(doc)"
-                 [class.expired]="isDocumentExpired(doc)">
-              <div class="doc-icon">
-                <i class="fas fa-file-alt"></i>
-              </div>
-              <div class="doc-info">
-                <div class="doc-type">{{ doc.type }}</div>
-                <div class="doc-number">{{ doc.number }}</div>
-                <div class="doc-meta">
-                  <span><i class="fas fa-map-marker-alt"></i> {{ doc.issuePlace }}</span>
-                  <span><i class="fas fa-calendar"></i> Válido até {{ formatDate(doc.expiryDate) }}</span>
+            @for (doc of p.identifications; track doc.number) {
+              <div class="doc-item" [ngClass]="getDocStatus(doc)">
+                <span class="doc-icon"><i class="fas fa-file-alt"></i></span>
+                <div class="doc-info">
+                  <span class="doc-type">{{ doc.type }}</span>
+                  <span class="doc-number">{{ doc.number }}</span>
+                  <div class="doc-meta">
+                    <span><i class="fas fa-map-marker-alt"></i> {{ doc.issuePlace }}</span>
+                    <span><i class="fas fa-calendar"></i> Válido até {{ formatDate(doc.expiryDate) }}</span>
+                  </div>
+                </div>
+                <div class="doc-side">
+                  <span class="status-chip" [ngClass]="getDocStatus(doc)">{{ getDocStatusLabel(doc) }}</span>
+                  <button type="button" class="btn-copy" [class.copied]="copiedKey === 'doc-' + doc.number"
+                          (click)="copy(doc.number, 'doc-' + doc.number)" [attr.aria-label]="'Copiar número de ' + doc.type">
+                    <i class="fas" [ngClass]="copiedKey === 'doc-' + doc.number ? 'fa-check' : 'fa-copy'"></i>
+                    {{ copiedKey === 'doc-' + doc.number ? 'Copiado' : 'Copiar' }}
+                  </button>
                 </div>
               </div>
-              <div class="doc-status" *ngIf="isDocumentExpiring(doc) && !isDocumentExpired(doc)">
-                <i class="fas fa-exclamation-triangle"></i> Expira em breve
+            } @empty {
+              <div class="empty-inline">
+                <i class="fas fa-id-card"></i>
+                <span>Ainda não há documentos de identificação registados.</span>
+                <a routerLink="/portal/profile/edit" class="card-link">Adicionar</a>
               </div>
-              <div class="doc-status expired" *ngIf="isDocumentExpired(doc)">
-                <i class="fas fa-times-circle"></i> Expirado
-              </div>
-            </div>
+            }
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Endereço -->
-      <section class="info-card">
-        <div class="card-header">
-          <div class="card-title">
-            <div class="icon-wrap icon-green">
-              <i class="fas fa-map-marked-alt"></i>
+        <!-- Endereço -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="icon-wrap"><i class="fas fa-map-marked-alt"></i></span>
+              <h2>Endereço Residencial</h2>
             </div>
-            <h2>Endereço Residencial</h2>
+            <a routerLink="/portal/profile/edit" class="card-link">Editar <i class="fas fa-arrow-right"></i></a>
           </div>
-        </div>
-        <div class="card-body">
+
           <div class="address-block">
             <div class="address-line">
-              <i class="fas fa-home"></i>
-              <span>{{ profile.address.street }}, nº {{ profile.address.number }}</span>
+              <span class="line-icon"><i class="fas fa-home"></i></span>
+              <div>
+                <span class="info-label">Rua</span>
+                <span class="info-value">{{ p.address.street }}, nº {{ p.address.number }}</span>
+              </div>
             </div>
             <div class="address-line">
-              <i class="fas fa-location-arrow"></i>
-              <span>{{ profile.address.neighborhood }}</span>
+              <span class="line-icon"><i class="fas fa-location-arrow"></i></span>
+              <div>
+                <span class="info-label">Bairro</span>
+                <span class="info-value">{{ p.address.neighborhood }}</span>
+              </div>
             </div>
             <div class="address-line">
-              <i class="fas fa-city"></i>
-              <span>{{ profile.address.city }}, {{ profile.address.province }}</span>
+              <span class="line-icon"><i class="fas fa-city"></i></span>
+              <div>
+                <span class="info-label">Cidade e província</span>
+                <span class="info-value">{{ p.address.city }}, {{ p.address.province }}</span>
+              </div>
             </div>
             <div class="address-line">
-              <i class="fas fa-globe"></i>
-              <span>{{ profile.address.country }} — {{ profile.address.postalCode }}</span>
+              <span class="line-icon"><i class="fas fa-globe"></i></span>
+              <div>
+                <span class="info-label">País e código postal</span>
+                <span class="info-value">{{ p.address.country }} — {{ p.address.postalCode }}</span>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
 
-      <!-- Contactos -->
-      <section class="info-card">
-        <div class="card-header">
-          <div class="card-title">
-            <div class="icon-wrap icon-orange">
-              <i class="fas fa-address-book"></i>
-            </div>
-            <h2>Contactos</h2>
+          <div class="card-actions">
+            <button type="button" class="btn-pill" [class.copied]="copiedKey === 'address'" (click)="copy(fullAddress, 'address')">
+              <i class="fas" [ngClass]="copiedKey === 'address' ? 'fa-check' : 'fa-copy'"></i>
+              {{ copiedKey === 'address' ? 'Endereço copiado' : 'Copiar endereço' }}
+            </button>
+            <a class="btn-pill" [href]="mapsUrl" target="_blank" rel="noopener noreferrer">
+              <i class="fas fa-map"></i> Ver no mapa
+            </a>
           </div>
-        </div>
-        <div class="card-body">
+        </section>
+
+        <!-- Contactos -->
+        <section class="card span-all">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="icon-wrap"><i class="fas fa-address-book"></i></span>
+              <h2>Contactos</h2>
+            </div>
+            <a routerLink="/portal/profile/edit" class="card-link">Editar <i class="fas fa-arrow-right"></i></a>
+          </div>
+
           <div class="contacts-list">
-            <div *ngFor="let contact of profile.contacts" class="contact-item">
-              <div class="contact-icon">
-                <i class="fas" [ngClass]="getContactIcon(contact.type)"></i>
+            @for (contact of p.contacts; track contact.type + contact.value) {
+              <div class="contact-item">
+                <span class="contact-icon"><i class="fas" [ngClass]="getContactIcon(contact.type)"></i></span>
+                <div class="contact-info">
+                  <span class="contact-label">
+                    {{ getContactLabel(contact.type) }}
+                    @if (contact.isPrimary) {
+                      <span class="primary-badge">Principal</span>
+                    }
+                  </span>
+                  @if (getContactHref(contact); as href) {
+                    <a class="contact-value" [href]="href">{{ contact.value }}</a>
+                  } @else {
+                    <span class="contact-value">{{ contact.value }}</span>
+                  }
+                </div>
+                <button type="button" class="btn-copy icon-only" [class.copied]="copiedKey === 'c-' + contact.value"
+                        (click)="copy(contact.value, 'c-' + contact.value)" [attr.aria-label]="'Copiar ' + getContactLabel(contact.type)">
+                  <i class="fas" [ngClass]="copiedKey === 'c-' + contact.value ? 'fa-check' : 'fa-copy'"></i>
+                </button>
               </div>
-              <div class="contact-info">
-                <span class="contact-label">
-                  {{ getContactLabel(contact.type) }}
-                  <span class="primary-badge" *ngIf="contact.isPrimary">Principal</span>
-                </span>
-                <span class="contact-value">{{ contact.value }}</span>
+            } @empty {
+              <div class="empty-inline">
+                <i class="fas fa-address-book"></i>
+                <span>Ainda não há contactos registados.</span>
+                <a routerLink="/portal/profile/edit" class="card-link">Adicionar</a>
               </div>
-            </div>
+            }
           </div>
-        </div>
-      </section>
+        </section>
 
-    </div>
-
-  </ng-container>
+      </div>
+    }
+  }
 
 </div>
