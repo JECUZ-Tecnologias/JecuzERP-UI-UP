@@ -1,0 +1,185 @@
+<div class="page">
+
+  <div *ngIf="toast" class="toast" [class.toast-success]="toast.type === 'success'" [class.toast-error]="toast.type === 'error'">
+    <i class="fas" [ngClass]="toast.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'"></i>
+    <span>{{ toast.message }}</span>
+  </div>
+
+  <!-- LOADING -->
+  <div *ngIf="state === 'loading'" class="loading-state">
+    <div class="spinner"></div>
+    <p>A carregar formação...</p>
+  </div>
+
+  <!-- NÃO ENCONTRADO -->
+  <div *ngIf="state === 'not-found'" class="state-card">
+    <div class="state-icon i-red"><i class="fas fa-exclamation-circle"></i></div>
+    <h2>Formação não encontrada</h2>
+    <p>O curso que procura não existe ou foi removido do catálogo.</p>
+    <div class="state-actions">
+      <button class="btn-primary" (click)="goToCatalog()">
+        <i class="fas fa-book-open"></i> Explorar catálogo
+      </button>
+    </div>
+  </div>
+
+  <!-- JÁ INSCRITO -->
+  <div *ngIf="state === 'already-enrolled'" class="state-card">
+    <div class="state-icon i-blue"><i class="fas fa-check-circle"></i></div>
+    <h2>Já está inscrito nesta formação</h2>
+    <p>Consulte o estado da sua inscrição na página "Minhas Formações".</p>
+    <div class="state-actions">
+      <button class="btn-primary" (click)="goToMine()">
+        <i class="fas fa-graduation-cap"></i> Ver Minhas Formações
+      </button>
+      <button class="btn-secondary" (click)="goToCatalog()">
+        <i class="fas fa-arrow-left"></i> Voltar ao catálogo
+      </button>
+    </div>
+  </div>
+
+  <!-- ESGOTADO -->
+  <div *ngIf="state === 'full'" class="state-card">
+    <div class="state-icon i-orange"><i class="fas fa-users-slash"></i></div>
+    <h2>Vagas esgotadas</h2>
+    <p>Esta formação já atingiu a capacidade máxima de {{ course?.maxCapacity }} participantes.</p>
+    <div class="state-actions">
+      <button class="btn-primary" (click)="goToCatalog()">
+        <i class="fas fa-book-open"></i> Ver outras formações
+      </button>
+    </div>
+  </div>
+
+  <!-- PRONTO A INSCREVER -->
+  <ng-container *ngIf="state === 'ready' && course">
+
+    <header class="page-header">
+      <div class="header-title">
+        <div class="icon-wrap i-blue"><i class="fas fa-graduation-cap"></i></div>
+        <div>
+          <h1>Nova Inscrição</h1>
+          <p>Confirme os detalhes e preencha a motivação</p>
+        </div>
+      </div>
+      <button class="btn-secondary" (click)="goToCatalog()">
+        <i class="fas fa-arrow-left"></i> Voltar
+      </button>
+    </header>
+
+    <div class="enroll-layout">
+
+      <!-- Formulário -->
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-container" novalidate>
+
+        <section class="form-section">
+          <h3 class="section-title"><i class="fas fa-comment-alt"></i> Motivação / Objetivo</h3>
+          <p class="section-hint">
+            <i class="fas fa-info-circle"></i>
+            Explique como esta formação se relaciona com os seus objetivos profissionais.
+          </p>
+
+          <div class="form-field">
+            <label for="motivation">Motivação *</label>
+            <textarea id="motivation" formControlName="motivation" rows="5"
+                      placeholder="Ex.: Pretendo reforçar competências em arquitetura de software para apoiar o projeto..."
+                      [class.invalid]="isInvalid('motivation')" maxlength="500"></textarea>
+            <div class="field-footer">
+              <span class="error" *ngIf="isInvalid('motivation')">Mínimo 20 caracteres.</span>
+              <span class="char-count" [class.warning]="getCharCount() > 450">{{ getCharCount() }}/500</span>
+            </div>
+          </div>
+
+          <div class="form-field checkbox-field">
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="acknowledgeMandatory">
+              <span class="checkbox-box"><i class="fas fa-check"></i></span>
+              <span class="checkbox-text">
+                Confirmo que li os detalhes e me comprometo a concluir esta formação.
+                <small *ngIf="course.mandatory">Esta formação é obrigatória pela empresa.</small>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" (click)="goToCatalog()" [disabled]="submitting">
+            <i class="fas fa-times"></i> Cancelar
+          </button>
+          <button type="submit" class="btn-primary" [disabled]="submitting">
+            <i class="fas" [ngClass]="submitting ? 'fa-spinner fa-spin' : 'fa-check'"></i>
+            {{ submitting ? 'A enviar...' : 'Confirmar Inscrição' }}
+          </button>
+        </div>
+
+      </form>
+
+      <!-- Preview do curso -->
+      <aside class="course-preview">
+        <div class="preview-image" [style.background-image]="'url(' + (course.imageUrl || '') + ')'">
+          <div class="image-overlay"></div>
+          <span class="preview-badge" *ngIf="course.mandatory">
+            <i class="fas fa-exclamation-circle"></i> Obrigatória
+          </span>
+        </div>
+
+        <div class="preview-content">
+          <h2>{{ course.title }}</h2>
+          <p class="preview-desc">{{ course.description }}</p>
+
+          <div class="preview-tags">
+            <span class="tag cat">{{ getCategoryLabel(course.category) }}</span>
+            <span class="tag lvl">{{ getLevelLabel(course.level) }}</span>
+            <span class="tag mod">{{ getModalityLabel(course.modality) }}</span>
+          </div>
+
+          <div class="preview-info-list">
+            <div class="info-row">
+              <i class="fas fa-clock"></i>
+              <div>
+                <span class="info-label">Duração</span>
+                <span class="info-value">{{ course.durationHours }} horas</span>
+              </div>
+            </div>
+            <div class="info-row">
+              <i class="fas fa-user-tie"></i>
+              <div>
+                <span class="info-label">Formador</span>
+                <span class="info-value">{{ course.instructor }}</span>
+              </div>
+            </div>
+            <div class="info-row">
+              <i class="fas fa-calendar-alt"></i>
+              <div>
+                <span class="info-label">Período</span>
+                <span class="info-value">{{ formatDate(course.startDate) }} → {{ formatDate(course.endDate) }}</span>
+              </div>
+            </div>
+            <div class="info-row">
+              <i class="fas fa-building"></i>
+              <div>
+                <span class="info-label">Fornecedor</span>
+                <span class="info-value">{{ course.provider }}</span>
+              </div>
+            </div>
+            <div class="info-row">
+              <i class="fas fa-users"></i>
+              <div>
+                <span class="info-label">Vagas disponíveis</span>
+                <span class="info-value">{{ course.maxCapacity - course.enrolledCount }} de {{ course.maxCapacity }}</span>
+              </div>
+            </div>
+            <div class="info-row">
+              <i class="fas fa-star" style="color: #fbbf24;"></i>
+              <div>
+                <span class="info-label">Avaliação</span>
+                <span class="info-value">{{ course.rating }} / 5</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </ng-container>
+
+</div>

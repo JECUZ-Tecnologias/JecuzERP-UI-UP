@@ -1,0 +1,102 @@
+﻿<div class="time-mirror-page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap icon-blue"><i class="fas fa-clipboard-list"></i></div>
+      <div>
+        <h1>Minha Assiduidade</h1>
+        <p>Espelho de ponto — {{ summary.month }}</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cards de estatísticas -->
+  <div class="stats-grid" *ngIf="summary">
+    <div class="stat-card">
+      <div class="stat-icon icon-green"><i class="fas fa-check"></i></div>
+      <div class="stat-info">
+        <span class="stat-label">Dias presentes</span>
+        <span class="stat-value">{{ summary.presentDays }}</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon icon-red"><i class="fas fa-user-times"></i></div>
+      <div class="stat-info">
+        <span class="stat-label">Faltas</span>
+        <span class="stat-value">{{ summary.absentDays }}</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon icon-orange"><i class="fas fa-clock"></i></div>
+      <div class="stat-info">
+        <span class="stat-label">Atrasos</span>
+        <span class="stat-value">{{ summary.lateDays }}</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon icon-blue"><i class="fas fa-hourglass-half"></i></div>
+      <div class="stat-info">
+        <span class="stat-label">Horas trabalhadas</span>
+        <span class="stat-value">{{ formatHours(summary.totalWorkedHours) }}</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon icon-purple"><i class="fas fa-plus"></i></div>
+      <div class="stat-info">
+        <span class="stat-label">Horas extra</span>
+        <span class="stat-value">{{ formatHours(summary.totalOvertimeHours) }}</span>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon icon-cyan"><i class="fas fa-percent"></i></div>
+      <div class="stat-info">
+        <span class="stat-label">Assiduidade</span>
+        <span class="stat-value">{{ summary.attendanceRate }}%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabela de registos -->
+  <div class="table-card">
+    <div class="table-header">
+      <h2>Registos do mês</h2>
+      <span class="record-count">{{ records.length }} registos</span>
+    </div>
+
+    <div *ngIf="loading" class="loading-rows">
+      <div class="spinner"></div>
+      <p>A carregar registos...</p>
+    </div>
+
+    <div class="table-responsive" *ngIf="!loading">
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Dia</th>
+            <th>Entrada</th>
+            <th>Saída</th>
+            <th>Horas</th>
+            <th>Extra</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of records">
+            <td class="date-col">{{ formatDate(r.date) }}</td>
+            <td class="weekday-col">{{ formatWeekday(r.date) }}</td>
+            <td class="mono">{{ r.clockIn || '—' }}</td>
+            <td class="mono">{{ r.clockOut || '—' }}</td>
+            <td class="mono">{{ formatHours(r.workedHours) }}</td>
+            <td class="mono" [class.overtime]="r.overtime > 0">{{ r.overtime > 0 ? '+' + formatHours(r.overtime) : '—' }}</td>
+            <td>
+              <span class="status-badge status-{{ r.status }}">
+                <i class="fas" [ngClass]="getStatusIcon(r.status)"></i>
+                {{ getStatusLabel(r.status) }}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

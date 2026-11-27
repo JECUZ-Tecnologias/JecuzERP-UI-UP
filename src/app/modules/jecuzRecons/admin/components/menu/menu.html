@@ -1,0 +1,60 @@
+<div style="padding-bottom: 4px">
+  <mat-toolbar class="header-toolbar" color="primary">
+    <div class="minimal-header" style="margin-left: 10px">
+      <div style="display: flex; align-items: center; gap: 8px">
+        <div style="position: relative">
+          <mat-icon style="font-size: 28px; color: #00a0d7"
+            >account_balance</mat-icon
+          >
+          <mat-icon
+            style="
+              position: absolute;
+              bottom: -5px;
+              right: -5px;
+              font-size: 14px;
+              background: white;
+              border-radius: 50%;
+              padding: 2px;
+            "
+          >
+            sync
+          </mat-icon>
+        </div>
+        <div>
+          <h1
+            style="
+              font-size: 1.3rem;
+              font-weight: 500;
+              margin: 0;
+              letter-spacing: 0.5px;
+              color: #00a0d7;
+            "
+          >
+            JecuzRecons
+          </h1>
+          <small style="font-size: 0.7rem; opacity: 0.8; letter-spacing: 1px">
+            RECONCILIAÇÃO FINANCEIRA
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <span class="spacer"></span>
+
+    <!-- No menu.html, apenas mantenha o botão simples -->
+    <a mat-icon-button aria-label="notifications" (click)="abrirNotificacoes()">
+      <mat-icon>notifications</mat-icon>
+      @if (alertasCount > 0) {
+        <span class="badge">{{ alertasCount }}</span>
+      }
+    </a>
+
+    <a mat-icon-button aria-label="account" href="/recons/dashboard">
+      <mat-icon>account_circle</mat-icon>
+    </a>
+
+    <a mat-icon-button matTooltip="Alternar tema">
+      <mat-icon>brightness_6</mat-icon>
+    </a>
+  </mat-toolbar>
+</div>

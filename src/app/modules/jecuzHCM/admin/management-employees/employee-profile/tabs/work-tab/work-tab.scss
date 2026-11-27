@@ -1,0 +1,100 @@
+@use 'variables' as *;
+@use 'sass:color' as color;
+
+// Títulos secundários em caixa alta
+.uppercase-title {
+  font-size: 0.72rem;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: $text-muted;
+  font-weight: 700;
+}
+
+// Customização para foco em elementos inputs do Bootstrap 5
+.form-control, .form-select {
+  transition: all 0.2s ease-in-out;
+  
+  &:focus {
+    border-color: $accent !important;
+    box-shadow: 0 0 0 0.25rem rgba($accent, 0.15) !important;
+  }
+}
+
+// Estilização das caixas da escala de dias semanais
+.day-box {
+  min-height: 68px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-color: rgba($divider, 0.7) !important;
+  
+  .badge {
+    font-size: 0.75rem;
+    padding: 5px 8px;
+    font-weight: 500;
+  }
+}
+
+/* ==========================================================================
+   LINHA DE REPORTE / ORGANOGRAMA VERTICAL (RESOLVIDO)
+   ========================================================================== */
+.org-timeline {
+  padding-left: 4px;
+
+  // Linha cinzenta centralizada perfeitamente por trás dos marcadores
+  &::before {
+    content: '';
+    position: absolute;
+    left: 20px; // Alinhamento milimétrico ao centro do círculo de 34px
+    top: 15px;
+    bottom: 20px;
+    width: 2px;
+    background-color: #e9ecef;
+    z-index: 1;
+  }
+
+  .org-node {
+    display: flex;
+    align-items: flex-start;
+    position: relative;
+    z-index: 2;
+
+    .org-marker {
+      flex-shrink: 0; // Impede deformação em resoluções mobile
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      border-radius: 8px !important;
+      z-index: 3;
+      background-color: #fff;
+    }
+
+    // Container do texto jogado para o lado do ícone com margem controlada
+    .org-content {
+      margin-left: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    &.active-node {
+      .org-marker {
+        box-shadow: 0 4px 10px rgba($accent, 0.25) !important;
+      }
+    }
+  }
+}
+
+// Ajuste fino para os botões primários
+.btn-primary {
+  background-color: $accent !important;
+  border-color: $accent !important;
+  
+  &:hover:not(:disabled) {
+    background-color: color.adjust($accent, $lightness: -6%) !important;
+    border-color: color.adjust($accent, $lightness: -6%) !important;
+  }
+}

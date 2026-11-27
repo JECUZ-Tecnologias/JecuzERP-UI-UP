@@ -1,0 +1,97 @@
+<div class="container-fluid py-3">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <button routerLink="/hcm/configuracoes/categorias-pagamento" class="btn btn-light btn-sm border shadow-sm">
+      <i class="bi bi-arrow-left"></i> Voltar
+    </button>
+    <div>
+      <h5 class="fw-bold mb-0">{{ isEditMode ? 'Editar Nível de Categoria' : 'Novo Nível de Categoria' }}</h5>
+      <p class="text-muted small mb-0">Parametrização de faixas salariais por escalão corporativo (Grelha Salarial)</p>
+    </div>
+  </div>
+
+  @if (errorMessage) {
+    <div class="alert alert-danger d-flex align-items-center small py-2" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      <div>{{ errorMessage }}</div>
+    </div>
+  }
+
+  <div class="card shadow-sm border">
+    <div class="card-body p-4">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold text-secondary">Código do Nível <span class="text-danger">*</span></label>
+            <input type="text" class="form-control form-control-sm text-uppercase fw-mono" placeholder="Ex: A-S1" formControlName="code" [class.is-invalid]="isInvalid('code')">
+            @if (isInvalid('code')) { <div class="invalid-feedback small">O código do nível é obrigatório.</div> }
+          </div>
+
+          <div class="col-md-5">
+            <label class="form-label small fw-semibold text-secondary">Nome do Nível / Escalão <span class="text-danger">*</span></label>
+            <input type="text" class="form-control form-control-sm" placeholder="Ex: Grau I / Classe A" formControlName="name" [class.is-invalid]="isInvalid('name')">
+            @if (isInvalid('name')) { <div class="invalid-feedback small">Insira um nome válido para o escalão.</div> }
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold text-secondary">Categoria Vinculada <span class="text-danger">*</span></label>
+            <select class="form-select form-select-sm" formControlName="categoryId" [class.is-invalid]="isInvalid('categoryId')">
+              <option [ngValue]="null" disabled selected>
+                {{ isLoadingCategories ? 'A carregar categorias...' : 'Selecione uma Categoria...' }}
+              </option>
+              @for (cat of categories; track cat.id) {
+                <option [value]="cat.id">{{ cat.nome }}</option>
+              }
+            </select>
+            @if (isInvalid('categoryId')) { <div class="invalid-feedback small">A seleção da categoria base é obrigatória.</div> }
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold text-secondary">Salário Mínimo (Piso Salarial) <span class="text-danger">*</span></label>
+            <div class="input-group input-group-sm">
+              <input type="number" min="0" class="form-control text-success fw-bold" formControlName="minSalary" [class.is-invalid]="isInvalid('minSalary')">
+              <span class="input-group-text small text-muted">Kz</span>
+            </div>
+            @if (isInvalid('minSalary')) { <div class="text-danger small mt-1" style="font-size: 0.875em;">O salário mínimo é obrigatório.</div> }
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold text-secondary">Salário Máximo (Teto Salarial) <span class="text-danger">*</span></label>
+            <div class="input-group input-group-sm">
+              <input type="number" min="0" class="form-control text-danger fw-bold" formControlName="maxSalary" 
+                [class.is-invalid]="isInvalid('maxSalary') || (form.hasError('invalidRange') && form.get('maxSalary')?.touched)">
+              <span class="input-group-text small text-muted">Kz</span>
+              
+              @if (form.hasError('invalidRange') && form.get('maxSalary')?.touched) {
+                <div class="invalid-feedback small">
+                  O teto salarial não pode ser inferior ao salário mínimo estipulado.
+                </div>
+              } @else if (isInvalid('maxSalary')) {
+                <div class="invalid-feedback small">O salário máximo é obrigatório.</div>
+              }
+            </div>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label small fw-semibold text-secondary">Descrição / Observações Regulamentares</label>
+            <textarea class="form-control form-control-sm" rows="3" placeholder="Indique decretos internos, regras de progressão ou critérios aplicados a este escalão..." formControlName="description"></textarea>
+          </div>
+        </div>
+
+        <hr class="text-muted my-4">
+
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" routerLink="/hcm/configuracoes/niveis-categorias" class="btn btn-light btn-sm border" [disabled]="isSubmitting">Cancelar</button>
+          <button type="submit" class="btn btn-primary btn-sm d-flex align-items-center gap-2 shadow-sm" [disabled]="form.invalid || isSubmitting">
+            @if (isSubmitting) {
+              <div class="spinner-border spinner-border-sm" role="status"></div> A guardar...
+            } @else {
+              <i class="bi bi-check-lg"></i> {{ isEditMode ? 'Atualizar Alterações' : 'Guardar Nível' }}
+            }
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>

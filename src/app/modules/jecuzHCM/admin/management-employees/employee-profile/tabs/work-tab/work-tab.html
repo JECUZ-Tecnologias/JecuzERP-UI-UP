@@ -1,0 +1,300 @@
+<div class="container-fluid p-0 my-3">
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div class="row g-4">
+      
+      <!-- COLUNA ESQUERDA: Dados Profissionais -->
+      <section class="col-12 col-xl-8">
+        <div class="card border border-light-subtle bg-white p-4 shadow-sm rounded-3">
+          
+          <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+            <h3 class="h5 fw-bold text-dark mb-0">Dados Profissionais</h3>
+            @if (canEdit && !isEditing) {
+              <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2" type="button" (click)="edit()">
+                <i class="bi bi-pencil"></i> Editar dados
+              </button>
+            }
+          </div>
+
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold text-secondary small">Empresa</label>
+              @if (!isEditing) {
+                <div class="form-control-plaintext border-bottom py-1 ps-1 text-dark fw-medium">{{ selectedEnterpriseName }}</div>
+              } @else {
+                <select formControlName="enterprise_id" class="form-select border-light-subtle bg-light py-2">
+                  <option value="" disabled>Selecione a empresa</option>
+                  @for (d of enterprises; track d.id) {
+                    <option [ngValue]="d.id">{{ d.name }}</option>
+                  }
+                </select>
+              }
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold text-secondary small">Departamento</label>
+              @if (!isEditing) {
+                <div class="form-control-plaintext border-bottom py-1 ps-1 text-dark fw-medium">{{ selectedDepartmentName }}</div>
+              } @else {
+                <select formControlName="department_id" class="form-select border-light-subtle bg-light py-2">
+                  <option value="" disabled>Selecione o departamento</option>
+                  @for (d of departments; track d.id) {
+                    <option [ngValue]="d.id">{{ d.name }}</option>
+                  }
+                </select>
+              }
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold text-secondary small">Posição do cargo</label>
+              @if (!isEditing) {
+                <div class="form-control-plaintext border-bottom py-1 ps-1 text-dark fw-medium">{{ selectedPositionName }}</div>
+              } @else {
+                <select formControlName="position_id" class="form-select border-light-subtle bg-light py-2">
+                  <option value="" disabled>Selecione a posição do cargo</option>
+                  @for (p of positions; track p.id) {
+                    <option [ngValue]="p.id">{{ p.name }}</option>
+                  }
+                </select>
+              }
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold text-secondary small">Título do cargo</label>
+              @if (!isEditing) {
+                <div class="form-control-plaintext border-bottom py-1 ps-1 text-dark fw-medium">{{ employee.jobTitle ?? '-' }}</div>
+              } @else {
+                <input type="text" formControlName="jobTitle" class="form-control border-light-subtle bg-light py-2" placeholder="Ex: Desenvolvedor Full-Stack" />
+              }
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label class="form-label fw-semibold text-secondary small">Tipo de estrutura salarial</label>
+              @if (!isEditing) {
+                <div class="form-control-plaintext border-bottom py-1 ps-1 text-dark fw-medium">{{ selectedSalaryStructureName }}</div>
+              } @else {
+                <select formControlName="salaryStructure_id" class="form-select border-light-subtle bg-light py-2">
+                  <option value="" disabled>Selecione a estrutura</option>
+                  @for (p of salaryStructures; track p.id) {
+                    <option [ngValue]="p.id">{{ p.type }}</option>
+                  }
+                </select>
+              }
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label class="form-label fw-semibold text-secondary small">Grau</label>
+              @if (!isEditing) {
+                <div class="form-control-plaintext border-bottom py-1 ps-1 text-dark fw-medium">{{ selectedGradeName }}</div>
+              } @else {
+                <select formControlName="grade_id" class="form-select border-light-subtle bg-light py-2">
+                  <option value="" disabled>Selecione o grau</option>
+                  @for (p of grades; track p.id) {
+                    <option [ngValue]="p.id">{{ p.description }}</option>
+                  }
+                </select>
+              }
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label class="form-label fw-semibold text-secondary small">Nível</label>
+              @if (!isEditing) {
+                <div class="form-control-plaintext border-bottom py-1 ps-1 text-dark fw-medium">{{ selectedLevelName }}</div>
+              } @else {
+                <select formControlName="level_id" class="form-select border-light-subtle bg-light py-2">
+                  <option value="" disabled>Selecione o nível</option>
+                  @for (p of levels; track p.id) {
+                    <option [ngValue]="p.id">{{ p.description }}</option>
+                  }
+                </select>
+              }
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold text-secondary small">Gerente</label>
+              @if (!isEditing) {
+                <div class="form-control-plaintext border-bottom py-1 ps-1 text-dark fw-medium">{{ selectedManagerName }}</div>
+              } @else {
+                <select formControlName="manager_id" class="form-select border-light-subtle bg-light py-2">
+                  <option value="" disabled>Selecione o gerente responsável</option>
+                  @for (p of managers; track p.id) {
+                    <option [ngValue]="p.id">{{ p.name }}</option>
+                  }
+                </select>
+              }
+            </div>
+          </div>
+
+          <h4 class="h6 fw-bold text-dark mt-4 mb-3 uppercase-title">Localização & Endereço</h4>
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold text-secondary small">Endereço comercial</label>
+              @if (!isEditing) {
+                <div class="form-control-plaintext border-bottom py-1 ps-1 text-dark fw-medium">{{ employee.address ?? '-' }}</div>
+              } @else {
+                <input type="text" formControlName="address" class="form-control border-light-subtle bg-light py-2" />
+              }
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold text-secondary small">Local de trabalho</label>
+              @if (!isEditing) {
+                <div class="form-control-plaintext border-bottom py-1 ps-1 text-dark fw-medium">{{ getWorkLocationName('workLocation_id') }}</div>
+              } @else {
+                <select formControlName="workLocation_id" class="form-select border-light-subtle bg-light py-2">
+                  <option value="" disabled>Selecione o local principal</option>
+                  @for (p of workLocations; track p.id) {
+                    <option [ngValue]="p.id">{{ p.name }}</option>
+                  }
+                </select>
+              }
+            </div>
+          </div>
+
+          <h4 class="h6 fw-bold text-dark mt-4 mb-3 uppercase-title">Local de Trabalho Habitual (Semanal)</h4>
+          <div class="row g-2 row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-7">
+            <div class="col">
+              <div class="day-box p-2 text-center rounded border bg-light-subtle">
+                <span class="d-block text-muted small fw-bold mb-1">SEG</span>
+                @if (!isEditing) {
+                  <span class="badge text-bg-primary text-truncate max-w-100">{{ getWorkLocationName('mondayWorkLocation') }}</span>
+                } @else {
+                  <select formControlName="mondayWorkLocation" class="form-select form-select-sm border-0 bg-transparent py-0 text-center text-primary fw-semibold">
+                    <option [ngValue]="''">N/A</option>
+                    @for (p of workLocations; track p.id) { <option [ngValue]="p.id">{{ p.name }}</option> }
+                  </select>
+                }
+              </div>
+            </div>
+            <div class="col">
+              <div class="day-box p-2 text-center rounded border bg-light-subtle">
+                <span class="d-block text-muted small fw-bold mb-1">TER</span>
+                @if (!isEditing) {
+                  <span class="badge text-bg-primary text-truncate max-w-100">{{ getWorkLocationName('tuesdayWorkLocation') }}</span>
+                } @else {
+                  <select formControlName="tuesdayWorkLocation" class="form-select form-select-sm border-0 bg-transparent py-0 text-center text-primary fw-semibold">
+                    <option [ngValue]="''">N/A</option>
+                    @for (p of workLocations; track p.id) { <option [ngValue]="p.id">{{ p.name }}</option> }
+                  </select>
+                }
+              </div>
+            </div>
+            <div class="col">
+              <div class="day-box p-2 text-center rounded border bg-light-subtle">
+                <span class="d-block text-muted small fw-bold mb-1">QUA</span>
+                @if (!isEditing) {
+                  <span class="badge text-bg-primary text-truncate max-w-100">{{ getWorkLocationName('wednesdayWorkLocation') }}</span>
+                } @else {
+                  <select formControlName="wednesdayWorkLocation" class="form-select form-select-sm border-0 bg-transparent py-0 text-center text-primary fw-semibold">
+                    <option [ngValue]="''">N/A</option>
+                    @for (p of workLocations; track p.id) { <option [ngValue]="p.id">{{ p.name }}</option> }
+                  </select>
+                }
+              </div>
+            </div>
+            <div class="col">
+              <div class="day-box p-2 text-center rounded border bg-light-subtle">
+                <span class="d-block text-muted small fw-bold mb-1">QUI</span>
+                @if (!isEditing) {
+                  <span class="badge text-bg-primary text-truncate max-w-100">{{ getWorkLocationName('thursdayWorkLocation') }}</span>
+                } @else {
+                  <select formControlName="thursdayWorkLocation" class="form-select form-select-sm border-0 bg-transparent py-0 text-center text-primary fw-semibold">
+                    <option [ngValue]="''">N/A</option>
+                    @for (p of workLocations; track p.id) { <option [ngValue]="p.id">{{ p.name }}</option> }
+                  </select>
+                }
+              </div>
+            </div>
+            <div class="col">
+              <div class="day-box p-2 text-center rounded border bg-light-subtle">
+                <span class="d-block text-muted small fw-bold mb-1">SEX</span>
+                @if (!isEditing) {
+                  <span class="badge text-bg-primary text-truncate max-w-100">{{ getWorkLocationName('fridayWorkLocation') }}</span>
+                } @else {
+                  <select formControlName="fridayWorkLocation" class="form-select form-select-sm border-0 bg-transparent py-0 text-center text-primary fw-semibold">
+                    <option [ngValue]="''">N/A</option>
+                    @for (p of workLocations; track p.id) { <option [ngValue]="p.id">{{ p.name }}</option> }
+                  </select>
+                }
+              </div>
+            </div>
+            <div class="col">
+              <div class="day-box p-2 text-center rounded border bg-light-subtle">
+                <span class="d-block text-muted small fw-bold mb-1">SÁB</span>
+                @if (!isEditing) {
+                  <span class="badge text-bg-secondary text-truncate max-w-100">{{ getWorkLocationName('saturdayWorkLocation') }}</span>
+                } @else {
+                  <select formControlName="saturdayWorkLocation" class="form-select form-select-sm border-0 bg-transparent py-0 text-center text-secondary fw-semibold">
+                    <option [ngValue]="''">N/A</option>
+                    @for (p of workLocations; track p.id) { <option [ngValue]="p.id">{{ p.name }}</option> }
+                  </select>
+                }
+              </div>
+            </div>
+            <div class="col">
+              <div class="day-box p-2 text-center rounded border bg-light-subtle">
+                <span class="d-block text-muted small fw-bold mb-1">DOM</span>
+                @if (!isEditing) {
+                  <span class="badge text-bg-secondary text-truncate max-w-100">{{ getWorkLocationName('sundayWorkLocation') }}</span>
+                } @else {
+                  <select formControlName="sundayWorkLocation" class="form-select form-select-sm border-0 bg-transparent py-0 text-center text-secondary fw-semibold">
+                    <option [ngValue]="''">N/A</option>
+                    @for (p of workLocations; track p.id) { <option [ngValue]="p.id">{{ p.name }}</option> }
+                  </select>
+                }
+              </div>
+            </div>
+          </div>
+
+          @if (isEditing) {
+            <div class="d-flex gap-2 justify-content-end mt-4 border-top pt-3">
+              <button class="btn btn-light px-4 fw-medium" type="button" (click)="cancel()">Cancelar</button>
+              <button class="btn btn-primary px-4 fw-semibold shadow-sm" type="submit">Guardar Alterações</button>
+            </div>
+          }
+
+        </div>
+      </section>
+
+      <!-- COLUNA DIREITA: Organograma Ajustado -->
+      <section class="col-12 col-xl-4">
+        <div class="card border border-light-subtle bg-white p-4 shadow-sm rounded-3 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+            <h3 class="h5 fw-bold text-dark mb-0">Linha de Reporte</h3>
+            <a class="btn btn-link btn-sm text-decoration-none fw-semibold p-0 text-primary">Ver Gráfico</a>
+          </div>
+
+          <div class="org-timeline position-relative">
+            
+            <!-- Nó do Diretor -->
+            <div class="org-node mb-4">
+              <div class="org-marker bg-info-subtle text-info border border-info-subtle shadow-sm">
+                <i class="bi bi-person-badge-fill"></i>
+              </div>
+              <div class="org-content">
+                <span class="text-muted d-block small fw-bold uppercase-title mb-1">Responsável / Diretor</span>
+                <h5 class="h6 fw-bold text-dark mb-0">Moises Bumba</h5>
+              </div>
+            </div>
+
+            <!-- Nó do Colaborador (Corrigido para evitar o estouro de layout) -->
+            <div class="org-node active-node">
+              <div class="org-marker bg-primary text-white border border-primary shadow-sm">
+                <i class="bi bi-person-fill"></i>
+              </div>
+              <div class="org-content">
+                <span class="text-primary d-block small fw-bold uppercase-title mb-1">Colaborador</span>
+                <h5 class="h6 fw-bold text-dark mb-0">{{ employee.fullName || 'Colaborador' }}</h5>
+                @if (employee.jobTitle) {
+                  <p class="text-secondary small mb-0 mt-1">{{ employee.jobTitle }}</p>
+                }
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+  </form>
+</div>

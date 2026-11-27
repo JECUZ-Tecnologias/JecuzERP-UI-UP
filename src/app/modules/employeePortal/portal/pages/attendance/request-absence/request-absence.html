@@ -1,0 +1,286 @@
+<div class="request-absence-page">
+
+  <!-- Toast -->
+  <div *ngIf="toast" class="toast" [class.toast-success]="toast.type === 'success'"
+       [class.toast-error]="toast.type === 'error'">
+    <i class="fas" [ngClass]="toast.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'"></i>
+    <span>{{ toast.message }}</span>
+    <button class="toast-close" (click)="dismissToast()"><i class="fas fa-times"></i></button>
+  </div>
+
+  <!-- Cabeçalho -->
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap icon-cyan"><i class="fas fa-calendar-plus"></i></div>
+      <div>
+        <h1>Pedir Ausência</h1>
+        <p>Solicite férias ou outras ausências para aprovação</p>
+      </div>
+    </div>
+    <button class="btn-back" (click)="onCancel()">
+      <i class="fas fa-arrow-left"></i> Voltar
+    </button>
+  </header>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>A carregar...</p>
+  </div>
+
+  <div *ngIf="!loading" class="form-grid">
+
+    <!-- ============ COLUNA ESQUERDA: FORMULÁRIO ============ -->
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-container" novalidate>
+
+      <!-- Secção 1: Tipo de ausência -->
+      <section class="form-section">
+        <h3 class="section-title">
+          <i class="fas fa-tags"></i> Tipo de Ausência
+        </h3>
+
+        <div class="type-grid">
+          <label *ngFor="let t of absenceTypes"
+                 class="type-card"
+                 [class.selected]="form.get('type')?.value === t.value"
+                 [style.--type-color]="t.color">
+            <input type="radio" formControlName="type" [value]="t.value">
+            <div class="type-icon">
+              <i class="fas" [ngClass]="t.icon"></i>
+            </div>
+            <span class="type-label">{{ t.label }}</span>
+            <span class="type-tag" *ngIf="t.affectsBalance">Afeta saldo</span>
+          </label>
+        </div>
+        <span class="error" *ngIf="isInvalid('type')">Escolha o tipo de ausência.</span>
+      </section>
+
+      <!-- Secção 2: Período -->
+      <section class="form-section">
+        <h3 class="section-title">
+          <i class="fas fa-calendar-alt"></i> Período
+        </h3>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="startDate">Data de início *</label>
+            <input id="startDate" type="date" formControlName="startDate"
+                   [class.invalid]="isInvalid('startDate') || hasFormError('startInPast')">
+            <span class="error" *ngIf="isInvalid('startDate')">Data obrigatória.</span>
+          </div>
+
+          <div class="form-field">
+            <label for="endDate">Data de fim *</label>
+            <input id="endDate" type="date" formControlName="endDate"
+                   [class.invalid]="isInvalid('endDate') || hasFormError('endBeforeStart')">
+            <span class="error" *ngIf="isInvalid('endDate')">Data obrigatória.</span>
+          </div>
+        </div>
+
+        <!-- Mensagens de erro do form -->
+        <div class="form-error" *ngIf="hasFormError('endBeforeStart')">
+          <i class="fas fa-exclamation-triangle"></i>
+          A data de fim tem de ser igual ou posterior à data de início.
+        </div>
+        <div class="form-warning" *ngIf="hasFormError('startInPast')">
+          <i class="fas fa-info-circle"></i>
+          Férias normalmente são solicitadas para datas futuras.
+        </div>
+
+        <!-- Preview da duração -->
+        <div class="duration-preview" *ngIf="calculatedDays > 0">
+          <div class="preview-icon"><i class="fas fa-hourglass-half"></i></div>
+          <div class="preview-content">
+            <span class="preview-label">Duração calculada</span>
+            <span class="preview-value">
+              {{ calculatedDays }} {{ calculatedDays === 1 ? 'dia útil' : 'dias úteis' }}
+            </span>
+            <span class="preview-note">Excluindo sábados e domingos</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Secção 3: Motivo -->
+      <section class="form-section">
+        <h3 class="section-title">
+          <i class="fas fa-comment-alt"></i> Motivo / Observações
+        </h3>
+
+        <div class="form-field">
+          <textarea formControlName="reason" rows="4"
+                    placeholder="Descreva o motivo da ausência (mín. 15 caracteres)..."
+                    [class.invalid]="isInvalid('reason')"
+                    maxlength="500"></textarea>
+          <div class="field-footer">
+            <span class="error" *ngIf="isInvalid('reason')">
+              Mínimo 15 caracteres ({{ getCharCount() }}/500).
+            </span>
+            <span class="char-count" [class.warning]="getCharCount() > 450">
+              {{ getCharCount() }}/500
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Secção 4: Comprovativo -->
+      <section class="form-section" *ngIf="selectedType?.requiresProof">
+        <h3 class="section-title">
+          <i class="fas fa-paperclip"></i> Comprovativo
+          <span class="required-badge">Obrigatório</span>
+        </h3>
+        <p class="section-hint">
+          <i class="fas fa-info-circle"></i>
+          Este tipo de ausência requer comprovativo (atestado médico, certidão, etc.).
+        </p>
+
+        <div class="file-upload" [class.has-file]="uploadedFileName">
+          <input type="file" id="fileInput" (change)="onFileSelected($event)"
+                 accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+          <label for="fileInput" class="file-label">
+            <i class="fas" [ngClass]="uploadedFileName ? 'fa-file-check' : 'fa-cloud-upload-alt'"></i>
+            <div class="file-text">
+              <strong *ngIf="!uploadedFileName">Anexar comprovativo</strong>
+              <strong *ngIf="uploadedFileName">{{ uploadedFileName }}</strong>
+              <small *ngIf="!uploadedFileName">PDF, JPG, PNG ou DOCX (máx. 5 MB)</small>
+              <small *ngIf="uploadedFileName">Ficheiro pronto a enviar</small>
+            </div>
+            <button *ngIf="uploadedFileName" type="button" class="remove-file"
+                    (click)="removeProof(); $event.preventDefault(); $event.stopPropagation()">
+              <i class="fas fa-times"></i>
+            </button>
+          </label>
+        </div>
+      </section>
+
+      <!-- Secção 4 (opcional): Comprovativo quando não é obrigatório -->
+      <section class="form-section" *ngIf="selectedType && !selectedType.requiresProof">
+        <h3 class="section-title">
+          <i class="fas fa-paperclip"></i> Comprovativo (opcional)
+        </h3>
+
+        <div class="file-upload" [class.has-file]="uploadedFileName">
+          <input type="file" id="fileInputOpt" (change)="onFileSelected($event)"
+                 accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+          <label for="fileInputOpt" class="file-label">
+            <i class="fas" [ngClass]="uploadedFileName ? 'fa-file-check' : 'fa-cloud-upload-alt'"></i>
+            <div class="file-text">
+              <strong *ngIf="!uploadedFileName">Anexar comprovativo (opcional)</strong>
+              <strong *ngIf="uploadedFileName">{{ uploadedFileName }}</strong>
+              <small *ngIf="!uploadedFileName">Acelera a aprovação do pedido</small>
+              <small *ngIf="uploadedFileName">Ficheiro pronto a enviar</small>
+            </div>
+            <button *ngIf="uploadedFileName" type="button" class="remove-file"
+                    (click)="removeProof(); $event.preventDefault(); $event.stopPropagation()">
+              <i class="fas fa-times"></i>
+            </button>
+          </label>
+        </div>
+      </section>
+
+      <!-- Ações -->
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="onCancel()" [disabled]="submitting">
+          <i class="fas fa-times"></i> Cancelar
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="submitting">
+          <i class="fas" [ngClass]="submitting ? 'fa-spinner fa-spin' : 'fa-paper-plane'"></i>
+          {{ submitting ? 'A enviar...' : 'Submeter Pedido' }}
+        </button>
+      </div>
+
+    </form>
+
+    <!-- ============ COLUNA DIREITA: SIDEBAR ============ -->
+    <aside class="sidebar">
+
+      <!-- Saldo de férias (só se for férias) -->
+      <div class="sidebar-card balance-card" *ngIf="form.get('type')?.value === 'vacation'">
+        <div class="balance-header">
+          <i class="fas fa-umbrella-beach"></i>
+          <h4>Saldo de Férias</h4>
+        </div>
+        <div class="balance-body">
+          <div class="balance-big">
+            <span class="balance-value">{{ balance.available }}</span>
+            <span class="balance-unit">dias disponíveis</span>
+          </div>
+          <div class="balance-bar">
+            <div class="balance-fill" [style.width.%]="getBalancePercent()"></div>
+          </div>
+          <div class="balance-legend">
+            <div class="legend-item">
+              <span class="legend-dot total"></span>
+              <span class="legend-label">Total</span>
+              <span class="legend-value">{{ balance.total }}d</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot used"></span>
+              <span class="legend-label">Usados</span>
+              <span class="legend-value">{{ balance.used }}d</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot pending"></span>
+              <span class="legend-label">Pendentes</span>
+              <span class="legend-value">{{ balance.pending }}d</span>
+            </div>
+          </div>
+          <div class="balance-warning"
+               *ngIf="calculatedDays > 0 && calculatedDays > balance.available">
+            <i class="fas fa-exclamation-triangle"></i>
+            O pedido excede o saldo disponível.
+          </div>
+        </div>
+      </div>
+
+      <!-- Pedidos recentes -->
+      <div class="sidebar-card">
+        <div class="sidebar-header">
+          <i class="fas fa-history"></i>
+          <h4>Pedidos Recentes</h4>
+        </div>
+
+        <div *ngIf="recentAbsences.length === 0" class="sidebar-empty">
+          <i class="fas fa-inbox"></i>
+          <p>Sem pedidos anteriores.</p>
+        </div>
+
+        <div class="sidebar-list">
+          <div *ngFor="let a of recentAbsences" class="sidebar-item">
+            <div class="item-icon type-{{ a.type }}">
+              <i class="fas" [ngClass]="getTypeIcon(a.type)"></i>
+            </div>
+            <div class="item-info">
+              <div class="item-title">{{ getTypeLabel(a.type) }}</div>
+              <div class="item-date">{{ formatDate(a.startDate) }} → {{ formatDate(a.endDate) }}</div>
+              <span class="status-pill status-{{ a.status }}">
+                <i class="fas" [ngClass]="getStatusIcon(a.status)"></i>
+                {{ getStatusLabel(a.status) }}
+              </span>
+            </div>
+            <div class="item-days">
+              <span class="days-value">{{ a.days }}</span>
+              <span class="days-label">{{ a.days === 1 ? 'dia' : 'dias' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notas importantes -->
+      <div class="sidebar-card info-card">
+        <div class="info-header">
+          <i class="fas fa-info-circle"></i>
+          <h4>Notas Importantes</h4>
+        </div>
+        <ul class="info-list">
+          <li>Pedidos de férias devem ser submetidos com <strong>15 dias de antecedência</strong>.</li>
+          <li>A aprovação é feita pelo gestor direto em até <strong>3 dias úteis</strong>.</li>
+          <li>Baixas médicas exigem <strong>comprovativo</strong> para serem aceites.</li>
+          <li>Ausências não aprovadas não afetam o saldo.</li>
+          <li>Consulte a sua equipa antes de marcar férias em período crítico.</li>
+        </ul>
+      </div>
+
+    </aside>
+
+  </div>
+</div>

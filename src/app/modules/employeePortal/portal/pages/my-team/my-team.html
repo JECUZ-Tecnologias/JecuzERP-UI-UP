@@ -1,0 +1,177 @@
+<div class="page">
+
+  <div *ngIf="toast" class="toast" [class.toast-success]="toast.type === 'success'">
+    <i class="fas fa-check-circle"></i>
+    <span>{{ toast.message }}</span>
+  </div>
+
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-blue"><i class="fas fa-users"></i></div>
+      <div><h1>Minha Equipa</h1><p>Conheça os colegas que trabalham consigo</p></div>
+    </div>
+    <a routerLink="/portal/organogram" class="btn-secondary">
+      <i class="fas fa-sitemap"></i> Ver Organograma
+    </a>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar equipa...</p></div>
+
+  <ng-container *ngIf="!loading && stats">
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon i-blue"><i class="fas fa-users"></i></div>
+        <div><span class="stat-value">{{ stats.totalMembers }}</span><span class="stat-label">Membros</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-green"><i class="fas fa-circle"></i></div>
+        <div><span class="stat-value">{{ stats.online }}</span><span class="stat-label">Online</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-orange"><i class="fas fa-clock"></i></div>
+        <div><span class="stat-value">{{ stats.busy }}</span><span class="stat-label">Ocupados</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-purple"><i class="fas fa-umbrella-beach"></i></div>
+        <div><span class="stat-value">{{ stats.onVacation + stats.onLeave }}</span><span class="stat-label">Ausentes</span></div>
+      </div>
+    </div>
+
+    <!-- Manager card -->
+    <div class="manager-card" *ngIf="manager">
+      <div class="manager-avatar" [style.background-image]="'url(' + (manager.photoUrl || '') + ')'"></div>
+      <div class="manager-info">
+        <span class="manager-label"><i class="fas fa-crown"></i> Gestora direta</span>
+        <h2>{{ manager.fullName }}</h2>
+        <p>{{ manager.position }}</p>
+        <div class="manager-meta">
+          <span><i class="fas fa-envelope"></i> {{ manager.email }}</span>
+          <span><i class="fas fa-phone"></i> {{ manager.phone }}</span>
+          <span><i class="fas fa-map-marker-alt"></i> {{ manager.location }}</span>
+        </div>
+      </div>
+      <div class="manager-actions">
+        <button class="icon-btn" (click)="sendEmail(manager)" title="Email"><i class="fas fa-envelope"></i></button>
+        <button class="icon-btn" (click)="chat(manager)" title="Chat"><i class="fas fa-comments"></i></button>
+        <button class="icon-btn" (click)="call(manager)" title="Ligar"><i class="fas fa-phone"></i></button>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Pesquisar membro da equipa..." [(ngModel)]="searchTerm" (input)="onSearch()">
+      </div>
+      <div class="view-toggle">
+        <button [class.active]="viewMode === 'grid'" (click)="setView('grid')" type="button"><i class="fas fa-th-large"></i></button>
+        <button [class.active]="viewMode === 'list'" (click)="setView('list')" type="button"><i class="fas fa-list"></i></button>
+      </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="chips-bar">
+      <button class="chip" [class.active]="activeFilter === 'all'" (click)="setFilter('all')" type="button">
+        Todos <span class="chip-count">{{ members.length }}</span>
+      </button>
+      <button class="chip" [class.active]="activeFilter === 'online'" (click)="setFilter('online')" type="button">
+        Online <span class="chip-count">{{ stats.online + stats.busy }}</span>
+      </button>
+      <button class="chip" [class.active]="activeFilter === 'vacation'" (click)="setFilter('vacation')" type="button">
+        Férias <span class="chip-count">{{ stats.onVacation }}</span>
+      </button>
+      <button class="chip" [class.active]="activeFilter === 'leave'" (click)="setFilter('leave')" type="button">
+        Licença <span class="chip-count">{{ stats.onLeave }}</span>
+      </button>
+    </div>
+
+    <!-- GRELHA -->
+    <div *ngIf="viewMode === 'grid'" class="team-grid">
+      <div *ngFor="let m of filtered" class="member-card status-{{ m.status }}">
+        <div class="member-avatar-wrap">
+          <div class="member-avatar" [style.background-image]="'url(' + (m.photoUrl || '') + ')'"></div>
+          <span class="status-dot status-{{ m.status }}"></span>
+        </div>
+
+        <div class="member-body">
+          <h3>{{ m.fullName }}</h3>
+          <p class="member-position">{{ m.position }}</p>
+          <span class="status-pill status-{{ m.status }}">
+            <i class="fas" [ngClass]="getStatusIcon(m.status)"></i>
+            {{ getStatusLabel(m.status) }}
+          </span>
+
+          <div class="member-info">
+            <div class="info-line"><i class="fas fa-envelope"></i> <span>{{ m.email }}</span></div>
+            <div class="info-line"><i class="fas fa-phone"></i> <span>{{ m.phone }}</span></div>
+            <div class="info-line" *ngIf="m.extension"><i class="fas fa-phone-volume"></i> <span>Ext. {{ m.extension }}</span></div>
+            <div class="info-line"><i class="fas fa-map-marker-alt"></i> <span>{{ m.location }}</span></div>
+          </div>
+
+          <div class="member-skills">
+            <span *ngFor="let s of m.skills.slice(0, 3)" class="skill-tag">{{ s }}</span>
+          </div>
+        </div>
+
+        <div class="member-actions">
+          <button class="icon-btn" (click)="sendEmail(m)" title="Email"><i class="fas fa-envelope"></i></button>
+          <button class="icon-btn" (click)="chat(m)" title="Chat"><i class="fas fa-comments"></i></button>
+          <button class="icon-btn" (click)="call(m)" title="Ligar"><i class="fas fa-phone"></i></button>
+        </div>
+      </div>
+
+      <div *ngIf="filtered.length === 0" class="empty-state" style="grid-column: 1/-1;">
+        <i class="fas fa-users"></i><h3>Sem membros</h3><p>Nenhum membro corresponde aos filtros.</p>
+      </div>
+    </div>
+
+    <!-- LISTA -->
+    <div *ngIf="viewMode === 'list'" class="team-list">
+      <div *ngFor="let m of filtered" class="member-row status-{{ m.status }}">
+        <div class="row-avatar-wrap">
+          <div class="row-avatar" [style.background-image]="'url(' + (m.photoUrl || '') + ')'"></div>
+          <span class="status-dot status-{{ m.status }}"></span>
+        </div>
+        <div class="row-body">
+          <div class="row-title">
+            <h4>{{ m.fullName }}</h4>
+            <span class="status-pill status-{{ m.status }}"><i class="fas" [ngClass]="getStatusIcon(m.status)"></i>{{ getStatusLabel(m.status) }}</span>
+          </div>
+          <p class="row-position">{{ m.position }}</p>
+          <div class="row-meta">
+            <span><i class="fas fa-envelope"></i> {{ m.email }}</span>
+            <span><i class="fas fa-phone"></i> {{ m.phone }}</span>
+            <span *ngIf="m.extension"><i class="fas fa-phone-volume"></i> Ext. {{ m.extension }}</span>
+          </div>
+        </div>
+        <div class="row-actions">
+          <button class="icon-btn" (click)="sendEmail(m)" title="Email"><i class="fas fa-envelope"></i></button>
+          <button class="icon-btn" (click)="chat(m)" title="Chat"><i class="fas fa-comments"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ausências -->
+    <div class="absences-section" *ngIf="absences.length > 0">
+      <h3 class="section-title"><i class="fas fa-calendar-times"></i> Ausências da Equipa</h3>
+      <div class="absences-list">
+        <div *ngFor="let a of absences" class="absence-item" [style.--ac]="getAbsenceColor(a.type)">
+          <div class="abs-avatar">{{ a.initials }}</div>
+          <div class="abs-body">
+            <div class="abs-title-row">
+              <strong>{{ a.memberName }}</strong>
+              <span class="abs-type" [style.color]="getAbsenceColor(a.type)" [style.background]="getAbsenceColor(a.type) + '15'">
+                <i class="fas" [ngClass]="getAbsenceIcon(a.type)"></i> {{ getAbsenceLabel(a.type) }}
+              </span>
+            </div>
+            <div class="abs-dates">
+              <i class="fas fa-calendar"></i> {{ formatDate(a.startDate) }} → {{ formatDate(a.endDate) }}
+              <span class="abs-days">{{ a.days }} dias</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

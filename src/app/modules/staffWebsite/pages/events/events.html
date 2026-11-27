@@ -1,0 +1,35 @@
+﻿<div class="events-page">
+  <h1 class="page-title">Eventos e Calendário</h1>
+
+  <!-- Mini Calendário -->
+  <div class="calendar-card">
+    <h2>{{ currentMonth }}</h2>
+    <div class="calendar-grid">
+      <div class="calendar-day-header" *ngFor="let day of ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb']">{{ day }}</div>
+      <div *ngFor="let dayInfo of calendarDays" class="calendar-day" [class.has-event]="dayInfo.hasEvent">
+        <span *ngIf="dayInfo.day > 0">{{ dayInfo.day }}</span>
+        <span *ngIf="dayInfo.hasEvent" class="event-dot"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lista de eventos -->
+  <div class="events-list">
+    <div *ngFor="let event of events" class="event-card">
+      <div class="event-image" [style.background-image]="'url(' + event.imageUrl + ')'">
+        <div class="event-date-badge">
+          <span class="day">{{ event.date.getDate() }}</span>
+          <span class="month">{{ event.date.toLocaleDateString('pt-PT', { month: 'short' }) }}</span>
+        </div>
+      </div>
+      <div class="event-content">
+        <h3>{{ event.title }}</h3>
+        <div class="event-details">
+          <span><i class="fas fa-map-marker-alt"></i> {{ event.location }}</span>
+          <span><i class="fas" [ngClass]="'fa-' + getEventIcon(event.type)"></i> {{ event.type === 'meeting' ? 'Reunião' : event.type === 'training' ? 'Formação' : 'Prazo' }}</span>
+        </div>
+        <p class="event-time">{{ formatDate(event.date) }}</p>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,109 @@
+<div class="container-fluid py-3 animate__animated animate__fadeIn">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+      <h5 class="section-title mb-0">Estrutura Orgânica</h5>
+      <p class="text-muted small mb-0">Consulte e gerencie as direções, departamentos e secções da organização.</p>
+    </div>
+    <button routerLink="/hcm/configuracoes/estrutura-organica/criar" class="btn btn-primary btn-sm rounded-pill d-flex align-items-center gap-2 shadow-sm mt-2 mt-md-0">
+      <i class="bi bi-plus-lg"></i> Nova Estrutura
+    </button>
+  </div>
+
+  <div class="card card-settings">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+          <thead class="table-light text-secondary">
+            <tr>
+              <th  class="ps-4">Código</th>
+              <th>Nome Curto</th>
+              <th>Tipo de Estrutura</th>
+              <th>Estrutura Superior</th>
+              <th  class="text-end pe-4">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (isLoading) {
+              <tr>
+                <td colspan="5" class="text-center py-5 text-muted">
+                  <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                  A carregar estruturas orgânicas...
+                </td>
+              </tr>
+            } @else if (structures.length === 0) {
+              <tr>
+                <td colspan="5" class="text-center py-5 text-muted">
+                  <i class="bi bi-diagram-3 fs-3 d-block mb-2 text-black-50"></i>
+                  Nenhuma estrutura orgânica cadastrada.
+                </td>
+              </tr>
+            } @else {
+              @for (item of structures; track item.id) {
+                <tr>
+                  <td   class="ps-4 fw-mono text-uppercase fw-semibold text-primary">{{ item.mainCode }}</td>
+                  <td>
+                    <span class="d-block fw-semibold text-secondary">{{ item.name }}</span>
+                    <small class="text-muted text-truncate d-inline-block" style="max-width: 250px;">{{ item.fullName }}</small>
+                  </td>
+                  <td>
+                    <span class="badge bg-light text-dark border px-2 py-1">
+                      {{ getTypeName(item.branchTypeId) }}
+                    </span>
+                  </td>
+                  <td>
+                    @if (item.parentBranch) {
+                      <span class="text-secondary small">
+                        <i class="bi bi-arrow-return-right text-muted me-1"></i>
+                        {{ getParentName(item.parentBranch) }}
+                      </span>
+                    } @else {
+                      <span class="text-muted italic small">— Raiz (Direção)</span>
+                    }
+                  </td>
+                  <td   class="text-end pe-4">
+                    <div class="btn-group">
+                      <button [routerLink]="['/hcm/configuracoes/estrutura-organica/editar', item.id]" class="btn-action-icon" title="Editar">
+                        <i class="bi bi-pencil"></i>
+                      </button>
+                      <button (click)="onDelete(item.id)" class="btn-action-icon" title="Eliminar">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de exclusão (com classes globais) -->
+@if (showDeleteModal) {
+  <div class="modal-overlay" (click)="closeDeleteModal()">
+    <div class="modal-dialog-sm animate__animated animate__zoomIn" (click)="$event.stopPropagation()">
+      <div class="card border-0 shadow-lg p-4 text-center">
+        <div class="text-warning mb-3">
+          <i class="bi bi-exclamation-triangle fs-1"></i>
+        </div>
+        <h5 class="fw-bold mb-2">Confirmar Eliminação</h5>
+        <p class="text-muted small mb-4">
+          Tem a certeza que deseja eliminar a estrutura <strong>{{ itemToDeleteName }}</strong>?<br>
+          Esta ação é irreversível e pode afetar estruturas dependentes.
+        </p>
+        <div class="d-flex gap-2 justify-content-center">
+          <button type="button" class="btn btn-light border btn-sm px-4 rounded-pill" (click)="closeDeleteModal()" [disabled]="isDeleting">Cancelar</button>
+          <button type="button" class="btn btn-danger btn-sm px-4 rounded-pill" (click)="confirmDelete()" [disabled]="isDeleting">
+            @if (isDeleting) {
+              <span class="spinner-border spinner-border-sm me-1"></span> Eliminando...
+            } @else {
+              Sim, eliminar
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

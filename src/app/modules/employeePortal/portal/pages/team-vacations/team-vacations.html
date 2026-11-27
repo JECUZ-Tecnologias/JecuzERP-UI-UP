@@ -1,0 +1,69 @@
+<div class="page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-purple"><i class="fas fa-users"></i></div>
+      <div><h1>Férias da Equipa</h1><p>Ausências planeadas dos colegas de departamento</p></div>
+    </div>
+    <a routerLink="/portal/vacation/request" class="btn-primary"><i class="fas fa-plus"></i> Solicitar Férias</a>
+  </header>
+
+  <div class="controls-bar">
+    <div class="status-chips">
+      <button class="chip" [class.active]="activeFilter === 'all'" (click)="setFilter('all')">Todas <span class="chip-count">{{ countByFilter('all') }}</span></button>
+      <button class="chip" [class.active]="activeFilter === 'current'" (click)="setFilter('current')">A decorrer <span class="chip-count">{{ countByFilter('current') }}</span></button>
+      <button class="chip" [class.active]="activeFilter === 'upcoming'" (click)="setFilter('upcoming')">Futuras <span class="chip-count">{{ countByFilter('upcoming') }}</span></button>
+      <button class="chip" [class.active]="activeFilter === 'pending'" (click)="setFilter('pending')">Pendentes <span class="chip-count">{{ countByFilter('pending') }}</span></button>
+    </div>
+    <div class="view-toggle">
+      <button [class.active]="viewMode === 'list'" (click)="setView('list')"><i class="fas fa-list"></i></button>
+      <button [class.active]="viewMode === 'grid'" (click)="setView('grid')"><i class="fas fa-th-large"></i></button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <ng-container *ngIf="!loading">
+    <div *ngIf="viewMode === 'list'" class="t-list">
+      <div *ngFor="let t of filtered" class="t-row status-{{ t.status }}">
+        <div class="t-avatar">
+          <img *ngIf="t.photoUrl" [src]="t.photoUrl" [alt]="t.employeeName">
+          <span *ngIf="!t.photoUrl">{{ t.employeeInitials }}</span>
+        </div>
+        <div class="t-main">
+          <div class="t-name">{{ t.employeeName }}</div>
+          <div class="t-dept">{{ t.department }}</div>
+        </div>
+        <div class="t-dates">
+          <i class="fas fa-calendar"></i> {{ formatDate(t.startDate) }} → {{ formatDate(t.endDate) }}
+        </div>
+        <div class="t-days"><span class="t-days-val">{{ t.days }}</span><span class="t-days-lbl">{{ t.days === 1 ? 'dia' : 'dias' }}</span></div>
+        <span class="status-pill status-{{ t.status }}"><i class="fas" [ngClass]="getStatusIcon(t.status)"></i>{{ getStatusLabel(t.status) }}</span>
+      </div>
+      <div *ngIf="filtered.length === 0" class="empty-state"><i class="fas fa-users"></i><h3>Sem registos</h3><p>Nenhuma férias nesta categoria.</p></div>
+    </div>
+
+    <div *ngIf="viewMode === 'grid'" class="t-grid">
+      <div *ngFor="let t of filtered" class="t-card status-{{ t.status }}">
+        <div class="t-card-top">
+          <div class="t-avatar-lg">
+            <img *ngIf="t.photoUrl" [src]="t.photoUrl" [alt]="t.employeeName">
+            <span *ngIf="!t.photoUrl">{{ t.employeeInitials }}</span>
+          </div>
+          <span class="status-pill status-{{ t.status }}"><i class="fas" [ngClass]="getStatusIcon(t.status)"></i>{{ getStatusLabel(t.status) }}</span>
+        </div>
+        <div class="t-card-name">{{ t.employeeName }}</div>
+        <div class="t-card-dept"><i class="fas fa-building"></i> {{ t.department }}</div>
+        <div class="t-card-dates">
+          <div class="date-block"><span class="db-label">Início</span><span class="db-value">{{ formatDate(t.startDate) }}</span></div>
+          <i class="fas fa-arrow-right arrow"></i>
+          <div class="date-block"><span class="db-label">Fim</span><span class="db-value">{{ formatDate(t.endDate) }}</span></div>
+        </div>
+        <div class="t-card-footer">
+          <span class="days-big">{{ t.days }}</span>
+          <span class="days-lbl">{{ t.days === 1 ? 'dia' : 'dias' }}</span>
+        </div>
+      </div>
+      <div *ngIf="filtered.length === 0" class="empty-state"><i class="fas fa-users"></i><h3>Sem registos</h3><p>Nenhuma férias nesta categoria.</p></div>
+    </div>
+  </ng-container>
+</div>

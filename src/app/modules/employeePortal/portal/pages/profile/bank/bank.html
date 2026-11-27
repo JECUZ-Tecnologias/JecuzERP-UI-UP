@@ -1,0 +1,129 @@
+﻿<div class="profile-bank-page">
+
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>A carregar dados bancários...</p>
+  </div>
+
+  <ng-container *ngIf="!loading && profile">
+
+    <header class="page-header">
+      <div class="header-title">
+        <div class="icon-wrap icon-green"><i class="fas fa-university"></i></div>
+        <div>
+          <h1>Dados Bancários</h1>
+          <p>Informações para processamento salarial</p>
+        </div>
+      </div>
+      <a routerLink="/portal/profile/edit" class="btn-primary">
+        <i class="fas fa-edit"></i> Editar
+      </a>
+    </header>
+
+    <!-- Cartão do banco (visual de cartão) -->
+    <div class="bank-card-visual">
+      <div class="card-top">
+        <div class="bank-logo">
+          <i class="fas fa-landmark"></i>
+          <span>Conta Principal</span>
+        </div>
+        <i class="fas fa-check-circle verified-icon"></i>
+      </div>
+      <div class="card-iban">
+        <span class="label">IBAN</span>
+        <div class="iban-row">
+          <span class="iban-value">{{ formatIban(profile.primaryAccount.iban) }}</span>
+          <button class="copy-btn" (click)="copyIban()" [class.copied]="ibanCopied" aria-label="Copiar IBAN">
+            <i class="fas" [ngClass]="ibanCopied ? 'fa-check' : 'fa-copy'"></i>
+          </button>
+        </div>
+        <span class="copy-feedback" *ngIf="ibanCopied">Copiado!</span>
+      </div>
+      <div class="card-bottom">
+        <div class="holder">
+          <span class="label">Titular</span>
+          <span class="value">{{ profile.primaryAccount.holderName }}</span>
+        </div>
+        <div class="bank-name">
+          <span class="label">Banco</span>
+          <span class="value">{{ profile.primaryAccount.bankName }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-sections">
+
+      <!-- Detalhes da Conta -->
+      <section class="info-card">
+        <div class="card-header">
+          <div class="card-title">
+            <div class="icon-wrap icon-blue"><i class="fas fa-info-circle"></i></div>
+            <h2>Detalhes da Conta</h2>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Banco</span>
+              <span class="info-value">{{ profile.primaryAccount.bankName }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Agência</span>
+              <span class="info-value">{{ profile.primaryAccount.branch }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Número de conta</span>
+              <span class="info-value mono">{{ profile.primaryAccount.accountNumber }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">SWIFT / BIC</span>
+              <span class="info-value mono">{{ profile.primaryAccount.swift }}</span>
+            </div>
+            <div class="info-item full">
+              <span class="info-label">Titular</span>
+              <span class="info-value">{{ profile.primaryAccount.holderName }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Histórico -->
+      <section class="info-card">
+        <div class="card-header">
+          <div class="card-title">
+            <div class="icon-wrap icon-purple"><i class="fas fa-history"></i></div>
+            <h2>Histórico de Alterações</h2>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="history-list">
+            <div *ngFor="let item of profile.changeHistory" class="history-item">
+              <div class="history-icon"><i class="fas fa-edit"></i></div>
+              <div class="history-content">
+                <div class="history-header">
+                  <span class="history-action">{{ item.action }}</span>
+                  <span class="history-date">{{ formatDate(item.date) }}</span>
+                </div>
+                <p class="history-desc">{{ item.description }}</p>
+              </div>
+            </div>
+          </div>
+          <div class="last-updated">
+            <i class="fas fa-clock"></i>
+            Última atualização: {{ formatDate(profile.lastUpdated) }}
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="warning-box">
+      <i class="fas fa-shield-alt"></i>
+      <div>
+        <strong>Segurança dos dados</strong>
+        <p>Os seus dados bancários são encriptados e utilizados exclusivamente para o processamento salarial. Nunca partilhe o seu IBAN por canais não oficiais.</p>
+      </div>
+    </div>
+
+  </ng-container>
+</div>

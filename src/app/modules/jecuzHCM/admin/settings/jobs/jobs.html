@@ -1,0 +1,90 @@
+<div class="container-fluid py-3 animate__animated animate__fadeIn">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+      <h5 class="section-title mb-0">Funções / Cargos</h5>
+      <p class="text-muted small mb-0">Lista de funções organizacionais ativas na empresa</p>
+    </div>
+    <button routerLink="/hcm/configuracoes/funcoes/criar" class="btn btn-primary btn-sm rounded-pill d-flex align-items-center gap-2 shadow-sm mt-2 mt-md-0">
+      <i class="bi bi-plus-lg"></i> Nova Função
+    </button>
+  </div>
+
+  <div class="card card-settings">
+    <div class="card-body p-3 p-md-4">
+      <div class="search-box mb-3">
+        <input type="text" class="form-control form-control-sm rounded-pill" placeholder="Pesquisar função..." [(ngModel)]="searchTerm" (input)="filterJobs()">
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Código</th>
+              <th>Nome da Função</th>
+              <th >Descrição</th>
+              <th  class="text-end">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (isLoading) {
+              <tr>
+                <td colspan="4" class="text-center py-4 text-muted">
+                  <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
+                  A processar informação...
+                </td>
+              </tr>
+            } @else {
+              @for (item of filteredJobs; track item.id) {
+                <tr>
+                  <td   class="text-secondary fw-mono">{{ item.code || 'N/D' }}</td>
+                  <td   class="fw-semibold">{{ item.name }}</td>
+                  <td    class="text-muted small table-cell-desc"><div class="table-desc" [title]="item.description || 'Sem descrição' ">{{ item.description || 'Sem descrição' }}</div></td>
+                  <td   class="text-end">
+                    <button (click)="onEdit(item.id)" class="btn-action-icon" title="Editar">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button (click)="onDelete(item.id)" class="btn-action-icon" title="Eliminar">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="4" class="text-center py-4 text-muted">
+                    <i class="bi bi-exclamation-circle me-1"></i> Nenhuma função encontrada.
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de exclusão -->
+@if (showDeleteModal) {
+  <div class="modal-overlay" (click)="closeDeleteModal()">
+    <div class="modal-dialog-sm animate__animated animate__zoomIn" (click)="$event.stopPropagation()">
+      <div class="card border-0 shadow-lg p-4 text-center">
+        <div class="text-danger mb-3">
+          <i class="bi bi-exclamation-circle-fill display-5"></i>
+        </div>
+        <h6 class="fw-bold text-dark mb-2">Eliminar Registo</h6>
+        <p class="text-muted small mb-4">
+          Tem certeza que deseja eliminar a função <strong class="text-dark">"{{ itemToDeleteName }}"</strong>? Esta ação não pode ser desfeita.
+        </p>
+        <div class="d-flex justify-content-center gap-2">
+          <button type="button" class="btn btn-light btn-sm border rounded-pill px-3" (click)="closeDeleteModal()">Cancelar</button>
+          <button type="button" class="btn btn-danger btn-sm rounded-pill px-3 d-flex align-items-center gap-1" (click)="confirmDelete()" [disabled]="isDeleting">
+            @if (isDeleting) {
+              <span class="spinner-border spinner-border-sm" role="status"></span>
+            }
+            Eliminar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

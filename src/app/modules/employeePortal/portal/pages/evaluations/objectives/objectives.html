@@ -1,0 +1,134 @@
+<div class="page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-green"><i class="fas fa-bullseye"></i></div>
+      <div><h1>Objetivos</h1><p>Acompanhamento dos seus objetivos e key results</p></div>
+    </div>
+    <a routerLink="/portal/evaluations" class="btn-secondary">
+      <i class="fas fa-arrow-left"></i> Voltar a Avaliações
+    </a>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <ng-container *ngIf="!loading && summary">
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon i-blue"><i class="fas fa-list-check"></i></div>
+        <div><span class="stat-value">{{ summary.total }}</span><span class="stat-label">Total</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-cyan"><i class="fas fa-spinner"></i></div>
+        <div><span class="stat-value">{{ summary.inProgress }}</span><span class="stat-label">Em progresso</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-green"><i class="fas fa-check-circle"></i></div>
+        <div><span class="stat-value">{{ summary.completed }}</span><span class="stat-label">Concluídos</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-red"><i class="fas fa-exclamation-triangle"></i></div>
+        <div><span class="stat-value">{{ summary.atRisk }}</span><span class="stat-label">Em risco</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-orange"><i class="fas fa-percent"></i></div>
+        <div><span class="stat-value">{{ summary.avgProgress }}%</span><span class="stat-label">Progresso médio</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-purple"><i class="fas fa-bullseye"></i></div>
+        <div><span class="stat-value">{{ summary.alignmentScore }}%</span><span class="stat-label">Alinhamento</span></div>
+      </div>
+    </div>
+
+    <!-- Controlos -->
+    <div class="controls-bar">
+      <div class="chips">
+        <button class="chip" [class.active]="activeFilter === 'all'" (click)="setFilter('all')">Todos <span class="chip-count">{{ objectives.length }}</span></button>
+        <button class="chip" [class.active]="activeFilter === 'in-progress'" (click)="setFilter('in-progress')">Em progresso <span class="chip-count">{{ countByStatus('in-progress') }}</span></button>
+        <button class="chip" [class.active]="activeFilter === 'at-risk'" (click)="setFilter('at-risk')">Em risco <span class="chip-count">{{ countByStatus('at-risk') }}</span></button>
+        <button class="chip" [class.active]="activeFilter === 'completed'" (click)="setFilter('completed')">Concluídos <span class="chip-count">{{ countByStatus('completed') }}</span></button>
+      </div>
+      <div class="view-toggle">
+        <button [class.active]="viewMode === 'grid'" (click)="setView('grid')"><i class="fas fa-th-large"></i></button>
+        <button [class.active]="viewMode === 'list'" (click)="setView('list')"><i class="fas fa-list"></i></button>
+      </div>
+    </div>
+
+    <!-- Grelha -->
+    <div *ngIf="viewMode === 'grid'" class="objectives-grid">
+      <div *ngFor="let o of filtered" class="objective-card status-{{ o.status }}" [class.overdue]="isOverdue(o)">
+        <div class="card-top">
+          <div class="cat-icon cat-{{ o.category }}"><i class="fas" [ngClass]="getCategoryIcon(o.category)"></i></div>
+          <span class="priority-pill priority-{{ o.priority }}">{{ getPriorityLabel(o.priority) }}</span>
+        </div>
+
+        <h3 class="obj-title">{{ o.title }}</h3>
+        <p class="obj-desc">{{ o.description }}</p>
+
+        <div class="obj-meta">
+          <span><i class="fas fa-tag"></i> {{ getCategoryLabel(o.category) }}</span>
+          <span [class.overdue-text]="isOverdue(o)"><i class="fas" [ngClass]="isOverdue(o) ? 'fa-exclamation-triangle' : 'fa-calendar'"></i> {{ formatDate(o.targetDate) }}</span>
+        </div>
+
+        <div class="progress-block">
+          <div class="progress-header">
+            <span class="progress-label">Progresso</span>
+            <span class="progress-pct" [style.color]="getProgressColor(o.progressPercent)">{{ o.progressPercent }}%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="o.progressPercent" [style.background]="getProgressColor(o.progressPercent)"></div>
+          </div>
+        </div>
+
+        <div class="kr-preview">
+          <div class="kr-header"><i class="fas fa-tasks"></i> Key Results ({{ o.keyResults.length }})</div>
+          <div class="kr-list-mini">
+            <div *ngFor="let kr of o.keyResults.slice(0, 3)" class="kr-item-mini">
+              <i class="fas" [ngClass]="getKrStatusIcon(kr.status)" [style.color]="getProgressColor(kr.progressPercent)"></i>
+              <span class="kr-desc">{{ kr.description }}</span>
+              <span class="kr-pct" [style.color]="getProgressColor(kr.progressPercent)">{{ kr.progressPercent }}%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <span class="weight-badge">Peso: {{ o.weight }}%</span>
+          <span class="status-pill status-{{ o.status }}">
+            <i class="fas" [ngClass]="getStatusIcon(o.status)"></i>
+            {{ getStatusLabel(o.status) }}
+          </span>
+        </div>
+      </div>
+
+      <div *ngIf="filtered.length === 0" class="empty-state" style="grid-column: 1/-1;">
+        <i class="fas fa-bullseye"></i><h3>Sem objetivos</h3><p>Não existem objetivos nesta categoria.</p>
+      </div>
+    </div>
+
+    <!-- Lista -->
+    <div *ngIf="viewMode === 'list'" class="objectives-list">
+      <div *ngFor="let o of filtered" class="obj-list-item status-{{ o.status }}">
+        <div class="cat-icon cat-{{ o.category }}"><i class="fas" [ngClass]="getCategoryIcon(o.category)"></i></div>
+        <div class="obj-list-body">
+          <div class="obj-list-title-row">
+            <h3>{{ o.title }}</h3>
+            <span class="priority-pill priority-{{ o.priority }}">{{ getPriorityLabel(o.priority) }}</span>
+            <span class="status-pill status-{{ o.status }}"><i class="fas" [ngClass]="getStatusIcon(o.status)"></i> {{ getStatusLabel(o.status) }}</span>
+          </div>
+          <div class="obj-list-meta">
+            <span><i class="fas fa-tag"></i> {{ getCategoryLabel(o.category) }}</span>
+            <span><i class="fas fa-calendar"></i> {{ formatDate(o.targetDate) }}</span>
+            <span><i class="fas fa-tasks"></i> {{ o.keyResults.length }} KRs</span>
+          </div>
+          <div class="progress-bar inline">
+            <div class="progress-fill" [style.width.%]="o.progressPercent" [style.background]="getProgressColor(o.progressPercent)"></div>
+          </div>
+        </div>
+        <div class="obj-list-progress">
+          <span class="progress-big" [style.color]="getProgressColor(o.progressPercent)">{{ o.progressPercent }}%</span>
+          <span class="progress-lbl">progresso</span>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

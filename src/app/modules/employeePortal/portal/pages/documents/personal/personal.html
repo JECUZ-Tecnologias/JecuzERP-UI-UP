@@ -1,0 +1,150 @@
+<div class="page">
+
+  <div *ngIf="toast" class="toast" [class.toast-success]="toast.type === 'success'" [class.toast-error]="toast.type === 'error'">
+    <i class="fas" [ngClass]="toast.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'"></i>
+    <span>{{ toast.message }}</span>
+  </div>
+
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-pink"><i class="fas fa-id-card"></i></div>
+      <div>
+        <h1>Documentos Pessoais</h1>
+        <p>Identificação, contratos e documentos pessoais</p>
+      </div>
+    </div>
+    <a routerLink="/portal/documents" class="btn-secondary">
+      <i class="fas fa-arrow-left"></i> Voltar
+    </a>
+  </header>
+
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>A carregar documentos...</p>
+  </div>
+
+  <ng-container *ngIf="!loading">
+
+    <!-- Alerta de expiração -->
+    <div class="expiry-alert" *ngIf="expiringCount > 0 || expiredCount > 0">
+      <i class="fas fa-exclamation-triangle"></i>
+      <div>
+        <strong *ngIf="expiredCount > 0">{{ expiredCount }} documento(s) expirado(s)</strong>
+        <strong *ngIf="expiringCount > 0">{{ expiringCount }} documento(s) a expirar em breve</strong>
+        <span>Atualize os seus documentos para evitar problemas administrativos.</span>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon i-blue"><i class="fas fa-file-alt"></i></div>
+        <div><span class="stat-value">{{ documents.length }}</span><span class="stat-label">Total</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-green"><i class="fas fa-check-circle"></i></div>
+        <div><span class="stat-value">{{ validCount }}</span><span class="stat-label">Válidos</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-orange"><i class="fas fa-hourglass-half"></i></div>
+        <div><span class="stat-value">{{ expiringCount }}</span><span class="stat-label">A expirar</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-red"><i class="fas fa-times-circle"></i></div>
+        <div><span class="stat-value">{{ expiredCount }}</span><span class="stat-label">Expirados</span></div>
+      </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="chips-bar">
+      <button class="chip" [class.active]="activeFilter === 'all'" (click)="setFilter('all')" type="button">
+        Todos <span class="chip-count">{{ documents.length }}</span>
+      </button>
+      <button class="chip" [class.active]="activeFilter === 'valid'" (click)="setFilter('valid')" type="button">
+        Válidos <span class="chip-count">{{ validCount }}</span>
+      </button>
+      <button class="chip" [class.active]="activeFilter === 'expiring'" (click)="setFilter('expiring')" type="button">
+        A expirar <span class="chip-count">{{ expiringCount }}</span>
+      </button>
+      <button class="chip" [class.active]="activeFilter === 'expired'" (click)="setFilter('expired')" type="button">
+        Expirados <span class="chip-count">{{ expiredCount }}</span>
+      </button>
+    </div>
+
+    <!-- Grelha de documentos -->
+    <div class="personal-grid">
+      <div *ngFor="let d of filtered" class="personal-card"
+           [class.expiring]="isExpiring(d)"
+           [class.expired]="isExpired(d)">
+
+        <div class="card-header">
+          <div class="doc-icon" [style.background]="getDocColor(d.name) + '15'" [style.color]="getDocColor(d.name)">
+            <i class="fas" [ngClass]="getDocIcon(d.name)"></i>
+          </div>
+          <div class="status-wrap">
+            <span *ngIf="isExpired(d)" class="status-badge expired">
+              <i class="fas fa-times-circle"></i> Expirado
+            </span>
+            <span *ngIf="isExpiring(d) && !isExpired(d)" class="status-badge expiring">
+              <i class="fas fa-exclamation-triangle"></i> {{ getDaysUntilExpiry(d) }}d
+            </span>
+            <span *ngIf="!isExpiring(d) && !isExpired(d)" class="status-badge valid">
+              <i class="fas fa-check-circle"></i> Válido
+            </span>
+          </div>
+        </div>
+
+        <h3 class="doc-title">{{ d.name }}</h3>
+        <p class="doc-desc">{{ d.description }}</p>
+
+        <div class="doc-details">
+          <div class="detail-row">
+            <span class="d-label">Carregado</span>
+            <span class="d-value">{{ formatDate(d.uploadedAt) }}</span>
+          </div>
+          <div class="detail-row" *ngIf="d.issuedAt">
+            <span class="d-label">Emitido</span>
+            <span class="d-value">{{ formatDate(d.issuedAt) }}</span>
+          </div>
+          <div class="detail-row" *ngIf="d.expiresAt">
+            <span class="d-label">Válido até</span>
+            <span class="d-value" [style.color]="getValidityColor(d)">{{ formatDate(d.expiresAt) }}</span>
+          </div>
+        </div>
+
+        <!-- Barra de validade -->
+        <div class="validity-section" *ngIf="d.expiresAt && d.issuedAt">
+          <div class="validity-header">
+            <span class="validity-label">Validade restante</span>
+            <span class="validity-percent" [style.color]="getValidityColor(d)">{{ getValidityPercent(d) }}%</span>
+          </div>
+          <div class="validity-bar">
+            <div class="validity-fill"
+                 [style.width.%]="getValidityPercent(d)"
+                 [style.background]="getValidityColor(d)"></div>
+          </div>
+        </div>
+
+        <div class="doc-meta">
+          <span class="meta-tag"><i class="fas fa-file-pdf"></i> {{ d.format | uppercase }}</span>
+          <span class="meta-tag"><i class="fas fa-hdd"></i> {{ formatSize(d.size) }}</span>
+          <span class="meta-tag">v{{ d.version }}</span>
+        </div>
+
+        <div class="card-actions">
+          <button class="btn-download" (click)="download(d)" type="button">
+            <i class="fas fa-download"></i> Descarregar
+          </button>
+        </div>
+
+      </div>
+
+      <div *ngIf="filtered.length === 0" class="empty-state" style="grid-column: 1/-1;">
+        <i class="fas fa-id-card"></i>
+        <h3>Sem documentos</h3>
+        <p>Não existem documentos pessoais nesta categoria.</p>
+      </div>
+    </div>
+
+  </ng-container>
+</div>

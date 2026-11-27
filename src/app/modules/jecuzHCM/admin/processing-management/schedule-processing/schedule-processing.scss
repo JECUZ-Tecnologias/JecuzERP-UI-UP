@@ -1,0 +1,25 @@
+@use 'variables' as *;
+@use 'sass:color';
+
+.card {
+  border-radius: $card-radius;
+  background-color: $bg-surface;
+  box-shadow: 0 2px 6px $shadow-color;
+}
+
+h4 {
+  color: $text-primary;
+}
+
+.form-label {
+  color: $text-secondary;
+}
+
+.btn-primary {
+  background-color: $accent;
+  border-color: $accent;
+
+  &:hover {
+    background-color: color.adjust($accent, $lightness: -10%);
+  }
+}

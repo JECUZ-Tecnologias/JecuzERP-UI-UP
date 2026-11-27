@@ -1,0 +1,58 @@
+<aside class="sidebar-root" [class.mobile-open]="mobileOpen">
+  <!-- Botão fechar -->
+  <button class="close-btn" *ngIf="mobileOpen" (click)="onCloseMobile()" title="Fechar">
+    <i class="bi bi-x"></i>
+  </button>
+
+  <!-- Cabeçalho / logo -->
+  <div class="logo-section">
+    <a class="logo-back-btn" routerLink="/home" aria-label="Voltar para home" title="Voltar para Home">
+      <i class="bi bi-arrow-left"></i>
+    </a>
+    <div class="title-brand">
+      <div class="img-jerp">
+        <img src="img/jerp-hcm-solid-with.png" alt="JERP HCM" class="logo-img" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu -->
+  <nav class="menu-container">
+    <ul class="nav flex-column">
+      @for (item of menuItems; track item.label) {
+        <li class="nav-item">
+          <a
+            class="sidebar-link"
+            [routerLink]="item.route"
+            routerLinkActive="active"
+            (click)="onCloseMobile()"
+            [title]="item.label"
+          >
+            <i class="bi" [ngClass]="item.icon" aria-hidden="true"></i>
+            <span class="label-text">{{ item.label }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <!-- Rodapé com o utilizador logado -->
+  <div class="sidebar-footer">
+    <div class="user-card">
+      @if (currentUser.avatar) {
+        <img [src]="currentUser.avatar" alt="Avatar" class="avatar" />
+      } @else {
+        <div class="avatar avatar-placeholder">
+          {{ currentUser.name.charAt(0) }}
+        </div>
+      }
+      <div class="user-info">
+        <h4>{{ currentUser.name }}</h4>
+        <span>{{ currentUser.email }}</span>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Backdrop -->
+<div class="sidebar-backdrop" *ngIf="mobileOpen" (click)="onCloseMobile()"></div>

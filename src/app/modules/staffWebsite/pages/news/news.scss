@@ -1,0 +1,125 @@
+﻿:host {
+  display: block;
+  padding: 2rem;
+  background-color: #f4f7fb;
+  min-height: 100vh;
+  font-family: 'Poppins', sans-serif;
+}
+.news-page {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.page-title {
+  font-size: 2.5rem;
+  color: #003a70;
+  margin-bottom: 2rem;
+  font-weight: 700;
+}
+
+/* Notícia em destaque */
+.featured-news-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: white;
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  margin-bottom: 2rem;
+}
+.featured-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  min-height: 300px;
+}
+.featured-content {
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.news-category {
+  background-color: #e0e7ff;
+  color: #0b3ba3;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.3rem 1rem;
+  border-radius: 999px;
+  align-self: flex-start;
+  margin-bottom: 1rem;
+}
+.featured-content h2 {
+  font-size: 1.8rem;
+  color: #1e293b;
+  margin: 0.5rem 0;
+}
+.featured-content p {
+  color: #475569;
+  line-height: 1.6;
+  font-size: 1rem;
+}
+.news-date {
+  color: #94a3b8;
+  font-size: 0.85rem;
+  margin-top: 1rem;
+}
+
+/* Grade de notícias */
+.news-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+.news-card {
+  background: white;
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  transition: transform 0.3s, box-shadow 0.3s;
+  display: flex;
+  flex-direction: column;
+}
+.news-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+}
+.news-card-image {
+  height: 180px;
+  overflow: hidden;
+}
+.news-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+.news-card:hover .news-card-image img {
+  transform: scale(1.05);
+}
+.news-card-body {
+  padding: 1.5rem;
+  flex: 1;
+}
+.news-card-body h3 {
+  margin: 0.5rem 0;
+  font-size: 1.2rem;
+  color: #1e293b;
+}
+.news-card-body p {
+  color: #475569;
+  line-height: 1.5;
+  font-size: 0.9rem;
+}
+
+/* Responsivo */
+@media (max-width: 768px) {
+  .featured-news-card {
+    grid-template-columns: 1fr;
+  }
+  .featured-image {
+    min-height: 200px;
+  }
+  .page-title {
+    font-size: 2rem;
+  }
+}

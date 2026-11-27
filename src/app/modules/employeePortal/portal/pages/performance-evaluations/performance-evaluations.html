@@ -1,0 +1,197 @@
+<div class="page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-blue"><i class="fas fa-chart-line"></i></div>
+      <div><h1>Avaliações de Desempenho</h1><p>Ciclo atual e histórico das suas avaliações</p></div>
+    </div>
+    <a routerLink="/portal/evaluations/objectives" class="btn-secondary">
+      <i class="fas fa-bullseye"></i> Ver Objetivos
+    </a>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <ng-container *ngIf="!loading && summary">
+    <!-- Hero ciclo atual -->
+    <div class="cycle-hero">
+      <div class="hero-left">
+        <span class="hero-label">Ciclo atual</span>
+        <h2>{{ summary.currentCycle }}</h2>
+        <div class="hero-status">
+          <span class="status-pill status-{{ summary.status }}">
+            <i class="fas" [ngClass]="getStatusIcon(summary.status)"></i>
+            {{ getStatusLabel(summary.status) }}
+          </span>
+          <span class="days-badge">
+            <i class="fas fa-clock"></i> {{ summary.daysRemaining }} dias restantes
+          </span>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="score-hero" [style.--color]="getScoreColor(summary.overallScore)">
+          <span class="score-value">{{ summary.overallScore }}</span>
+          <span class="score-scale">/ 5.0</span>
+          <span class="score-label">{{ getScoreLabel(summary.overallScore) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon i-blue"><i class="fas fa-user"></i></div>
+        <div>
+          <span class="stat-value">{{ summary.avgSelfScore }}</span>
+          <span class="stat-label">Autoavaliação</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-purple"><i class="fas fa-user-tie"></i></div>
+        <div>
+          <span class="stat-value">{{ summary.avgManagerScore }}</span>
+          <span class="stat-label">Gestor</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-green"><i class="fas fa-arrow-up"></i></div>
+        <div>
+          <span class="stat-value">{{ getPerformanceLabel(summary.performance) }}</span>
+          <span class="stat-label">Desempenho</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-orange"><i class="fas fa-star"></i></div>
+        <div>
+          <span class="stat-value">{{ getPotentialLabel(summary.potential) }}</span>
+          <span class="stat-label">Potencial</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lista de avaliações -->
+    <div class="list-card">
+      <div class="card-header">
+        <h2><i class="fas fa-history"></i> Histórico de Avaliações</h2>
+        <span class="count">{{ evaluations.length }} avaliações</span>
+      </div>
+
+      <div class="evaluations-list">
+        <div *ngFor="let e of evaluations" class="eval-item" (click)="openDetail(e)">
+          <div class="eval-icon type-{{ e.type }}">
+            <i class="fas" [ngClass]="getTypeIcon(e.type)"></i>
+          </div>
+
+          <div class="eval-body">
+            <div class="eval-title-row">
+              <h3>{{ e.title }}</h3>
+              <span class="status-pill status-{{ e.status }}">
+                <i class="fas" [ngClass]="getStatusIcon(e.status)"></i>
+                {{ getStatusLabel(e.status) }}
+              </span>
+            </div>
+            <div class="eval-meta">
+              <span><i class="fas fa-tag"></i> {{ getTypeLabel(e.type) }}</span>
+              <span><i class="fas fa-calendar"></i> {{ formatDate(e.startDate) }}</span>
+              <span><i class="fas fa-user-tie"></i> {{ e.evaluator }}</span>
+            </div>
+          </div>
+
+          <div class="eval-score" *ngIf="e.overallScore">
+            <span class="score-value" [style.color]="getScoreColor(e.overallScore)">{{ e.overallScore }}</span>
+            <span class="score-scale">/ 5.0</span>
+          </div>
+          <div class="eval-score empty" *ngIf="!e.overallScore">
+            <i class="fas fa-hourglass-half"></i>
+          </div>
+
+          <i class="fas fa-chevron-right chevron"></i>
+        </div>
+
+        <div *ngIf="evaluations.length === 0" class="empty-state">
+          <i class="fas fa-chart-line"></i>
+          <h3>Sem avaliações</h3>
+          <p>Ainda não tem avaliações registadas.</p>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Modal de detalhe -->
+  <div class="modal-overlay" *ngIf="selectedEvaluation" (click)="closeDetail()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2>{{ selectedEvaluation.title }}</h2>
+          <p>{{ getTypeLabel(selectedEvaluation.type) }} · {{ formatDate(selectedEvaluation.startDate) }}</p>
+        </div>
+        <button class="close-btn" (click)="closeDetail()"><i class="fas fa-times"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Score geral -->
+        <div class="detail-hero" *ngIf="selectedEvaluation.overallScore">
+          <div class="detail-score" [style.color]="getScoreColor(selectedEvaluation.overallScore)">
+            <span class="big-score">{{ selectedEvaluation.overallScore }}</span>
+            <span class="big-scale">/ 5.0</span>
+          </div>
+          <div class="detail-labels">
+            <span class="label-tag">{{ getScoreLabel(selectedEvaluation.overallScore) }}</span>
+            <span class="label-tag" *ngIf="selectedEvaluation.performance">{{ getPerformanceLabel(selectedEvaluation.performance) }}</span>
+            <span class="label-tag" *ngIf="selectedEvaluation.potential">{{ getPotentialLabel(selectedEvaluation.potential) }} potencial</span>
+          </div>
+        </div>
+
+        <!-- Scores por competência -->
+        <div class="competences-section">
+          <h3><i class="fas fa-list-check"></i> Avaliação por Competência</h3>
+          <div class="scores-list">
+            <div *ngFor="let s of selectedEvaluation.scores" class="score-row">
+              <div class="score-comp">
+                <span class="comp-name">{{ s.competence }}</span>
+                <span class="comp-cat">{{ getCategoryLabel(s.category) }}</span>
+              </div>
+              <div class="score-bars">
+                <div class="score-bar-item" *ngIf="s.selfScore">
+                  <span class="bar-label">Auto</span>
+                  <div class="bar"><div class="bar-fill self" [style.width.%]="(s.selfScore/5)*100"></div></div>
+                  <span class="bar-value">{{ s.selfScore }}</span>
+                </div>
+                <div class="score-bar-item" *ngIf="s.managerScore">
+                  <span class="bar-label">Gestor</span>
+                  <div class="bar"><div class="bar-fill mgr" [style.width.%]="(s.managerScore/5)*100"></div></div>
+                  <span class="bar-value">{{ s.managerScore }}</span>
+                </div>
+                <div class="score-bar-item" *ngIf="s.finalScore">
+                  <span class="bar-label">Final</span>
+                  <div class="bar"><div class="bar-fill final" [style.width.%]="(s.finalScore/5)*100"></div></div>
+                  <span class="bar-value strong">{{ s.finalScore }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pontos fortes / melhorias -->
+        <div class="feedback-grid">
+          <div class="feedback-card strengths">
+            <div class="feedback-header"><i class="fas fa-thumbs-up"></i> Pontos Fortes</div>
+            <p>{{ selectedEvaluation.strengths }}</p>
+          </div>
+          <div class="feedback-card improvements">
+            <div class="feedback-header"><i class="fas fa-arrow-up"></i> Áreas a Melhorar</div>
+            <p>{{ selectedEvaluation.improvements }}</p>
+          </div>
+        </div>
+
+        <div class="manager-comment" *ngIf="selectedEvaluation.managerComment">
+          <h3><i class="fas fa-comment-alt"></i> Comentário do Gestor</h3>
+          <p>{{ selectedEvaluation.managerComment }}</p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeDetail()">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>

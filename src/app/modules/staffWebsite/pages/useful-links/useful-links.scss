@@ -1,0 +1,14 @@
+﻿.page-container { max-width: 900px; margin: 0 auto; padding: 2rem; }
+.page-title { font-size: 2rem; color: #1e293b; margin-bottom: 2rem; }
+.links-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; }
+.link-item {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  text-decoration: none;
+  color: #0b3ba3;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  transition: all 0.3s;
+}
+.link-item:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }

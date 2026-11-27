@@ -1,0 +1,64 @@
+@use 'variables' as *;
+@use "sass:color";
+
+// Classe utilitária para os títulos internos
+.tracking-wider {
+  letter-spacing: 0.8px;
+  font-size: 0.72rem !important;
+}
+
+// Suavização das transições de estados nos botões de seleção
+.transition-all {
+  transition: all 0.2s ease-in-out;
+}
+
+// Botão ativo customizado para o nível (usa o $accent do teu tema)
+.btn-accent-custom {
+  background-color: $accent !important;
+  border-color: $accent !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 8px rgba($accent, 0.2);
+}
+
+// Efeito dinâmico para os botões do Bootstrap que não estão ativos
+.btn-outline-secondary {
+  border-color: rgba($divider, 0.8) !important;
+  color: $text-secondary !important;
+  background-color: #fafafa;
+
+  &:hover {
+    background-color: #f1f3f5 !important;
+    border-color: $text-muted !important;
+    color: $text-primary !important;
+  }
+}
+
+// Pequena animação de entrada para quando os sub-blocos aparecem
+.animate-fade-in {
+  animation: fadeIn 0.25s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Customização da barra de scroll interna do modal-body
+.modal-body {
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+  }
+}

@@ -1,0 +1,61 @@
+﻿<footer class="footer">
+    <div class="footer-banner">
+        <div (click)="scrollToTop()" class="scroll-top">
+            <i class="fas fa-chevron-up"></i> Voltar ao Topo
+        </div>
+        <div>
+            <i class="fas fa-headset"></i> Suporte ao Colaborador
+        </div>
+    </div>
+    
+    <div class="footer-content">
+        <div class="footer-col">
+            <div class="footer-logo">
+                <img src="/img/jecuz.png" alt="Jecuz" class="footer-logo-img">
+            </div>
+            <p>Portal interno para colaboradores da Jecuz Tecnologias. Acesso a informações, recursos e comunicação interna.</p>
+            <div class="social-icons">
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+            </div>
+        </div>
+        
+        <div class="footer-col">
+            <h4>Links Rápidos</h4>
+            <ul>
+                <li><a routerLink="/staff-website/home">Página Inicial</a></li>
+                <li><a routerLink="/staff-website/news">Notícias</a></li>
+                <li><a routerLink="/staff-website/events">Eventos</a></li>
+                <li><a routerLink="/portal">Portal do Colaborador</a></li>
+            </ul>
+        </div>
+        
+        <div class="footer-col">
+            <h4>Recursos Humanos</h4>
+            <ul>
+                <li><a routerLink="/portal/my-profile">Meu Perfil</a></li>
+                <li><a routerLink="/portal/salary-payroll">Salários</a></li>
+                <li><a routerLink="/portal/vacation-absence">Férias e Ausências</a></li>
+                <li><a routerLink="/portal/documents">Documentos</a></li>
+            </ul>
+        </div>
+        
+        <div class="footer-col contact-info">
+            <h4>Contactos RH:</h4>
+            <div><i class="fas fa-map-marker-alt"></i> Avenida Fidel Castro Ruz - Via Expressa, Vila Nzoji Yami</div>
+            <div><i class="fas fa-phone-alt"></i> +244 956 352 530</div>
+            <div><i class="fas fa-phone-alt"></i> +244 953 029 212</div>
+            <div><i class="far fa-envelope"></i> rh@jecuz.com</div>
+        </div>
+    </div>
+    
+    <div class="copyright">
+        © 2026 Jecuz Tecnologias, Lda. Todos os direitos reservados.
+    </div>
+
+    <!-- Botão flutuante de voltar ao topo -->
+    <button class="back-to-top" (click)="scrollToTop()" aria-label="Voltar ao topo">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+</footer>

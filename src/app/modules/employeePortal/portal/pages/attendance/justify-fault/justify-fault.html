@@ -1,0 +1,210 @@
+<div class="justify-fault-page">
+
+  <!-- Toast -->
+  <div *ngIf="toast" class="toast" [class.toast-success]="toast.type === 'success'"
+       [class.toast-error]="toast.type === 'error'">
+    <i class="fas" [ngClass]="toast.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'"></i>
+    <span>{{ toast.message }}</span>
+    <button class="toast-close" (click)="dismissToast()"><i class="fas fa-times"></i></button>
+  </div>
+
+  <!-- Cabeçalho -->
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap icon-orange"><i class="fas fa-file-medical"></i></div>
+      <div>
+        <h1>Justificar Falta</h1>
+        <p>Submeta uma justificação para faltas ou atrasos pendentes</p>
+      </div>
+    </div>
+    <button class="btn-back" (click)="onCancel()">
+      <i class="fas fa-arrow-left"></i> Voltar
+    </button>
+  </header>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>A carregar faltas pendentes...</p>
+  </div>
+
+  <ng-container *ngIf="!loading">
+
+    <!-- Sem faltas pendentes -->
+    <div *ngIf="pendingFaults.length === 0" class="empty-state">
+      <div class="empty-icon">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <h2>Sem faltas pendentes</h2>
+      <p>Não existem faltas ou atrasos a necessitar de justificação neste momento.</p>
+      <button class="btn-primary" (click)="onCancel()">
+        <i class="fas fa-arrow-left"></i> Voltar às Faltas
+      </button>
+    </div>
+
+    <!-- Formulário -->
+    <div *ngIf="pendingFaults.length > 0" class="form-grid">
+
+      <!-- Coluna esquerda: formulário -->
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-container" novalidate>
+
+        <!-- Secção 1: Selecionar falta -->
+        <section class="form-section">
+          <h3 class="section-title">
+            <i class="fas fa-list-ol"></i> Falta a Justificar
+          </h3>
+
+          <div class="form-field">
+            <label for="faultId">Selecione a falta *</label>
+            <select id="faultId" formControlName="faultId" [class.invalid]="isInvalid('faultId')">
+              <option [ngValue]="null" disabled>— Escolha uma falta pendente —</option>
+              <option *ngFor="let f of pendingFaults" [ngValue]="f.id">
+                {{ formatDate(f.date) }} · {{ getTypeLabel(f.type) }} ({{ formatMinutes(f.minutes) }})
+              </option>
+            </select>
+            <span class="error" *ngIf="isInvalid('faultId')">Selecione uma falta.</span>
+          </div>
+
+          <!-- Detalhes da falta selecionada -->
+          <div *ngIf="selectedFault" class="selected-fault-card">
+            <div class="fault-icon type-{{ selectedFault.type }}">
+              <i class="fas" [ngClass]="getTypeIcon(selectedFault.type)"></i>
+            </div>
+            <div class="fault-info">
+              <div class="fault-type">{{ getTypeLabel(selectedFault.type) }}</div>
+              <div class="fault-date">{{ formatDate(selectedFault.date) }}</div>
+              <div class="fault-duration">
+                <i class="fas fa-hourglass-half"></i> {{ formatMinutes(selectedFault.minutes) }}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Secção 2: Tipo de justificação -->
+        <section class="form-section">
+          <h3 class="section-title">
+            <i class="fas fa-tags"></i> Tipo de Justificação
+          </h3>
+
+          <div class="type-grid">
+            <label *ngFor="let t of justificationTypes"
+                   class="type-card"
+                   [class.selected]="form.get('justificationType')?.value === t.value">
+              <input type="radio" formControlName="justificationType" [value]="t.value">
+              <i class="fas" [ngClass]="t.icon"></i>
+              <span>{{ t.label }}</span>
+            </label>
+          </div>
+          <span class="error" *ngIf="isInvalid('justificationType')">
+            Escolha o tipo de justificação.
+          </span>
+        </section>
+
+        <!-- Secção 3: Motivo -->
+        <section class="form-section">
+          <h3 class="section-title">
+            <i class="fas fa-comment-alt"></i> Motivo Detalhado
+          </h3>
+
+          <div class="form-field">
+            <textarea
+              formControlName="reason"
+              rows="5"
+              placeholder="Descreva com detalhe o motivo da falta (mín. 20 caracteres)..."
+              [class.invalid]="isInvalid('reason')"
+              maxlength="500"></textarea>
+            <div class="field-footer">
+              <span class="error" *ngIf="isInvalid('reason')">
+                Mínimo 20 caracteres ({{ getCharCount() }}/500).
+              </span>
+              <span class="char-count" [class.warning]="getCharCount() > 450">
+                {{ getCharCount() }}/500
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Secção 4: Comprovativo -->
+        <section class="form-section">
+          <h3 class="section-title">
+            <i class="fas fa-paperclip"></i> Comprovativo (opcional)
+          </h3>
+
+          <div class="file-upload" [class.has-file]="uploadedFileName">
+            <input type="file" id="fileInput" (change)="onFileSelected($event)"
+                   accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+            <label for="fileInput" class="file-label">
+              <i class="fas" [ngClass]="uploadedFileName ? 'fa-file-check' : 'fa-cloud-upload-alt'"></i>
+              <div class="file-text">
+                <strong *ngIf="!uploadedFileName">Anexar comprovativo</strong>
+                <strong *ngIf="uploadedFileName">{{ uploadedFileName }}</strong>
+                <small *ngIf="!uploadedFileName">PDF, JPG, PNG ou DOCX (máx. 5 MB)</small>
+                <small *ngIf="uploadedFileName">Ficheiro pronto a enviar</small>
+              </div>
+              <button *ngIf="uploadedFileName" type="button" class="remove-file"
+                      (click)="removeProof(); $event.preventDefault(); $event.stopPropagation()">
+                <i class="fas fa-times"></i>
+              </button>
+            </label>
+          </div>
+        </section>
+
+        <!-- Ações -->
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" (click)="onCancel()" [disabled]="submitting">
+            <i class="fas fa-times"></i> Cancelar
+          </button>
+          <button type="submit" class="btn btn-primary" [disabled]="submitting">
+            <i class="fas" [ngClass]="submitting ? 'fa-spinner fa-spin' : 'fa-paper-plane'"></i>
+            {{ submitting ? 'A enviar...' : 'Submeter Justificação' }}
+          </button>
+        </div>
+
+      </form>
+
+      <!-- Coluna direita: faltas justificadas recentes -->
+      <aside class="sidebar">
+        <div class="sidebar-card">
+          <div class="sidebar-header">
+            <i class="fas fa-history"></i>
+            <h4>Já justificadas</h4>
+            <span class="count">{{ justifiedFaults.length }}</span>
+          </div>
+
+          <div *ngIf="justifiedFaults.length === 0" class="sidebar-empty">
+            <i class="fas fa-inbox"></i>
+            <p>Sem faltas justificadas ainda.</p>
+          </div>
+
+          <div class="sidebar-list">
+            <div *ngFor="let f of justifiedFaults" class="sidebar-item">
+              <div class="item-icon"><i class="fas fa-check"></i></div>
+              <div class="item-info">
+                <div class="item-title">{{ getTypeLabel(f.type) }}</div>
+                <div class="item-date">{{ formatDate(f.date) }}</div>
+                <div class="item-reason" *ngIf="f.justification">
+                  <i class="fas fa-quote-left"></i> {{ f.justification }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-card info-card">
+          <div class="info-header">
+            <i class="fas fa-info-circle"></i>
+            <h4>Notas importantes</h4>
+          </div>
+          <ul class="info-list">
+            <li>A justificação é analisada pelo RH em até <strong>3 dias úteis</strong>.</li>
+            <li>Anexar comprovativo acelera a aprovação.</li>
+            <li>Justificações <strong>rejeitadas</strong> mantêm a falta em falta.</li>
+            <li>Faltas não justificadas em 5 dias úteis podem afetar o vencimento.</li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+  </ng-container>
+
+</div>

@@ -1,0 +1,141 @@
+<div class="page">
+  <div *ngIf="toast" class="toast" [class.toast-success]="toast.type === 'success'" [class.toast-error]="toast.type === 'error'">
+    <i class="fas" [ngClass]="toast.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'"></i>
+    <span>{{ toast.message }}</span>
+  </div>
+
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-blue"><i class="fas fa-plus-circle"></i></div>
+      <div><h1>Novo Pedido</h1><p>Submeta um novo pedido ao RH ou departamento</p></div>
+    </div>
+    <button class="btn-secondary" (click)="onCancel()"><i class="fas fa-arrow-left"></i> Voltar</button>
+  </header>
+
+  <div class="steps-bar">
+    <div class="step" [class.active]="step === 1" [class.done]="step === 2">
+      <div class="step-circle"><i class="fas" [ngClass]="step === 2 ? 'fa-check' : 'fa-list'"></i></div>
+      <div class="step-text"><span class="step-num">Passo 1</span><span class="step-label">Tipo de Pedido</span></div>
+    </div>
+    <div class="step-line" [class.done]="step === 2"></div>
+    <div class="step" [class.active]="step === 2">
+      <div class="step-circle"><i class="fas fa-edit"></i></div>
+      <div class="step-text"><span class="step-num">Passo 2</span><span class="step-label">Detalhes</span></div>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <div *ngIf="!loading && step === 1" class="step-content">
+    <div class="search-types">
+      <i class="fas fa-search"></i>
+      <input type="text" placeholder="Pesquisar tipo de pedido..." [(ngModel)]="searchType" (input)="filterTypes()">
+    </div>
+
+    <div class="types-grid">
+      <div *ngFor="let t of filteredTypes" class="type-card" [class.selected]="selectedType?.value === t.value" (click)="selectType(t)" [style.--tc]="t.color">
+        <div class="type-icon" [style.background]="t.color + '15'" [style.color]="t.color"><i class="fas" [ngClass]="t.icon"></i></div>
+        <div class="type-body">
+          <h3>{{ t.label }}</h3>
+          <p>{{ t.description }}</p>
+          <div class="type-meta">
+            <span><i class="fas fa-clock"></i> {{ t.estimatedDays }} dias úteis</span>
+            <span class="type-attach" *ngIf="t.requiresAttachment"><i class="fas fa-paperclip"></i> Requer anexo</span>
+          </div>
+        </div>
+        <div class="type-check" *ngIf="selectedType?.value === t.value"><i class="fas fa-check-circle"></i></div>
+      </div>
+    </div>
+
+    <div *ngIf="filteredTypes.length === 0" class="empty-state">
+      <i class="fas fa-search"></i><h3>Sem resultados</h3><p>Nenhum tipo de pedido corresponde.</p>
+    </div>
+
+    <div class="step-actions">
+      <button class="btn-secondary" (click)="onCancel()"><i class="fas fa-times"></i> Cancelar</button>
+      <button class="btn-primary" [disabled]="!selectedType" (click)="goToStep2()">Continuar <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && step === 2 && selectedType" class="step-content">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="selected-type-card" [style.--tc]="selectedType.color">
+        <div class="st-icon" [style.background]="selectedType.color + '15'" [style.color]="selectedType.color"><i class="fas" [ngClass]="selectedType.icon"></i></div>
+        <div class="st-body">
+          <span class="st-label">Tipo de pedido</span>
+          <h3>{{ selectedType.label }}</h3>
+          <p>{{ selectedType.description }}</p>
+        </div>
+        <button type="button" class="st-change" (click)="goBack()"><i class="fas fa-exchange-alt"></i> Alterar</button>
+      </div>
+
+      <div class="form-section">
+        <h3 class="section-title"><i class="fas fa-info-circle"></i> Informação</h3>
+        <div class="form-field">
+          <label for="title">Título *</label>
+          <input id="title" type="text" formControlName="title" placeholder="Resumo curto (ex.: Declaração de vínculo)" [class.invalid]="isInvalid('title')" maxlength="150">
+          <div class="field-footer">
+            <span class="error" *ngIf="isInvalid('title')">Mínimo 5 caracteres.</span>
+            <span class="char-count">{{ getCharCount('title') }}/150</span>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="description">Descrição detalhada *</label>
+          <textarea id="description" formControlName="description" rows="5" placeholder="Descreva com detalhe (mín. 20 caracteres)" [class.invalid]="isInvalid('description')" maxlength="1000"></textarea>
+          <div class="field-footer">
+            <span class="error" *ngIf="isInvalid('description')">Mínimo 20 caracteres.</span>
+            <span class="char-count" [class.warning]="getCharCount('description') > 900">{{ getCharCount('description') }}/1000</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3 class="section-title"><i class="fas fa-flag"></i> Prioridade e Prazo</h3>
+        <div class="form-field">
+          <label>Prioridade *</label>
+          <div class="priority-grid">
+            <label *ngFor="let p of priorities" class="priority-card" [class.selected]="form.get('priority')?.value === p.value" [style.--pc]="p.color">
+              <input type="radio" formControlName="priority" [value]="p.value">
+              <i class="fas" [ngClass]="p.icon" [style.color]="p.color"></i>
+              <span>{{ p.label }}</span>
+            </label>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="dueDate">Prazo desejado (opcional)</label>
+          <input id="dueDate" type="date" formControlName="dueDate">
+          <span class="hint">Deixe em branco para usar o prazo padrão de {{ selectedType.estimatedDays }} dias úteis.</span>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3 class="section-title">
+          <i class="fas fa-paperclip"></i> Anexos
+          <span class="required-badge" *ngIf="selectedType.requiresAttachment">Obrigatório</span>
+        </h3>
+        <div class="upload-area">
+          <input type="file" id="fileInput" (change)="onFileSelected($event)" style="display:none">
+          <label for="fileInput" class="upload-label">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <div><strong>Clique para anexar ficheiros</strong><small>PDF, JPG, PNG, DOCX (máx. 5 MB cada)</small></div>
+          </label>
+        </div>
+        <div class="attachments-list" *ngIf="attachments.length > 0">
+          <div *ngFor="let a of attachments" class="attachment-item">
+            <div class="att-icon"><i class="fas fa-file"></i></div>
+            <div class="att-info"><span class="att-name">{{ a.name }}</span><span class="att-size">{{ formatFileSize(a.size) }}</span></div>
+            <button type="button" class="att-remove" (click)="removeAttachment(a.id)"><i class="fas fa-times"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-actions">
+        <button type="button" class="btn-secondary" (click)="goBack()"><i class="fas fa-arrow-left"></i> Voltar</button>
+        <button type="submit" class="btn-primary" [disabled]="submitting">
+          <i class="fas" [ngClass]="submitting ? 'fa-spinner fa-spin' : 'fa-paper-plane'"></i>
+          {{ submitting ? 'A submeter...' : 'Submeter Pedido' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

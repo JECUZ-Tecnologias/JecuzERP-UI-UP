@@ -1,0 +1,81 @@
+<!-- Área de gráficos -->
+<div class="chart-area">
+  <app-pie-chart [labels]="chartLabels" [series]="chartSeries" [donut]="true">
+  </app-pie-chart>
+  <app-bar-chart [categories]="deptLabels" [series]="deptSeries">
+  </app-bar-chart>
+  <app-line-chart [categories]="hiresLabels" [series]="hiresSeries">
+  </app-line-chart>
+</div>
+
+<!-- Mensagem de erro -->
+@if (errorMessage) {
+  <div class="alert alert-danger m-3">
+    {{ errorMessage }}
+  </div>
+}
+
+<!-- Área principal com a tabela -->
+<div class="main-area">
+  <div class="left">
+    <app-employees-table
+      [displayedEmployees]="allEmployees"
+      (deleteRequested)="confirmDelete($event)"
+    >
+    </app-employees-table>
+  </div>
+</div>
+
+<!-- Modal de confirmação de exclusão -->
+@if (isDeleteModalOpen) {
+  <div
+    class="modal fade show"
+    style="display: block; background: rgba(0, 0, 0, 0.5)"
+  >
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header border-0">
+          <h5 class="modal-title">Confirmar Eliminação</h5>
+          <button
+            type="button"
+            class="btn-close"
+            (click)="isDeleteModalOpen = false"
+          ></button>
+        </div>
+        <div class="modal-body text-center py-4">
+          <p>
+            Tem a certeza que pretende eliminar permanentemente o colaborador
+            <strong>{{ employeeToDelete?.fullName }}</strong
+            >?
+          </p>
+          <small class="text-muted"> Esta ação não pode ser desfeita. </small>
+        </div>
+        <div class="modal-footer border-0 justify-content-center gap-2">
+          <button
+            type="button"
+            class="btn btn-light px-4"
+            (click)="isDeleteModalOpen = false"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn btn-danger px-4"
+            (click)="executeDelete()"
+          >
+            Sim, Eliminar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Loading overlay -->
+@if (isLoading) {
+  <div class="loading-overlay">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Carregando...</span>
+    </div>
+  </div>
+}

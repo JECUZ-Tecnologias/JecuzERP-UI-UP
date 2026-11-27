@@ -1,0 +1,32 @@
+<div class="otp-wrapper">
+  <div class="otp-box">
+    <img src="assets/logo.png" class="logo" alt="logo" />
+
+    <h2>Autenticação de Dois Fatores</h2>
+    <p class="subtitle">
+      Insira o código enviado para <strong>{{ email }}</strong>
+    </p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <input
+        type="text"
+        maxlength="6"
+        formControlName="otp"
+        placeholder="Código de verificação"
+        class="otp-input"
+      />
+
+      <button class="btn-primary" type="submit">Verificar</button>
+
+      <div class="resend">
+        <!-- <button type="button" [disabled]="!canResend" (click)="resendOtp()">
+        Reenviar código
+      </button> -->
+
+        @if (!canResend) {
+          <span>{{ timer }}s</span>
+        }
+      </div>
+    </form>
+  </div>
+</div>

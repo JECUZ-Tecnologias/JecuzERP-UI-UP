@@ -1,0 +1,158 @@
+﻿<div class="dashboard-container">
+  <!-- Métricas Principais -->
+  <div class="metrics-row">
+    <div class="metric-card" *ngFor="let m of metrics">
+      <div class="metric-icon {{ m.colorClass }}"><i class="bi {{ m.icon }}"></i></div>
+      <div class="metric-info">
+        <h3>{{ m.label }}</h3>
+        <div class="value">{{ m.value }}{{ m.suffix }}</div>
+        <div class="metric-trend {{ m.trendClass }}">
+          <i class="bi {{ m.trendIcon }}"></i> {{ m.trend }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gráficos Principais -->
+  <div class="main-grid">
+    <div class="card">
+      <div class="card-header">
+        <h2>Distribuição do Tempo</h2>
+        <select><option>Este Mês</option><option>Mês Passado</option></select>
+      </div>
+      <div class="chart-wrapper chart-small">
+        <canvas #timeDonut></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h2>Desempenho Mensal</h2>
+        <select><option>2026</option><option>2025</option></select>
+      </div>
+      <div class="chart-wrapper chart-small">
+        <canvas #performanceBar></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gauges -->
+  <div class="gauges-row">
+    <div class="gauge-card card">
+      <span class="gauge-label" style="background: linear-gradient(135deg, #10B981, #34D399);">Excelente</span>
+      <h3>Assiduidade</h3>
+      <div class="gauge-chart"><canvas #attendanceGauge></canvas></div>
+      <p class="gauge-desc">98%</p>
+    </div>
+    <div class="gauge-card card">
+      <span class="gauge-label" style="background: linear-gradient(135deg, #F59E0B, #FBBF24);">Em Progresso</span>
+      <h3>Metas Atingidas</h3>
+      <div class="gauge-chart"><canvas #goalsGauge></canvas></div>
+      <p class="gauge-desc">75%</p>
+    </div>
+    <div class="gauge-card card">
+      <span class="gauge-label" style="background: linear-gradient(135deg, #1E56A0, #2A63B0);">Completo</span>
+      <h3>Perfil</h3>
+      <div class="gauge-chart"><canvas #profileGauge></canvas></div>
+      <p class="gauge-desc">90%</p>
+    </div>
+    <div class="gauge-card card">
+      <span class="gauge-label" style="background: linear-gradient(135deg, #8B5CF6, #A78BFA);">Em Curso</span>
+      <h3>Formações</h3>
+      <div class="gauge-chart"><canvas #trainingGauge></canvas></div>
+      <p class="gauge-desc">40%</p>
+    </div>
+  </div>
+
+  <!-- Widgets Secundários -->
+  <div class="widgets-row">
+    <div class="mini-widget">
+      <div class="widget-icon icon-blue"><i class="bi bi-megaphone"></i></div>
+      <div class="widget-info"><h4>Comunicados</h4><p>3 novos esta semana</p></div>
+    </div>
+    <div class="mini-widget">
+      <div class="widget-icon icon-cyan"><i class="bi bi-people"></i></div>
+      <div class="widget-info"><h4>Equipa</h4><p>8 colegas no departamento</p></div>
+    </div>
+    <div class="mini-widget">
+      <div class="widget-icon icon-green"><i class="bi bi-folder2-open"></i></div>
+      <div class="widget-info"><h4>Documentos</h4><p>5 para revisar</p></div>
+    </div>
+    <div class="mini-widget">
+      <div class="widget-icon icon-purple"><i class="bi bi-headset"></i></div>
+      <div class="widget-info"><h4>Atendimento</h4><p>1 ticket aberto</p></div>
+    </div>
+  </div>
+
+  <!-- Atividades Recentes e Próximos Eventos -->
+  <div class="info-row">
+    <div class="card activities-card">
+      <div class="card-header"><h2>Atividades Recentes</h2></div>
+      <ul class="activity-list">
+        <li *ngFor="let act of activities">
+          <i class="bi {{ act.icon }} activity-icon {{ act.iconBg }}"></i>
+          <div class="activity-text">
+            <span>{{ act.text }}</span>
+            <small>{{ act.time }}</small>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="card events-card">
+      <div class="card-header"><h2>Próximos Eventos</h2></div>
+      <ul class="event-list">
+        <li *ngFor="let ev of upcomingEvents">
+          <span class="event-dot {{ ev.color }}"></span>
+          <div class="event-info">
+            <strong>{{ ev.title }}</strong>
+            <small>{{ ev.date }}</small>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Tabela de Solicitações com alternância Lista/Grid -->
+  <div class="card table-card">
+    <div class="card-header">
+      <h2>Últimas Solicitações</h2>
+      <div class="view-toggle">
+        <button class="view-btn" [class.active]="viewMode === 'list'" (click)="setViewMode('list')" title="Visualização em Lista">
+          <i class="bi bi-list-ul"></i>
+        </button>
+        <button class="view-btn" [class.active]="viewMode === 'grid'" (click)="setViewMode('grid')" title="Visualização em Grid">
+          <i class="bi bi-grid-3x3-gap"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- MODO LISTA -->
+    <div class="table-wrapper" *ngIf="viewMode === 'list'">
+      <table class="data-table">
+        <thead>
+          <tr><th>Tipo</th><th>Data</th><th>Status</th><th>Ação</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let req of recentRequests">
+            <td><i class="bi {{ req.icon }}" [style.color]="req.color"></i> {{ req.type }}</td>
+            <td>{{ req.date }}</td>
+            <td><span class="status-badge {{ req.statusClass }}">{{ req.status }}</span></td>
+            <td><a href="#" class="table-link">{{ req.action }}</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- MODO GRID -->
+    <div class="grid-wrapper" *ngIf="viewMode === 'grid'">
+      <div class="request-card" *ngFor="let req of recentRequests">
+        <div class="request-card-header">
+          <i class="bi {{ req.icon }}" [style.color]="req.color"></i>
+          <span class="status-badge {{ req.statusClass }}">{{ req.status }}</span>
+        </div>
+        <h3>{{ req.type }}</h3>
+        <p class="request-date"><i class="bi bi-calendar3"></i> {{ req.date }}</p>
+        <a href="#" class="table-link">{{ req.action }}</a>
+      </div>
+    </div>
+  </div>
+</div>

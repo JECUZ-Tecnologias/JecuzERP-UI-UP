@@ -1,0 +1,163 @@
+<div class="container">
+  <h2>Relatórios de Reconciliação</h2>
+
+  <form [formGroup]="filtroForm" (ngSubmit)="gerarRelatorio()" class="filters">
+    <div class="col">
+      <label>Data Início</label>
+      <input type="date" formControlName="dataInicio" />
+    </div>
+    <div class="col">
+      <label>Data Fim</label>
+      <input type="date" formControlName="dataFim" />
+    </div>
+    <div class="col">
+      <label>Tipo de Relatório</label>
+      <select formControlName="tipoRelatorio">
+        <option value="discrepancias">Discrepâncias Pendentes</option>
+        <option value="reconciliacao">Reconciliação Concluída</option>
+        <option value="auditoria">Trilha de Auditoria</option>
+      </select>
+    </div>
+    <div class="col">
+      <label>Formato</label>
+      <select formControlName="formato">
+        <option value="pdf">PDF</option>
+        <option value="excel">XLS</option>
+        <option value="excel">XLSX</option>
+        <option value="csv">CSV</option>
+      </select>
+    </div>
+    <div class="text-end">
+      <button type="submit">Gerar Relatório</button>
+    </div>
+  </form>
+
+  <div class="nav-tabs">
+    <div class="nav-item">
+      <button
+        [class.active]="abaAtiva === 'discrepancias'"
+        (click)="mudarAba('discrepancias')"
+      >
+        Discrepâncias
+      </button>
+    </div>
+    <div class="nav-item">
+      <button
+        [class.active]="abaAtiva === 'reconciliacao'"
+        (click)="mudarAba('reconciliacao')"
+      >
+        Reconciliação
+      </button>
+    </div>
+    <div class="nav-item">
+      <button
+        [class.active]="abaAtiva === 'auditoria'"
+        (click)="mudarAba('auditoria')"
+      >
+        Auditoria
+      </button>
+    </div>
+  </div>
+
+  @if (abaAtiva === "discrepancias") {
+    <div class="tab-content zoom-out">
+      <h5>Relatório de Discrepâncias Pendentes</h5>
+      <table style="margin-top: 5px">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Descrição</th>
+            <th>Valor (Kz)</th>
+            <th>Duração</th>
+            <th>Responsável</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of discrepancias; track d; let i = $index) {
+            <tr>
+              <td>{{ d.data }}</td>
+              <td>{{ d.descricao }}</td>
+              <td>{{ d.valor }}</td>
+              <td>{{ d.dias }} dias</td>
+              <td>{{ d.responsavel }}</td>
+              <td>
+                <span class="badge bg-warning">{{ d.status }}</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (abaAtiva === "reconciliacao") {
+    <div class="tab-content zoom-out">
+      <h5>Relatório de Reconciliação Concluída</h5>
+      <div class="card">
+        @for (r of reconciliacoes; track r; let i = $index) {
+          <div class="row">
+            <div class="col-md-4">
+              <strong>Período:</strong> {{ r.periodo }}
+            </div>
+            <div class="col-md-4">
+              <strong>Saldo Inicial:</strong> {{ r.saldoInicial }} Kz
+            </div>
+            <div class="col-md-4">
+              <strong>Saldo Final:</strong> {{ r.saldoFinal }} Kz
+            </div>
+            <div class="col-md-4">
+              <strong>Itens Conciliados:</strong> {{ r.conciliados }} ({{
+                r.manuais
+              }}
+              manuais)
+            </div>
+            <div class="col-md-4">
+              <strong>Aprovador:</strong> {{ r.aprovador }}
+            </div>
+            <div class="col-md-4">
+              <strong>Data de Aprovação:</strong> {{ r.dataAprov }}
+            </div>
+          </div>
+        }
+        <div class="text-end">
+          <button (click)="exportar('pdf')">
+            <i class="material-icons">picture_as_pdf</i> Exportar PDF
+          </button>
+          <button><i class="material-icons"></i> Exportar CSV</button>
+          <button (click)="exportar('excel')">
+            <i class="material-icons">table_chart</i> Exportar Excel
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (abaAtiva === "auditoria") {
+    <div class="tab-content zoom-out">
+      <h5>Relatório de Trilha de Auditoria</h5>
+      <table style="margin-top: 5px">
+        <thead>
+          <tr>
+            <th>Data/Hora</th>
+            <th>Utilizador</th>
+            <th>Ação</th>
+            <th>Tipo</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of auditorias; track a; let i = $index) {
+            <tr>
+              <td>{{ a.data }}</td>
+              <td>{{ a.utilizador }}</td>
+              <td>{{ a.acao }}</td>
+              <td>
+                <span class="badge bg-info">{{ a.tipo }}</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

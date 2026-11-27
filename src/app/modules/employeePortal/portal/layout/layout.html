@@ -1,0 +1,13 @@
+﻿<div class="portal-layout">
+  <app-sidebar
+    [mobileOpen]="mobileSidebarOpen"
+    (closeMobile)="closeMobileSidebar()"
+  ></app-sidebar>
+
+  <div class="portal-main">
+    <app-header (openMobileSidebar)="openMobileSidebar()"></app-header>
+    <main class="portal-content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

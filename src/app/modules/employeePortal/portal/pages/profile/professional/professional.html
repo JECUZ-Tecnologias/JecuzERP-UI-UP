@@ -1,0 +1,143 @@
+﻿<div class="profile-professional-page">
+
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>A carregar dados profissionais...</p>
+  </div>
+
+  <ng-container *ngIf="!loading && profile">
+
+    <header class="page-header">
+      <div class="header-title">
+        <div class="icon-wrap icon-blue"><i class="fas fa-briefcase"></i></div>
+        <div>
+          <h1>Dados Profissionais</h1>
+          <p>Informações contratuais e de carreira</p>
+        </div>
+      </div>
+      <a routerLink="/portal/profile/edit" class="btn-primary">
+        <i class="fas fa-edit"></i> Editar
+      </a>
+    </header>
+
+    <div class="profile-sections">
+
+      <!-- Contrato -->
+      <section class="info-card">
+        <div class="card-header">
+          <div class="card-title">
+            <div class="icon-wrap icon-blue"><i class="fas fa-file-contract"></i></div>
+            <h2>Contrato</h2>
+          </div>
+          <span class="status-badge" [class.active]="profile.contract.status === 'active'">
+            <i class="fas fa-circle"></i> Ativo
+          </span>
+        </div>
+        <div class="card-body">
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Tipo de contrato</span>
+              <span class="info-value">{{ profile.contract.type }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Categoria</span>
+              <span class="info-value">{{ profile.contract.category }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Nível</span>
+              <span class="info-value">{{ profile.contract.level }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Data de admissão</span>
+              <span class="info-value">{{ formatDate(profile.contract.startDate) }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Antiguidade</span>
+              <span class="info-value highlight">{{ getSeniority(profile.contract.startDate) }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Horas semanais</span>
+              <span class="info-value">{{ profile.contract.weeklyHours }}h / semana</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Posição -->
+      <section class="info-card">
+        <div class="card-header">
+          <div class="card-title">
+            <div class="icon-wrap icon-purple"><i class="fas fa-user-tie"></i></div>
+            <h2>Posição Atual</h2>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="info-grid">
+            <div class="info-item full">
+              <span class="info-label">Cargo</span>
+              <span class="info-value large">{{ profile.position.currentPosition }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Departamento</span>
+              <span class="info-value">{{ profile.position.department }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Centro de custo</span>
+              <span class="info-value">{{ profile.position.costCenter }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Gestor direto</span>
+              <span class="info-value">{{ profile.position.manager }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Função do gestor</span>
+              <span class="info-value">{{ profile.position.managerPosition }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Local de trabalho</span>
+              <span class="info-value"><i class="fas fa-map-marker-alt"></i> {{ profile.position.workLocation }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Horário</span>
+              <span class="info-value"><i class="fas fa-clock"></i> {{ profile.position.workSchedule }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Histórico de Carreira (timeline) -->
+      <section class="info-card full-width">
+        <div class="card-header">
+          <div class="card-title">
+            <div class="icon-wrap icon-green"><i class="fas fa-chart-line"></i></div>
+            <h2>Histórico de Carreira</h2>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="timeline">
+            <div *ngFor="let item of profile.progressHistory; let i = index" class="timeline-item">
+              <div class="timeline-marker" [style.background-color]="getProgressColor(item.type)">
+                <i class="fas" [ngClass]="getProgressIcon(item.type)"></i>
+              </div>
+              <div class="timeline-content">
+                <div class="timeline-header">
+                  <span class="timeline-type" [style.color]="getProgressColor(item.type)">
+                    {{ getProgressLabel(item.type) }}
+                  </span>
+                  <span class="timeline-date">{{ formatDate(item.date) }}</span>
+                </div>
+                <div class="timeline-title">
+                  <span class="from">{{ item.fromPosition }}</span>
+                  <i class="fas fa-arrow-right"></i>
+                  <span class="to">{{ item.toPosition }}</span>
+                </div>
+                <p class="timeline-notes" *ngIf="item.notes">{{ item.notes }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </ng-container>
+</div>

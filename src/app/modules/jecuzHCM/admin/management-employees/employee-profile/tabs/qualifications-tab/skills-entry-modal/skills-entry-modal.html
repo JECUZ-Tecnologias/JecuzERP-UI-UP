@@ -1,0 +1,89 @@
+<div class="modal d-block" tabindex="-1" role="dialog" style="background: rgba(0,0,0,0.5);">
+  <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+    <div class="modal-content border-0 shadow-lg rounded-3">
+      
+      <div class="modal-header bg-light border-bottom px-4 py-3">
+        <h5 class="modal-title fw-bold text-dark fs-5">
+          <i class="bi bi-tools text-primary me-2"></i>
+          {{ entryToEdit ? 'Editar Competência' : 'Adicionar Competência' }}
+        </h5>
+        <button type="button" class="btn-close shadow-none" (click)="onClose()" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body px-4 py-3" style="max-height: 65vh; overflow-y: auto;">
+        <form [formGroup]="form">
+          
+          <div class="mb-4">
+            <label class="form-label fw-bold text-secondary text-uppercase tracking-wider small mb-2">Categoria</label>
+            <div class="d-flex flex-wrap gap-2">
+              @for (c of categories; track c) {
+                <button type="button" 
+                        class="btn btn-sm px-3 py-2 rounded-3 fw-medium transition-all"
+                        [class.btn-primary]="form.value.category === c"
+                        [class.btn-outline-secondary]="form.value.category !== c"
+                        (click)="selectCategory(c)">
+                  {{ c }}
+                </button>
+              }
+            </div>
+          </div>
+
+          @if (skills.length > 0) {
+            <div class="mb-4 animate-fade-in">
+              <label class="form-label fw-bold text-secondary text-uppercase tracking-wider small mb-2">Habilidade / Tecnologia</label>
+              <div class="d-flex flex-wrap gap-2">
+                @for (s of skills; track s) {
+                  <button type="button" 
+                          class="btn btn-sm px-3 py-2 rounded-3 fw-medium transition-all"
+                          [class.btn-dark]="form.value.skill === s"
+                          [class.btn-outline-secondary]="form.value.skill !== s"
+                          (click)="selectSkill(s)">
+                    @if (form.value.skill === s) {
+                      <i class="bi bi-check2-circle me-1"></i>
+                    }
+                    {{ s }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          @if (form.value.skill) {
+            <div class="mb-2 animate-fade-in">
+              <label class="form-label fw-bold text-secondary text-uppercase tracking-wider small mb-2">Nível de Proficiência</label>
+              <div class="d-flex flex-wrap gap-2">
+                @for (l of levels; track l) {
+                  <button type="button" 
+                          class="btn btn-sm px-3 py-2 rounded-3 fw-medium font-monospace transition-all"
+                          [class.btn-primary]="form.value.level === l"
+                          [class.btn-outline-secondary]="form.value.level !== l"
+                          (click)="selectLevel(l)">
+                    {{ l }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+        </form>
+      </div>
+
+      <div class="modal-footer bg-light border-top px-4 py-3 gap-2">
+        <button type="button" class="btn btn-light px-4 fw-medium border border-light-subtle" (click)="onClose()">
+          Descartar
+        </button>
+        
+        @if (!entryToEdit) {
+          <button type="button" class="btn btn-outline-primary px-4 fw-medium shadow-xs" [disabled]="form.invalid" (click)="onSaveAndNew()">
+            Salvar & Criar Novo
+          </button>
+        }
+        
+        <button type="button" class="btn btn-primary px-4 fw-semibold shadow-sm" [disabled]="form.invalid" (click)="onSaveAndClose()">
+          Confirmar & Fechar
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

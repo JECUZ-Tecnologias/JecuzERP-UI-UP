@@ -1,0 +1,192 @@
+<div class="container-aml">
+  <div class="cabecalho-modulo">
+    <h2 class="titulo-modulo">Monitoramento AML</h2>
+    <div class="controles-superiores">
+      <!-- <button class="btn-exportar" (click)="exportarRelatorio()">
+      Exportar Relatório
+    </button> -->
+    </div>
+  </div>
+
+  <!-- Painel de Estatísticas -->
+  <div class="painel-estatisticas">
+    <div class="estatistica-item" [style.border-color]="'#ff9800'">
+      <div class="estatistica-numero">{{ estatisticas.suspeitas }}</div>
+      <div class="estatistica-titulo">Suspeitas</div>
+    </div>
+
+    <div class="estatistica-item" [style.border-color]="'#f44336'">
+      <div class="estatistica-numero">{{ estatisticas.negadas }}</div>
+      <div class="estatistica-titulo">Negadas</div>
+    </div>
+
+    <div class="estatistica-item" [style.border-color]="'#00a0d759'">
+      <div class="estatistica-numero">{{ estatisticas.analise }}</div>
+      <div class="estatistica-titulo">Em Análise</div>
+    </div>
+
+    <div class="estatistica-item" [style.border-color]="'#4caf50'">
+      <div class="estatistica-numero">{{ estatisticas.aprovadas }}</div>
+      <div class="estatistica-titulo">Aprovadas</div>
+    </div>
+
+    <div class="estatistica-item" [style.border-color]="'#00a0d759'">
+      <div class="estatistica-numero">
+        {{ formatarMoeda(estatisticas.valorTotal) }}
+      </div>
+      <div class="estatistica-titulo">Valor Total</div>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="painel-filtros">
+    <div class="grupo-filtros">
+      <div class="filtro">
+        <select
+          [(ngModel)]="filtroStatus"
+          (change)="aplicarFiltros()"
+          class="select-filtro"
+        >
+          <option value="todos">Todas as Transações</option>
+          <option value="suspeita">Apenas Suspeitas</option>
+          <option value="negada">Apenas Negadas</option>
+          <option value="analise">Apenas em Análise</option>
+          <option value="aprovada">Apenas Aprovadas</option>
+        </select>
+      </div>
+
+      <div class="filtro">
+        <input
+          type="text"
+          [(ngModel)]="filtroBusca"
+          (input)="aplicarFiltros()"
+          placeholder="Buscar por ID, origem..."
+          class="input-busca"
+        />
+      </div>
+
+      <div class="filtro">
+        <button class="btn-limpar" (click)="limparFiltros()">
+          Limpar Filtros
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabela de Transações -->
+  <div class="tabela-container">
+    <table class="tabela-transacoes">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Data</th>
+          <!-- <th>Origem</th> -->
+          <!-- <th>Destino</th> -->
+          <th>Valor</th>
+          <th>Status</th>
+          <th>Motivo</th>
+          <th>Responsável</th>
+          <!-- <th>Última Atualização</th> -->
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (transacao of transacoesFiltradas; track transacao) {
+          <tr class="linha-transacao">
+            <td class="coluna-id">{{ transacao.id }}</td>
+            <td class="coluna-data">{{ formatarData(transacao.data) }}</td>
+            <!-- <td class="coluna-origem">{{transacao.origem}}</td> -->
+            <!-- <td class="coluna-destino">{{transacao.destino}}</td> -->
+            <td class="coluna-valor">{{ formatarMoeda(transacao.valor) }}</td>
+            <td class="coluna-status">
+              <span
+                class="badge-status"
+                [style.background-color]="obterCorStatus(transacao.status)"
+              >
+                {{ transacao.status }}
+              </span>
+            </td>
+            <td class="coluna-motivo">{{ transacao.motivo }}</td>
+            <td class="coluna-responsavel">{{ transacao.companyId }}</td>
+            <!-- <td class="coluna-atualizacao">{{formatarDataHora(transacao.ultimaAtualizacao)}}</td> -->
+            <td class="coluna-acoes">
+              <!-- Transações EM ANÁLISE: Negar, Aprovar, Suspender -->
+              @if (transacao.status === "analise") {
+                <div class="grupo-botoes-analise">
+                  <button
+                    class="btn-acao btn-negar"
+                    (click)="negarTransacao(transacao.id)"
+                  >
+                    Negar
+                  </button>
+                  <button
+                    class="btn-acao btn-aprovar"
+                    (click)="aprovarTransacao(transacao.id)"
+                  >
+                    Aprovar
+                  </button>
+                  <button
+                    class="btn-acao btn-suspender"
+                    (click)="suspenderTransacao(transacao.id)"
+                  >
+                    Suspender
+                  </button>
+                </div>
+              }
+              <!-- Transações SUSPEITAS: Negar, Enviar para Análise -->
+              @if (transacao.status === "suspeita") {
+                <div class="grupo-botoes-suspeita">
+                  <button
+                    class="btn-acao btn-negar"
+                    (click)="negarTransacao(transacao.id)"
+                  >
+                    Negar
+                  </button>
+                  <button
+                    class="btn-acao btn-analisar"
+                    (click)="enviarParaAnalise(transacao.id)"
+                  >
+                    Enviar p/ Análise
+                  </button>
+                </div>
+              }
+              <!-- Transações NEGADAS: Sem ações -->
+              @if (transacao.status === "negada") {
+                <div class="sem-acoes">
+                  <span class="texto-negada">Negada</span>
+                </div>
+              }
+              <!-- Transações APROVADAS: Sem ações -->
+              @if (transacao.status === "aprovada") {
+                <div class="sem-acoes">
+                  <span class="texto-aprovada">Aprovada</span>
+                </div>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    @if (transacoesFiltradas.length === 0) {
+      <div class="mensagem-vazia">
+        <p>Nenhuma transação encontrada com os filtros aplicados.</p>
+        <button class="btn-limpar-grande" (click)="limparFiltros()">
+          Limpar filtros
+        </button>
+      </div>
+    }
+  </div>
+
+  <!-- Resumo -->
+  <div class="rodape-resumo">
+    <div class="resumo-info">
+      Mostrando {{ transacoesFiltradas.length }} de
+      {{ transacoes.length }} transações
+    </div>
+    <div class="resumo-valor">
+      Valor total filtrado:
+      <strong>{{ formatarMoeda(estatisticas.valorTotal) }}</strong>
+    </div>
+  </div>
+</div>

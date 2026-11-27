@@ -1,0 +1,155 @@
+<div class="page">
+  <div *ngIf="toast" class="toast" [class.toast-success]="toast.type === 'success'" [class.toast-error]="toast.type === 'error'">
+    <i class="fas" [ngClass]="toast.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'"></i>
+    <span>{{ toast.message }}</span>
+  </div>
+
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-blue"><i class="fas fa-list-check"></i></div>
+      <div><h1>Meus Pedidos</h1><p>Pedidos ativos e em acompanhamento</p></div>
+    </div>
+    <a routerLink="/portal/requests/new" class="btn-primary"><i class="fas fa-plus"></i> Novo Pedido</a>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar pedidos...</p></div>
+
+  <ng-container *ngIf="!loading">
+    <div class="stats-grid" *ngIf="summary">
+      <div class="stat-card">
+        <div class="stat-icon i-orange"><i class="fas fa-clock"></i></div>
+        <div><span class="stat-value">{{ summary.pending }}</span><span class="stat-label">Pendentes</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-blue"><i class="fas fa-search"></i></div>
+        <div><span class="stat-value">{{ summary.inReview }}</span><span class="stat-label">Em análise</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-green"><i class="fas fa-check-circle"></i></div>
+        <div><span class="stat-value">{{ summary.approved }}</span><span class="stat-label">Aprovados</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-cyan"><i class="fas fa-hourglass-half"></i></div>
+        <div><span class="stat-value">{{ summary.avgCompletionDays }}d</span><span class="stat-label">Tempo médio</span></div>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="chips-bar">
+        <button class="chip" [class.active]="activeFilter === 'all'" (click)="setFilter('all')">Todos <span class="chip-count">{{ requests.length }}</span></button>
+        <button class="chip" [class.active]="activeFilter === 'pending'" (click)="setFilter('pending')">Pendentes <span class="chip-count">{{ countByStatus('pending') }}</span></button>
+        <button class="chip" [class.active]="activeFilter === 'in-review'" (click)="setFilter('in-review')">Em análise <span class="chip-count">{{ countByStatus('in-review') }}</span></button>
+        <button class="chip" [class.active]="activeFilter === 'approved'" (click)="setFilter('approved')">Aprovados <span class="chip-count">{{ countByStatus('approved') }}</span></button>
+      </div>
+      <div class="view-toggle">
+        <button [class.active]="viewMode === 'list'" (click)="setView('list')"><i class="fas fa-list"></i></button>
+        <button [class.active]="viewMode === 'grid'" (click)="setView('grid')"><i class="fas fa-th-large"></i></button>
+      </div>
+    </div>
+
+    <!-- GRELHA -->
+    <div *ngIf="viewMode === 'grid'" class="requests-grid">
+      <div *ngFor="let r of filtered" class="req-card status-{{ r.status }}" (click)="openDetail(r)">
+        <div class="card-top">
+          <div class="card-icon type-{{ r.type }}"><i class="fas" [ngClass]="getTypeIcon(r.type)"></i></div>
+          <span class="status-pill status-{{ r.status }}"><i class="fas" [ngClass]="getStatusIcon(r.status)"></i>{{ getStatusLabel(r.status) }}</span>
+        </div>
+
+        <div class="card-ref">{{ r.reference }}</div>
+        <h3 class="card-title">{{ r.title }}</h3>
+        <p class="card-desc">{{ r.description }}</p>
+
+        <div class="card-meta">
+          <span class="type-tag">{{ getTypeLabel(r.type) }}</span>
+          <span class="priority-pill {{ r.priority }}">{{ getPriorityLabel(r.priority) }}</span>
+        </div>
+
+        <div class="card-dates">
+          <span><i class="fas fa-calendar-plus"></i> {{ formatDate(r.createdAt) }}</span>
+          <span *ngIf="r.dueDate" [class.overdue]="getDaysLeft(r.dueDate) < 0">
+            <i class="fas fa-calendar-check"></i> {{ formatDate(r.dueDate) }}
+          </span>
+        </div>
+
+        <div class="card-footer">
+          <span class="assignee" *ngIf="r.assignedTo"><i class="fas fa-user-tie"></i> {{ r.assignedTo }}</span>
+          <button class="btn-cancel" *ngIf="r.status === 'pending' || r.status === 'in-review'" (click)="cancelRequest(r, $event)">
+            <i class="fas fa-times"></i> Cancelar
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="filtered.length === 0" class="empty-state" style="grid-column: 1/-1;">
+        <i class="fas fa-inbox"></i><h3>Sem pedidos</h3><p>Não tem pedidos nesta categoria.</p>
+      </div>
+    </div>
+
+    <!-- LISTA -->
+    <div *ngIf="viewMode === 'list'" class="requests-list">
+      <div *ngFor="let r of filtered" class="req-row status-{{ r.status }}" (click)="openDetail(r)">
+        <div class="row-icon type-{{ r.type }}"><i class="fas" [ngClass]="getTypeIcon(r.type)"></i></div>
+        <div class="row-body">
+          <div class="row-title">
+            <span class="ref">{{ r.reference }}</span>
+            <h4>{{ r.title }}</h4>
+            <span class="status-pill status-{{ r.status }}"><i class="fas" [ngClass]="getStatusIcon(r.status)"></i>{{ getStatusLabel(r.status) }}</span>
+            <span class="priority-pill {{ r.priority }}">{{ getPriorityLabel(r.priority) }}</span>
+          </div>
+          <div class="row-meta">
+            <span><i class="fas fa-tag"></i> {{ getTypeLabel(r.type) }}</span>
+            <span><i class="fas fa-calendar"></i> {{ formatDate(r.createdAt) }}</span>
+            <span *ngIf="r.assignedTo"><i class="fas fa-user-tie"></i> {{ r.assignedTo }}</span>
+          </div>
+        </div>
+        <button class="row-cancel" *ngIf="r.status === 'pending' || r.status === 'in-review'" (click)="cancelRequest(r, $event)"><i class="fas fa-times"></i></button>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Detalhe modal -->
+  <div class="modal-overlay" *ngIf="selectedRequest" (click)="closeDetail()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <span class="modal-ref">{{ selectedRequest.reference }}</span>
+          <h2>{{ selectedRequest.title }}</h2>
+          <div class="modal-badges">
+            <span class="status-pill status-{{ selectedRequest.status }}"><i class="fas" [ngClass]="getStatusIcon(selectedRequest.status)"></i>{{ getStatusLabel(selectedRequest.status) }}</span>
+            <span class="priority-pill {{ selectedRequest.priority }}">{{ getPriorityLabel(selectedRequest.priority) }}</span>
+          </div>
+        </div>
+        <button class="close-btn" (click)="closeDetail()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">{{ selectedRequest.description }}</p>
+
+        <div class="modal-info">
+          <div class="info-item"><span class="info-label">Tipo</span><span class="info-value">{{ getTypeLabel(selectedRequest.type) }}</span></div>
+          <div class="info-item"><span class="info-label">Criado em</span><span class="info-value">{{ formatDate(selectedRequest.createdAt) }}</span></div>
+          <div class="info-item" *ngIf="selectedRequest.dueDate"><span class="info-label">Prazo</span><span class="info-value">{{ formatDate(selectedRequest.dueDate) }}</span></div>
+          <div class="info-item" *ngIf="selectedRequest.assignedTo"><span class="info-label">Atribuído a</span><span class="info-value">{{ selectedRequest.assignedTo }}</span></div>
+        </div>
+
+        <div class="timeline">
+          <h3><i class="fas fa-history"></i> Histórico</h3>
+          <div class="timeline-list">
+            <div *ngFor="let h of selectedRequest.history" class="timeline-item">
+              <div class="tl-marker status-{{ h.status }}"><i class="fas" [ngClass]="getStatusIcon(h.status)"></i></div>
+              <div class="tl-content">
+                <div class="tl-header">
+                  <strong>{{ h.action }}</strong>
+                  <span class="tl-date">{{ formatDate(h.date) }}</span>
+                </div>
+                <div class="tl-meta">{{ h.performedBy }} · {{ h.role }}</div>
+                <p class="tl-comment" *ngIf="h.comment">{{ h.comment }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeDetail()">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>

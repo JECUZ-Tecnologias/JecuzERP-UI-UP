@@ -1,0 +1,542 @@
+<form [formGroup]="form" class="container-fluid px-0">
+  <div class="row g-4">
+    <div class="col-12 col-md-6 d-flex flex-column gap-4">
+      <section class="card border-0 bg-transparent h-100 flex-grow-1">
+        <h6 class="fw-bold mb-3 text-uppercase text-secondary tracking-wider">
+          Identificação
+        </h6>
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label small text-muted mb-1"
+              >Nome <span class="text-danger">*</span></label
+            >
+            <input
+              type="text"
+              placeholder="Ex: João"
+              class="form-control form-control-sm"
+              [class.is-invalid]="isInvalid('firstName')"
+              formControlName="firstName"
+            />
+            @if (isInvalid("firstName")) {
+              <div class="invalid-feedback small">O nome é obrigatório.</div>
+            }
+          </div>
+          <div class="col-12">
+            <label class="form-label small text-muted mb-1"
+              >Apelido <span class="text-danger">*</span></label
+            >
+            <input
+              type="text"
+              placeholder="Ex: Silva"
+              class="form-control form-control-sm"
+              [class.is-invalid]="isInvalid('lastName')"
+              formControlName="lastName"
+            />
+            @if (isInvalid("lastName")) {
+              <div class="invalid-feedback small">O apelido é obrigatório.</div>
+            }
+          </div>
+          <div class="col-12">
+            <label class="form-label small text-muted mb-1"
+              >Nome completo <span class="text-danger">*</span></label
+            >
+            <input
+              type="text"
+              placeholder="Ex: João Silva"
+              class="form-control form-control-sm"
+              [class.is-invalid]="isInvalid('fullName')"
+              formControlName="fullName"
+            />
+            @if (isInvalid("fullName")) {
+              <div class="invalid-feedback small">
+                O nome completo é obrigatório.
+              </div>
+            }
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold text-secondary"
+              >Número de Identificação Física
+              <span class="text-danger">*</span></label
+            >
+            <input
+              type="text"
+              formControlName="nif"
+              class="form-control form-control-sm"
+              placeholder="Ex: 000000000LA000"
+              [class.is-invalid]="isInvalid('nif')"
+            />
+            @if (isInvalid("nif")) {
+              <div class="invalid-feedback small">
+                O Número de Identificação Física é obrigatório.
+              </div>
+            }
+          </div>
+          <div class="col-6 col-md-4">
+            <label class="form-label small text-muted mb-1"
+              >Data de nascimento<span class="text-danger">*</span></label
+            >
+            <input
+              type="date"
+              class="form-control form-control-sm"
+              [class.is-invalid]="isInvalid('birthDate')"
+              formControlName="birthDate"
+            />
+            @if (isInvalid("birthDate")) {
+              <div class="invalid-feedback small">Campo obrigatório.</div>
+            }
+          </div>
+          <div class="col-6 col-md-4">
+            <label class="form-label small text-muted mb-1"
+              >Nacionalidade<span class="text-danger">*</span></label
+            >
+            <select
+              class="form-select form-select-sm"
+              [class.is-invalid]="isInvalid('otherCitizenshipId')"
+              formControlName="otherCitizenshipId"
+            >
+              <option [ngValue]="''" disabled selected>Selecione...</option>
+              @for (country of countries; track country) {
+                <option [ngValue]="country.id || 1">
+                  {{ country.name }}
+                </option>
+              }
+            </select>
+            @if (isInvalid("otherCitizenshipId")) {
+              <div class="invalid-feedback small">Selecione uma opção.</div>
+            }
+          </div>
+
+          <div class="col-12 col-md-4">
+            <label class="form-label small text-muted mb-1"
+              >Naturalidade<span class="text-danger">*</span></label
+            >
+            <select
+              class="form-select form-select-sm"
+              [class.is-invalid]="isInvalid('placeOfBirthId')"
+              formControlName="placeOfBirthId"
+            >
+              <option [ngValue]="null" disabled selected>Selecione...</option>
+              @for (bp of cities; track bp) {
+                <option [ngValue]="bp.id || 1">
+                  {{ bp.name }}
+                </option>
+              }
+            </select>
+            @if (isInvalid("placeOfBirthId")) {
+              <div class="invalid-feedback small">Selecione uma opção.</div>
+            }
+          </div>
+          <div class="col-12">
+            <label class="form-label small text-muted mb-1"
+              >Gênero<span class="text-danger">*</span></label
+            >
+            <select
+              class="form-select form-select-sm"
+              [class.is-invalid]="isInvalid('gender')"
+              formControlName="gender"
+            >
+              <option [ngValue]="null" disabled selected>Selecione...</option>
+              @for (g of genders; track g) {
+                <option [ngValue]="g.gender">
+                  {{ g.gender }}
+                </option>
+              }
+            </select>
+            @if (isInvalid("gender")) {
+              <div class="invalid-feedback small">Selecione uma opção.</div>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="card border-0 bg-transparent h-100 flex-grow-1">
+        <h6 class="fw-bold mb-3 text-uppercase text-secondary tracking-wider">
+          Filiação
+        </h6>
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label small text-muted mb-1"
+              >Nome do pai<span class="text-danger">*</span></label
+            >
+            <input
+              type="text"
+              placeholder="Ex: João da Silva"
+              class="form-control form-control-sm"
+              [class.is-invalid]="isInvalid('fatherName')"
+              formControlName="fatherName"
+            />
+            @if (isInvalid("fatherName")) {
+              <div class="invalid-feedback small">Campo obrigatório.</div>
+            }
+          </div>
+          <div class="col-12">
+            <label class="form-label small text-muted mb-1"
+              >Nome da mãe<span class="text-danger">*</span></label
+            >
+            <input
+              type="text"
+              placeholder="Ex: Maria da Silva"
+              class="form-control form-control-sm"
+              [class.is-invalid]="isInvalid('motherName')"
+              formControlName="motherName"
+            />
+            @if (isInvalid("motherName")) {
+              <div class="invalid-feedback small">Campo obrigatório.</div>
+            }
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-12 col-md-6 d-flex flex-column gap-4">
+      <section class="card border-0 bg-transparent h-100 flex-grow-1">
+        <h6 class="fw-bold mb-3 text-uppercase text-secondary tracking-wider">
+          Educação
+        </h6>
+        <div class="row g-3">
+          <div class="col-12 col-md-5">
+            <label class="form-label small text-muted mb-1"
+              >País de formação<span class="text-danger">*</span></label
+            >
+            <select
+              class="form-select form-select-sm"
+              [class.is-invalid]="isInvalid('countryOrigin_id')"
+              formControlName="countryOrigin_id"
+            >
+              <option [ngValue]="null" disabled selected>Selecione...</option>
+              @for (country of countries; track country) {
+                <option [ngValue]="country.id || 1">
+                  {{ country.name }}
+                </option>
+              }
+            </select>
+            @if (isInvalid("countryOrigin_id")) {
+              <div class="invalid-feedback small">Campo obrigatório.</div>
+            }
+          </div>
+          <div class="col-12 col-md-3">
+            <label class="form-label small text-muted mb-1"
+              >Cidade<span class="text-danger">*</span></label
+            >
+            <select
+              class="form-select form-select-sm"
+              [class.is-invalid]="isInvalid('cityFormationId')"
+              formControlName="cityFormationId"
+            >
+              <option [ngValue]="null" disabled selected>Selecione...</option>
+              @for (cf of cities; track cf) {
+                <option [ngValue]="cf.id">
+                  {{ cf.name }}
+                </option>
+              }
+            </select>
+            @if (isInvalid("cityFormation_id")) {
+              <div class="invalid-feedback small">Campo obrigatório.</div>
+            }
+          </div>
+          <div class="col-12 col-md-4">
+            <label class="form-label small text-muted mb-1"
+              >Nível académico<span class="text-danger">*</span></label
+            >
+            <select
+              class="form-select form-select-sm"
+              [class.is-invalid]="isInvalid('academicLevelId')"
+              formControlName="academicLevelId"
+            >
+              <option [ngValue]="null" disabled selected>Selecione...</option>
+              @for (al of academicLevels; track al) {
+                <option [ngValue]="al.id">
+                  {{ al.name }}
+                </option>
+              }
+            </select>
+            @if (isInvalid("academicLevelId")) {
+              <div class="invalid-feedback small">Campo obrigatório.</div>
+            }
+          </div>
+          <div class="col-12">
+            <label class="form-label small text-muted mb-1"
+              >Instituição académica<span class="text-danger">*</span></label
+            >
+            <select
+              class="form-select form-select-sm"
+              [class.is-invalid]="isInvalid('academicInstitutionId')"
+              formControlName="academicInstitutionId"
+            >
+              <option [ngValue]="null" disabled selected>Selecione...</option>
+              @for (inst of academicInstitutions; track inst) {
+                <option [ngValue]="inst.id">
+                  {{ inst.name }}
+                </option>
+              }
+            </select>
+            @if (isInvalid("academicInstitutionId")) {
+              <div class="invalid-feedback small">
+                Selecione uma instituição.
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="card border-0 bg-transparent h-100 flex-grow-1">
+        <h6 class="fw-bold mb-3 text-uppercase text-secondary tracking-wider">
+          Contactos
+        </h6>
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label small text-muted mb-1"
+              >E-mail<span class="text-danger">*</span></label
+            >
+            <input
+              type="email"
+              placeholder="Ex: joao.silva@example.com"
+              class="form-control form-control-sm"
+              [class.is-invalid]="isInvalid('email')"
+              formControlName="email"
+            />
+            @if (isInvalid("email")) {
+              <div class="invalid-feedback small">
+                E-mail inválido ou obrigatório.
+              </div>
+            }
+          </div>
+          <div class="col-12">
+            <label class="form-label small text-muted mb-1"
+              >Telefone<span class="text-danger">*</span></label
+            >
+            <input
+              type="tel"
+              placeholder="Ex: +244 923 999 999"
+              class="form-control form-control-sm"
+              [class.is-invalid]="isInvalid('phone')"
+              formControlName="phone"
+            />
+            @if (isInvalid("phone")) {
+              <div class="invalid-feedback small">Telefone obrigatório.</div>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="card border-0 bg-transparent h-100 flex-grow-1">
+        <h6 class="fw-bold mb-3 text-uppercase text-secondary tracking-wider">
+          Família
+        </h6>
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label class="form-label small text-muted mb-1"
+              >Estado civil<span class="text-danger">*</span></label
+            >
+            <select
+              class="form-select form-select-sm"
+              [class.is-invalid]="isInvalid('maritalStatusId')"
+              formControlName="maritalStatusId"
+            >
+              <option [value]="null" disabled selected>Selecione...</option>
+              @for (ms of maritalStatuses; track ms) {
+                <option [value]="ms.id">
+                  {{ ms.description }}
+                </option>
+              }
+            </select>
+            @if (isInvalid("maritalStatusId")) {
+              <div class="invalid-feedback small">Campo obrigatório.</div>
+            }
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label small text-muted mb-1"
+              >Filhos dependentes</label
+            >
+            <input
+              type="number"
+              min="0"
+              class="form-control form-control-sm"
+              [class.is-invalid]="isInvalid('dependent_children')"
+              formControlName="dependent_children"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section class="card border-0 bg-transparent h-100 flex-grow-1">
+        <h6 class="fw-bold mb-3 text-uppercase text-secondary tracking-wider">
+          Documentos <span class="text-danger">*</span>
+        </h6>
+
+        <!-- ⚠️ ALERTA VISUAL QUANDO NÃO SELECIONADO -->
+        @if (isInvalid("document_type")) {
+          <div class="alert alert-warning alert-sm py-1 mb-2">
+            <i class="bi bi-exclamation-triangle"></i>
+            Selecione um tipo de documento para continuar.
+          </div>
+        }
+
+        <!-- Botões de Seleção -->
+        @if (!isLoading) {
+          <div class="d-flex gap-2 mb-3 flex-wrap">
+            @for (type of documentTypes; track type.id) {
+              <button
+                type="button"
+                class="btn btn-sm d-flex align-items-center gap-2 px-3 rounded-pill"
+                [ngClass]="
+                  form.get('document_type')?.value === type.id
+                    ? 'btn-primary shadow-sm'
+                    : 'btn-outline-secondary bg-white'
+                "
+                (click)="selectDocumentType(type)"
+              >
+                <i
+                  class="bi"
+                  [ngClass]="
+                    form.get('document_type')?.value === type.id
+                      ? 'bi-check-circle-fill'
+                      : 'bi-plus-circle'
+                  "
+                ></i>
+                {{ type.name }}
+              </button>
+            }
+            @if (isInvalid("document_type")) {
+              <div class="invalid-feedback small d-block">
+                O tipo de documento é obrigatório.
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Seção sempre visível -->
+        <div
+          class="p-3 border rounded mt-3 bg-light bg-opacity-50 shadow-sm row g-3 animate-fade-in"
+        >
+          <div class="col-12">
+            <span class="badge bg-secondary mb-1 text-uppercase">
+              Campos do {{ selectedType?.name || "Documento Selecionado" }}
+            </span>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label small text-muted mb-1"
+              >Número do Documento <span class="text-danger">*</span></label
+            >
+            <input
+              type="text"
+              placeholder="Ex: 000524684LA031"
+              class="form-control form-control-sm"
+              [class.is-invalid]="isInvalid('documentNumber')"
+              formControlName="documentNumber"
+            />
+            @if (isInvalid("documentNumber")) {
+              <div class="invalid-feedback small">O número é obrigatório.</div>
+            }
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label small text-muted mb-1"
+              >Entidade Emissora <span class="text-danger">*</span></label
+            >
+            <input
+              type="text"
+              placeholder="Ex: Luanda"
+              class="form-control form-control-sm"
+              [class.is-invalid]="isInvalid('documentIssuance')"
+              formControlName="documentIssuance"
+            />
+            @if (isInvalid("documentIssuance")) {
+              <div class="invalid-feedback small">
+                A entidade é obrigatória.
+              </div>
+            }
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label small text-muted mb-1"
+              >Data de Emissão <span class="text-danger">*</span></label
+            >
+            <input
+              type="date"
+              class="form-control form-control-sm"
+              [class.is-invalid]="isInvalid('documentIssueDate')"
+              formControlName="documentIssueDate"
+            />
+            @if (isInvalid("documentIssueDate")) {
+              <div class="invalid-feedback small">Campo obrigatório.</div>
+            }
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label small text-muted mb-1"
+              >Data de Validade <span class="text-danger">*</span></label
+            >
+            <input
+              type="date"
+              class="form-control form-control-sm"
+              [class.is-invalid]="isInvalid('documentExpireDate')"
+              formControlName="documentExpireDate"
+            />
+            @if (isInvalid("documentExpireDate")) {
+              <div class="invalid-feedback small">Campo obrigatório.</div>
+            }
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label small text-muted mb-1"
+              >Local de Emissão</label
+            >
+            <input
+              type="text"
+              placeholder="Ex: Luanda"
+              class="form-control form-control-sm"
+              [class.is-invalid]="isInvalid('documentPlaceIssuance')"
+              formControlName="documentPlaceIssuance"
+            />
+            @if (isInvalid("documentPlaceIssuance")) {
+              <div class="invalid-feedback small">
+                Local de Emissão é obrigatório.
+              </div>
+            }
+          </div>
+
+          <div class="col-12 mt-2">
+            <label class="form-label small fw-bold text-secondary mb-1 d-block">
+              <i class="bi bi-paperclip"></i> Anexar Cópia Digitalizada
+            </label>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <label
+                for="embed_file_input"
+                class="btn btn-info text-white rounded-pill px-3 btn-sm m-0"
+                >Escolher ficheiro</label
+              >
+              <input
+                #fileInput
+                type="file"
+                id="embed_file_input"
+                accept=".pdf,image/*"
+                class="d-none"
+                (change)="onFileSelected(fileInput)"
+              />
+              @if (uploadedFile) {
+                <span
+                  class="small text-muted text-truncate"
+                  style="max-width: 200px"
+                >
+                  <strong>{{ uploadedFile.name }}</strong>
+                </span>
+                <button
+                  type="button"
+                  class="btn btn-sm text-danger p-0 border-0 m-0"
+                  (click)="removeFile(fileInput)"
+                >
+                  <i class="bi bi-x-circle-fill"></i>
+                </button>
+              }
+            </div>
+            @if (fileError) {
+              <div class="text-danger small mt-1">{{ fileError }}</div>
+            }
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</form>

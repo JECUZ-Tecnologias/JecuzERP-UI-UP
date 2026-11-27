@@ -1,0 +1,75 @@
+﻿:host {
+  display: block;
+  padding: 2rem;
+  background-color: #f4f7fb;
+  min-height: 100vh;
+  font-family: 'Poppins', sans-serif;
+}
+.calendar-page {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.page-title {
+  font-size: 2.5rem;
+  color: #003a70;
+  margin-bottom: 2rem;
+  font-weight: 700;
+}
+.calendar-container {
+  background: white;
+  border-radius: 1rem;
+  padding: 2rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+.calendar-container h2 {
+  text-align: center;
+  color: #003a70;
+  margin-bottom: 1.5rem;
+}
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+.calendar-header {
+  text-align: center;
+  font-weight: 600;
+  color: #64748b;
+  padding: 0.5rem 0;
+}
+.calendar-cell {
+  background: #f8fafc;
+  border-radius: 0.5rem;
+  padding: 0.8rem;
+  min-height: 80px;
+  position: relative;
+}
+.calendar-cell.has-event {
+  background: #e0e7ff;
+}
+.day-number {
+  font-weight: 600;
+}
+.event-indicator {
+  margin-top: 5px;
+  background: #00c6ff;
+  color: white;
+  font-size: 0.75rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.event-title {
+  font-size: 0.75rem;
+}
+@media (max-width: 768px) {
+  .calendar-cell {
+    min-height: 50px;
+    padding: 0.3rem;
+  }
+  .event-indicator {
+    font-size: 0.6rem;
+  }
+}

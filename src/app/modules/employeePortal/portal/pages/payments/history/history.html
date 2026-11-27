@@ -1,0 +1,118 @@
+<div class="page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-blue"><i class="fas fa-history"></i></div>
+      <div><h1>Histórico de Pagamento</h1><p>Todos os salários recebidos por período</p></div>
+    </div>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <ng-container *ngIf="!loading">
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon i-blue"><i class="fas fa-money-bill-wave"></i></div>
+        <div><span class="stat-value">{{ formatCurrency(ytdGross) }}</span><span class="stat-label">Bruto {{ selectedYear }}</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-green"><i class="fas fa-check-circle"></i></div>
+        <div><span class="stat-value">{{ formatCurrency(ytdTotal) }}</span><span class="stat-label">Líquido {{ selectedYear }}</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-red"><i class="fas fa-minus-circle"></i></div>
+        <div><span class="stat-value">{{ formatCurrency(ytdDeductions) }}</span><span class="stat-label">Deduções</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-purple"><i class="fas fa-chart-line"></i></div>
+        <div><span class="stat-value">{{ formatCurrency(avgNet) }}</span><span class="stat-label">Média mensal</span></div>
+      </div>
+    </div>
+
+    <!-- Controlos -->
+    <div class="controls-bar">
+      <div class="year-selector">
+        <button *ngFor="let y of years" class="year-btn" [class.active]="selectedYear === y" (click)="setYear(y)">{{ y }}</button>
+      </div>
+      <div class="view-toggle">
+        <button [class.active]="viewMode === 'list'" (click)="setView('list')" title="Lista"><i class="fas fa-list"></i></button>
+        <button [class.active]="viewMode === 'grid'" (click)="setView('grid')" title="Grelha"><i class="fas fa-th-large"></i></button>
+      </div>
+    </div>
+
+    <!-- LISTA -->
+    <div *ngIf="viewMode === 'list'" class="history-list">
+      <div class="list-header">
+        <span>Mês</span>
+        <span>Data pagamento</span>
+        <span>Bruto</span>
+        <span>Deduções</span>
+        <span>Líquido</span>
+        <span>Conta</span>
+        <span>Estado</span>
+      </div>
+
+      <div *ngFor="let h of filtered" class="list-row">
+        <span class="cell month">{{ h.month }} {{ h.year }}</span>
+        <span class="cell date">{{ formatDate(h.paymentDate) }}</span>
+        <span class="cell mono">{{ formatCurrency(h.grossAmount) }}</span>
+        <span class="cell mono negative">−{{ formatCurrency(h.totalDeductions) }}</span>
+        <span class="cell mono highlight">{{ formatCurrency(h.netAmount) }}</span>
+        <span class="cell bank"><i class="fas fa-university"></i> {{ h.bankAccount }}</span>
+        <span class="cell">
+          <span class="status-pill status-{{ h.status }}">
+            <i class="fas" [ngClass]="getStatusIcon(h.status)"></i>
+            {{ getStatusLabel(h.status) }}
+          </span>
+        </span>
+      </div>
+
+      <div *ngIf="filtered.length === 0" class="empty-state">
+        <i class="fas fa-history"></i>
+        <h3>Sem registos em {{ selectedYear }}</h3>
+        <p>Não existem pagamentos registados neste ano.</p>
+      </div>
+    </div>
+
+    <!-- GRELHA -->
+    <div *ngIf="viewMode === 'grid'" class="history-grid">
+      <div *ngFor="let h of filtered" class="history-card">
+        <div class="card-header">
+          <div class="month-badge">
+            <span class="month-name">{{ h.month }}</span>
+            <span class="year">{{ h.year }}</span>
+          </div>
+          <span class="status-pill status-{{ h.status }}">
+            <i class="fas" [ngClass]="getStatusIcon(h.status)"></i>
+            {{ getStatusLabel(h.status) }}
+          </span>
+        </div>
+        <div class="card-body">
+          <div class="card-row">
+            <span class="row-label">Bruto</span>
+            <span class="row-value mono">{{ formatCurrency(h.grossAmount) }}</span>
+          </div>
+          <div class="card-row">
+            <span class="row-label">Deduções</span>
+            <span class="row-value mono negative">−{{ formatCurrency(h.totalDeductions) }}</span>
+          </div>
+          <div class="card-row total">
+            <span class="row-label">Líquido</span>
+            <span class="row-value mono highlight">{{ formatCurrency(h.netAmount) }}</span>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span><i class="fas fa-calendar-check"></i> {{ formatDate(h.paymentDate) }}</span>
+          <span><i class="fas fa-university"></i> {{ h.bankAccount }}</span>
+          <span class="ref"><i class="fas fa-hashtag"></i> {{ h.reference }}</span>
+        </div>
+      </div>
+
+      <div *ngIf="filtered.length === 0" class="empty-state" style="grid-column: 1/-1;">
+        <i class="fas fa-history"></i>
+        <h3>Sem registos em {{ selectedYear }}</h3>
+        <p>Não existem pagamentos registados neste ano.</p>
+      </div>
+    </div>
+  </ng-container>
+</div>

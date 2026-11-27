@@ -1,0 +1,126 @@
+<div class="page">
+  <div *ngIf="toast" class="toast" [class.toast-success]="toast.type === 'success'" [class.toast-error]="toast.type === 'error'">
+    <i class="fas" [ngClass]="toast.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'"></i>
+    <span>{{ toast.message }}</span>
+  </div>
+
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-green"><i class="fas fa-file-signature"></i></div>
+      <div><h1>Declarações</h1><p>Solicite declarações emitidas pela empresa</p></div>
+    </div>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <ng-container *ngIf="!loading">
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon i-green"><i class="fas fa-check-circle"></i></div>
+        <div><span class="stat-value">{{ available.length }}</span><span class="stat-label">Disponíveis</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-orange"><i class="fas fa-clock"></i></div>
+        <div><span class="stat-value">{{ requested.length }}</span><span class="stat-label">Em processamento</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-blue"><i class="fas fa-file-signature"></i></div>
+        <div><span class="stat-value">{{ history.length }}</span><span class="stat-label">Histórico</span></div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-bar">
+      <button class="tab" [class.active]="activeTab === 'available'" (click)="setTab('available')">
+        <i class="fas fa-check-circle"></i> Disponíveis <span class="tab-count">{{ available.length }}</span>
+      </button>
+      <button class="tab" [class.active]="activeTab === 'requested'" (click)="setTab('requested')">
+        <i class="fas fa-clock"></i> Em processamento <span class="tab-count">{{ requested.length }}</span>
+      </button>
+      <button class="tab" [class.active]="activeTab === 'history'" (click)="setTab('history')">
+        <i class="fas fa-history"></i> Histórico <span class="tab-count">{{ history.length }}</span>
+      </button>
+    </div>
+
+    <!-- Lista -->
+    <div class="declarations-list">
+      <div *ngFor="let d of currentTabList" class="declaration-card status-{{ d.status }}">
+        <div class="decl-icon type-{{ d.type }}"><i class="fas" [ngClass]="getTypeIcon(d.type)"></i></div>
+
+        <div class="decl-body">
+          <div class="decl-title-row">
+            <h3>{{ d.title }}</h3>
+            <span class="status-pill status-{{ d.status }}"><i class="fas" [ngClass]="getStatusIcon(d.status)"></i>{{ getStatusLabel(d.status) }}</span>
+          </div>
+          <p class="decl-desc">{{ d.description }}</p>
+          <div class="decl-meta">
+            <span><i class="fas fa-bullseye"></i> {{ d.purpose }}</span>
+            <span><i class="fas fa-hourglass-half"></i> {{ d.estimatedDays }} dias úteis</span>
+            <span *ngIf="d.reference"><i class="fas fa-hashtag"></i> {{ d.reference }}</span>
+          </div>
+
+          <!-- Estado issued -->
+          <div class="decl-info-row" *ngIf="d.status === 'issued'">
+            <span><i class="fas fa-calendar-check"></i> Emitida {{ formatDate(d.issuedAt) }}</span>
+            <span [class.warning-text]="getDaysUntilExpiry(d) < 30 && getDaysUntilExpiry(d) > 0" [class.expired-text]="getDaysUntilExpiry(d) <= 0">
+              <i class="fas fa-calendar-times"></i> Válida até {{ formatDate(d.validUntil) }}
+              <span class="days-badge" *ngIf="getDaysUntilExpiry(d) > 0">({{ getDaysUntilExpiry(d) }}d)</span>
+            </span>
+          </div>
+
+          <!-- Estado requested -->
+          <div class="decl-info-row" *ngIf="d.status === 'requested'">
+            <span><i class="fas fa-paper-plane"></i> Solicitada {{ formatDate(d.requestedAt) }}</span>
+            <span class="processing"><i class="fas fa-spinner"></i> A ser processada pelo RH</span>
+          </div>
+        </div>
+
+        <div class="decl-actions">
+          <button *ngIf="d.status === 'available'" class="btn-request" (click)="openRequest(d)"><i class="fas fa-paper-plane"></i> Solicitar</button>
+          <button *ngIf="d.isDownloadable && (d.status === 'issued' || d.status === 'expired')" class="btn-download" (click)="download(d)"><i class="fas fa-download"></i> Descarregar</button>
+          <span *ngIf="d.status === 'requested'" class="processing-badge"><i class="fas fa-hourglass-half"></i> Em fila</span>
+        </div>
+      </div>
+
+      <div *ngIf="currentTabList.length === 0" class="empty-state">
+        <i class="fas fa-file-signature"></i><h3>Sem declarações</h3><p>Não existem declarações nesta categoria.</p>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Modal de pedido -->
+  <div class="modal-overlay" *ngIf="requestModalOpen && selectedDeclaration" (click)="closeRequest()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2>Solicitar Declaração</h2>
+          <p>{{ selectedDeclaration.title }}</p>
+        </div>
+        <button class="close-btn" (click)="closeRequest()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-info">
+          <p>{{ selectedDeclaration.description }}</p>
+          <p class="modal-purpose"><strong>Finalidade típica:</strong> {{ selectedDeclaration.purpose }}</p>
+          <p class="modal-estimate"><i class="fas fa-hourglass-half"></i> Prazo de emissão: <strong>{{ selectedDeclaration.estimatedDays }} dias úteis</strong></p>
+        </div>
+
+        <div class="form-field">
+          <label for="purpose">Finalidade da declaração *</label>
+          <select id="purpose" [(ngModel)]="requestPurpose">
+            <option value="">— Selecione a finalidade —</option>
+            <option *ngFor="let p of purposes" [value]="p">{{ p }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeRequest()">Cancelar</button>
+        <button class="btn-primary" [disabled]="submitting || !requestPurpose" (click)="submitRequest()">
+          <i class="fas" [ngClass]="submitting ? 'fa-spinner fa-spin' : 'fa-paper-plane'"></i>
+          {{ submitting ? 'A enviar...' : 'Solicitar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

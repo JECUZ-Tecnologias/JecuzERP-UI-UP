@@ -1,0 +1,46 @@
+.stepper-bootstrap {
+  .nav-item {
+    button {
+      // Estado Geral / Inativo (Garante que fica cinzento)
+      color: #6c757d !important;
+
+      .step-icon {
+        border: 2px solid #6c757d;
+        background-color: #fff;
+        color: #6c757d;
+        width: 32px;
+        height: 32px;
+      }
+
+      // ESTADO ATIVO (Apenas o passo atual)
+      &.active-step {
+        color: #0d6efd !important; // Cor azul do Bootstrap
+
+        .step-icon {
+          border-color: #0d6efd;
+          background-color: #0d6efd;
+          color: #fff !important;
+        }
+
+        .step-label {
+          color: #0d6efd !important;
+        }
+      }
+
+      // Forçar passos inativos a não herdar azul do [disabled] do bootstrap
+      &.inactive-step {
+        opacity: 0.6;
+        cursor: not-allowed;
+
+        .step-icon {
+          background-color: #f8f9fa !important;
+          color: #6c757d !important;
+          border-color: #dee2e6 !important;
+        }
+        .step-label {
+          color: #6c757d !important;
+        }
+      }
+    }
+  }
+}

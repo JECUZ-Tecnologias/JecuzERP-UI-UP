@@ -1,0 +1,143 @@
+<div class="container-fluid py-3">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h5 class="fw-bold mb-0">Justificações de Ausência</h5>
+      <p class="text-muted small mb-0">
+        Gestão de justificações de faltas e presenças
+      </p>
+    </div>
+    <button
+      routerLink="/hcm/justificacoes-ausencia/criar"
+      class="btn btn-primary d-flex align-items-center gap-2 shadow-sm btn-sm"
+    >
+      <i class="bi bi-plus-lg"></i> Nova Justificação
+    </button>
+  </div>
+
+  <div class="mb-3">
+    <input
+      type="text"
+      class="form-control form-control-sm w-25"
+      placeholder="Pesquisar por motivo..."
+      [(ngModel)]="searchTerm"
+      (input)="filterItems()"
+    />
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle border-top">
+      <thead class="table-light">
+        <tr>
+          <th>ID Registo Presença</th>
+          <th>ID Documento</th>
+          <th>Motivo</th>
+          <th>Estado ID</th>
+          <th class="text-end">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (isLoading) {
+          <tr>
+            <td colspan="5" class="text-center py-4 text-muted">
+              <div
+                class="spinner-border spinner-border-sm text-primary me-2"
+                role="status"
+              ></div>
+              A processar informação...
+            </td>
+          </tr>
+        } @else {
+          @for (item of filteredList; track item.id) {
+            <tr>
+              <td class="text-secondary fw-mono fw-bold">
+                {{ item.payrollAttendanceId }}
+              </td>
+              <td class="text-secondary fw-mono">{{ item.documentId }}</td>
+              <td class="fw-semibold">{{ item.motive || "N/D" }}</td>
+              <td>
+                <span class="badge bg-light text-dark border">{{
+                  item.stateId
+                }}</span>
+              </td>
+              <td class="text-end">
+                <button
+                  (click)="onEdit(item.id!)"
+                  class="btn btn-light btn-sm text-primary me-1"
+                  title="Editar"
+                >
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button
+                  (click)="onDelete(item.id!)"
+                  class="btn btn-light btn-sm text-danger"
+                  title="Eliminar"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="text-center py-4 text-muted">
+                <i class="bi bi-exclamation-circle me-1"></i> Nenhum registo
+                encontrado.
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (showDeleteModal) {
+  <div
+    class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
+    style="background: rgba(0, 0, 0, 0.5); z-index: 9999"
+    (click)="closeDeleteModal()"
+  >
+    <div
+      class="card border-0 shadow-lg modal-sm"
+      style="width: 350px"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="card-body p-4 text-center">
+        <div class="text-danger mb-3">
+          <i class="bi bi-exclamation-circle-fill display-5"></i>
+        </div>
+
+        <h6 class="fw-bold text-dark mb-2">Eliminar Registo</h6>
+        <p class="text-muted small mb-4">
+          Tem certeza que deseja eliminar o registo
+          <strong class="text-dark">"{{ itemToDeleteName }}"</strong>? Esta ação
+          não pode ser desfeita.
+        </p>
+
+        <div class="d-flex justify-content-center gap-2">
+          <button
+            type="button"
+            class="btn btn-light btn-sm border px-3"
+            (click)="closeDeleteModal()"
+          >
+            Cancelar
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-danger btn-sm px-3 d-flex align-items-center gap-1"
+            (click)="confirmDelete()"
+            [disabled]="isDeleting"
+          >
+            @if (isDeleting) {
+              <span
+                class="spinner-border spinner-border-sm"
+                role="status"
+              ></span>
+            }
+            Eliminar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

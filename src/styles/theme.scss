@@ -1,0 +1,47 @@
+@use '@angular/material' as mat;
+@use 'variables' as *;
+
+/* ----------------------------------------------------------
+   🌞 Tema Claro
+---------------------------------------------------------- */
+$light-theme: mat.define-theme((
+  color: (
+    theme-type: light,
+    primary: mat.$indigo-palette,
+    secondary: mat.$cyan-palette,
+  ),
+  typography: (
+    brand-family: 'Roboto, Arial, sans-serif',
+  ),
+  density: 0,
+));
+
+/* ----------------------------------------------------------
+   🌙 Tema Escuro
+---------------------------------------------------------- */
+$dark-theme: mat.define-theme((
+  color: (
+    theme-type: dark,
+    primary: mat.$orange-palette,
+    secondary: mat.$blue-palette,
+  ),
+  typography: (
+    brand-family: 'Roboto, Arial, sans-serif',
+  ),
+  density: 0,
+));
+
+/* ----------------------------------------------------------
+   🎨 Aplicação dos Temas
+---------------------------------------------------------- */
+:root {
+  // Aplica o tema claro por padrão
+  @include mat.all-component-themes($light-theme);
+}
+
+.dark-theme {
+  // Aplica o tema escuro quando a classe .dark-theme estiver ativa
+  @include mat.all-component-colors($dark-theme);
+  background-color: $bg-main;
+  color: $text-primary;
+}

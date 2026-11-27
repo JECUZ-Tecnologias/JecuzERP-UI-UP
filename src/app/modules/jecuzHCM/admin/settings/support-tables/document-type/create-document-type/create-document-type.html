@@ -1,0 +1,58 @@
+<div class="container-fluid py-3">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <button routerLink="/hcm/configuracoes/tipos-documentos" class="btn btn-light btn-sm border shadow-sm">
+      <i class="bi bi-arrow-left"></i> Voltar
+    </button>
+    <div>
+      <h5 class="fw-bold mb-0">{{ isEditMode ? 'Editar Tipo de Documento' : 'Novo Tipo de Documento' }}</h5>
+      <p class="text-muted small mb-0">Parametrização e formatos aceites de identificações na plataforma</p>
+    </div>
+  </div>
+
+  @if (errorMessage) {
+    <div class="alert alert-danger d-flex align-items-center small py-2" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      <div>{{ errorMessage }}</div>
+    </div>
+  }
+
+  <div class="card shadow-sm border">
+    <div class="card-body p-4"> 
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold text-secondary">Tipo de Documento <span class="text-danger">*</span></label>
+            <input type="text" class="form-control form-control-sm text-uppercase fw-semibold" placeholder="Ex: Bilhete de Identidade, PASSAPORTE" formControlName="name" [class.is-invalid]="isInvalid('name')">
+            @if (isInvalid('name')) { <div class="invalid-feedback small">O nome deve possuir ao menos 2 caracteres.</div> }
+          </div>
+
+          <div class="col-md-8">
+            <label class="form-label small fw-semibold text-secondary">Descrição Curta</label>
+            <input type="text" class="form-control form-control-sm" placeholder="Ex: BI, PASSAPORTE" formControlName="description" [class.is-invalid]="isInvalid('description')">
+            @if (isInvalid('description')) { <div class="invalid-feedback small">A descrição deve possuir ao menos 2 caracteres.</div> }
+          </div>
+
+          <div class="col-12">
+            <label class="form-label small fw-semibold text-secondary">Observações / Escopo de Validação</label>
+            <textarea class="form-control form-control-sm" rows="3" placeholder="Insira detalhes adicionais sobre o padrão de numeração ou fluxos de validação obrigatórios no JERP..."></textarea>
+          </div>
+        </div>
+
+        <hr class="text-muted my-4">
+
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" routerLink="/hcm/configuracoes/tipos-documentos" class="btn btn-light btn-sm border" [disabled]="isSubmitting">Cancelar</button>
+          <button type="submit" class="btn btn-primary btn-sm d-flex align-items-center gap-2 shadow-sm" [disabled]="isSubmitting">
+            @if (isSubmitting) {
+              <div class="spinner-border spinner-border-sm" role="status"></div> A salvar...
+            } @else {
+              <i class="bi bi-check-lg"></i> {{ isEditMode ? 'Atualizar Tipo' : 'Criar Tipo' }}
+            }
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>

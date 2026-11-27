@@ -1,0 +1,29 @@
+﻿<div class="news-page">
+  <h1 class="page-title">Últimas Notícias</h1>
+  
+  <!-- Notícia em destaque (primeira) -->
+  <div *ngIf="featuredNews" class="featured-news-card">
+    <img [src]="featuredNews.imageUrl" [alt]="featuredNews.title" class="featured-image">
+    <div class="featured-content">
+      <span class="news-category">{{ featuredNews.category }}</span>
+      <h2>{{ featuredNews.title }}</h2>
+      <p>{{ featuredNews.summary }}</p>
+      <small class="news-date">{{ formatDate(featuredNews.date) }}</small>
+    </div>
+  </div>
+
+  <!-- Grade de notícias restantes -->
+  <div class="news-grid">
+    <article *ngFor="let item of news" class="news-card">
+      <div class="news-card-image">
+        <img [src]="item.imageUrl" [alt]="item.title">
+      </div>
+      <div class="news-card-body">
+        <span class="news-category">{{ item.category }}</span>
+        <h3>{{ item.title }}</h3>
+        <p>{{ item.summary }}</p>
+        <small class="news-date">{{ formatDate(item.date) }}</small>
+      </div>
+    </article>
+  </div>
+</div>

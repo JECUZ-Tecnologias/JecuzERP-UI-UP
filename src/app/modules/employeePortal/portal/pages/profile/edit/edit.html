@@ -1,0 +1,77 @@
+﻿<div class="profile-edit-page">
+
+  <!-- Toast de notificação -->
+  <div *ngIf="toast" class="toast" [class.toast-success]="toast.type === 'success'"
+       [class.toast-error]="toast.type === 'error'">
+    <i class="fas" [ngClass]="toast.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'"></i>
+    <span>{{ toast.message }}</span>
+    <button class="toast-close" (click)="dismissToast()"><i class="fas fa-times"></i></button>
+  </div>
+
+  <!-- Cabeçalho -->
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap">
+        <i class="fas fa-user-edit"></i>
+      </div>
+      <div>
+        <h1>Editar Perfil</h1>
+        <p>Atualize os seus dados pessoais, bancários ou dependentes</p>
+      </div>
+    </div>
+    <a routerLink="/portal/profile/personal" class="btn-back">
+      <i class="fas fa-arrow-left"></i> Voltar ao Perfil
+    </a>
+  </header>
+
+  <!-- Tabs -->
+  <nav class="tabs" role="tablist">
+    <button
+      *ngFor="let tab of tabs"
+      class="tab"
+      role="tab"
+      [class.active]="activeTab === tab.key"
+      (click)="setTab(tab.key)">
+      <i class="fas" [ngClass]="tab.icon"></i>
+      <div class="tab-text">
+        <span class="tab-label">{{ tab.label }}</span>
+        <span class="tab-description">{{ tab.description }}</span>
+      </div>
+    </button>
+  </nav>
+
+  <!-- Conteúdo dinâmico -->
+  <div class="form-content">
+
+    <!-- Dados Pessoais -->
+    <div *ngIf="activeTab === 'personal'" class="tab-panel">
+      <app-personal-form
+        [initialData]="personalInitialData"
+        [initialPhotoUrl]="'https://randomuser.me/api/portraits/men/32.jpg'"
+        (saved)="onPersonalSaved($event)"
+        (cancelled)="onCancelled()">
+      </app-personal-form>
+    </div>
+
+    <!-- Dados Bancários -->
+    <div *ngIf="activeTab === 'bank'" class="tab-panel">
+      <app-bank-form
+        [initialData]="bankInitialData"
+        (saved)="onBankSaved($event)"
+        (cancelled)="onCancelled()">
+      </app-bank-form>
+    </div>
+
+    <!-- Dependentes -->
+    <div *ngIf="activeTab === 'dependent'" class="tab-panel">
+      <app-dependent-form
+        [initialData]="dependentInitialData"
+        mode="create"
+        (saved)="onDependentSaved($event)"
+        (cancelled)="onCancelled()">
+      </app-dependent-form>
+    </div>
+
+  </div>
+
+</div>

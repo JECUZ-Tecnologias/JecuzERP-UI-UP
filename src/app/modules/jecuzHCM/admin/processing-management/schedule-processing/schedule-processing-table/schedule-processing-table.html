@@ -1,0 +1,20 @@
+<table class="table table-bordered mt-3">
+  <thead class="table-light">
+    <tr>
+      <th>Unidade Orgânica</th>
+      <th>Centro de Custo</th>
+      <th>Conta Contabilística</th>
+      <th>Valor</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of rows; track row) {
+      <tr>
+        <td>{{ row.organizationalUnit }}</td>
+        <td>{{ row.costCenter }}</td>
+        <td>{{ row.accountingAccount }}</td>
+        <td>{{ row.value | aoaCurrency }}</td>
+      </tr>
+    }
+  </tbody>
+</table>

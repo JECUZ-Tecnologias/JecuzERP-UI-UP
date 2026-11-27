@@ -1,0 +1,197 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-container" novalidate>
+
+  <!-- ========== SECÇÃO FOTO ========== -->
+  <div class="form-section photo-section">
+    <h3 class="section-title">
+      <i class="fas fa-camera"></i> Fotografia de Perfil
+    </h3>
+
+    <div class="photo-upload-wrapper">
+      <div class="photo-preview-container">
+        <div class="photo-preview" [class.empty]="!photoPreview">
+          <img *ngIf="photoPreview" [src]="photoPreview" alt="Pré-visualização">
+          <div *ngIf="!photoPreview" class="photo-placeholder">
+            <i class="fas fa-user"></i>
+          </div>
+        </div>
+        <div class="photo-badge" *ngIf="photoFile">
+          <i class="fas fa-check-circle"></i> Nova foto
+        </div>
+      </div>
+
+      <div class="photo-actions">
+        <h4>Alterar fotografia</h4>
+        <p class="photo-hint">JPG, PNG ou WEBP. Máximo 5 MB. Recomendado: 400×400px.</p>
+
+        <div class="photo-buttons">
+          <input type="file" id="photoInput" accept="image/jpeg,image/png,image/jpg,image/webp"
+                 (change)="onPhotoSelected($event)" style="display:none;">
+          <label for="photoInput" class="btn btn-photo-upload">
+            <i class="fas fa-cloud-upload-alt"></i>
+            {{ photoFile ? 'Escolher outra' : 'Carregar fotografia' }}
+          </label>
+
+          <button type="button" class="btn btn-photo-remove" (click)="removePhoto()"
+                  *ngIf="photoPreview || photoFile">
+            <i class="fas fa-trash-alt"></i> Remover
+          </button>
+
+          <button type="button" class="btn btn-photo-reset" (click)="resetPhoto()"
+                  *ngIf="photoFile || photoRemoved">
+            <i class="fas fa-undo"></i> Repor
+          </button>
+        </div>
+
+        <div class="photo-error" *ngIf="photoError">
+          <i class="fas fa-exclamation-circle"></i> {{ photoError }}
+        </div>
+
+        <div class="photo-file-info" *ngIf="photoFile">
+          <i class="fas fa-file-image"></i>
+          <span>{{ photoFile.name }}</span>
+          <small>({{ (photoFile.size / 1024).toFixed(0) }} KB)</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== INFORMAÇÃO PESSOAL ========== -->
+  <div class="form-section">
+    <h3 class="section-title">
+      <i class="fas fa-user"></i> Informação Pessoal
+    </h3>
+
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="firstName">Nome *</label>
+        <input id="firstName" type="text" formControlName="firstName" placeholder="Nome próprio"
+               [class.invalid]="isInvalid('firstName')">
+        <span class="error" *ngIf="isInvalid('firstName')">Nome obrigatório (mín. 2 caracteres).</span>
+      </div>
+
+      <div class="form-field">
+        <label for="lastName">Apelido *</label>
+        <input id="lastName" type="text" formControlName="lastName" placeholder="Apelido"
+               [class.invalid]="isInvalid('lastName')">
+        <span class="error" *ngIf="isInvalid('lastName')">Apelido obrigatório (mín. 2 caracteres).</span>
+      </div>
+
+      <div class="form-field">
+        <label for="birthDate">Data de nascimento *</label>
+        <input id="birthDate" type="date" formControlName="birthDate"
+               [class.invalid]="isInvalid('birthDate')">
+        <span class="error" *ngIf="isInvalid('birthDate')">Data obrigatória.</span>
+      </div>
+
+      <div class="form-field">
+        <label for="gender">Género *</label>
+        <select id="gender" formControlName="gender" [class.invalid]="isInvalid('gender')">
+          <option value="male">Masculino</option>
+          <option value="female">Feminino</option>
+          <option value="other">Outro</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="nationality">Nacionalidade *</label>
+        <select id="nationality" formControlName="nationality" [class.invalid]="isInvalid('nationality')">
+          <option *ngFor="let n of nationalities" [value]="n">{{ n }}</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="maritalStatus">Estado civil *</label>
+        <select id="maritalStatus" formControlName="maritalStatus" [class.invalid]="isInvalid('maritalStatus')">
+          <option *ngFor="let m of maritalStatuses" [value]="m">{{ m }}</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== CONTACTOS ========== -->
+  <div class="form-section">
+    <h3 class="section-title">
+      <i class="fas fa-address-book"></i> Contactos
+    </h3>
+
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="phone">Telemóvel *</label>
+        <input id="phone" type="tel" formControlName="phone" placeholder="+244 900 000 000"
+               [class.invalid]="isInvalid('phone')">
+        <span class="error" *ngIf="isInvalid('phone')">Número inválido.</span>
+      </div>
+
+      <div class="form-field">
+        <label for="email">Email *</label>
+        <input id="email" type="email" formControlName="email" placeholder="nome@jecuz.com"
+               [class.invalid]="isInvalid('email')">
+        <span class="error" *ngIf="isInvalid('email')">Email inválido.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ENDEREÇO ========== -->
+  <div class="form-section">
+    <h3 class="section-title">
+      <i class="fas fa-map-marked-alt"></i> Endereço
+    </h3>
+
+    <div class="form-grid">
+      <div class="form-field span-2">
+        <label for="street">Rua *</label>
+        <input id="street" type="text" formControlName="street" placeholder="Rua / Avenida"
+               [class.invalid]="isInvalid('street')">
+        <span class="error" *ngIf="isInvalid('street')">Rua obrigatória.</span>
+      </div>
+
+      <div class="form-field">
+        <label for="number">Número *</label>
+        <input id="number" type="text" formControlName="number" placeholder="Nº"
+               [class.invalid]="isInvalid('number')">
+        <span class="error" *ngIf="isInvalid('number')">Obrigatório.</span>
+      </div>
+
+      <div class="form-field">
+        <label for="neighborhood">Bairro</label>
+        <input id="neighborhood" type="text" formControlName="neighborhood" placeholder="Bairro">
+      </div>
+
+      <div class="form-field">
+        <label for="city">Cidade *</label>
+        <input id="city" type="text" formControlName="city" placeholder="Cidade"
+               [class.invalid]="isInvalid('city')">
+        <span class="error" *ngIf="isInvalid('city')">Cidade obrigatória.</span>
+      </div>
+
+      <div class="form-field">
+        <label for="province">Província *</label>
+        <input id="province" type="text" formControlName="province" placeholder="Província"
+               [class.invalid]="isInvalid('province')">
+        <span class="error" *ngIf="isInvalid('province')">Província obrigatória.</span>
+      </div>
+
+      <div class="form-field">
+        <label for="country">País *</label>
+        <input id="country" type="text" formControlName="country"
+               [class.invalid]="isInvalid('country')">
+      </div>
+
+      <div class="form-field">
+        <label for="postalCode">Código postal</label>
+        <input id="postalCode" type="text" formControlName="postalCode" placeholder="0000-000">
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== AÇÕES ========== -->
+  <div class="form-actions">
+    <button type="button" class="btn btn-secondary" (click)="onCancel()">
+      <i class="fas fa-times"></i> Cancelar
+    </button>
+    <button type="submit" class="btn btn-primary">
+      <i class="fas fa-save"></i> Guardar Alterações
+    </button>
+  </div>
+
+</form>

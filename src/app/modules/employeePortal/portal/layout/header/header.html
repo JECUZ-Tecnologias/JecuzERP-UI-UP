@@ -1,0 +1,72 @@
+﻿<header class="kooli-header">
+  <div class="kooli-header-left">
+    <button class="kooli-hamburger" (click)="onToggleSidebar()" title="Alternar sidebar">
+      <i class="bi bi-list"></i>
+    </button>
+    <a routerLink="/portal/dashboard" class="kooli-logo-area">
+      <img src="img/portal-icon.png" alt="Logo" class="kooli-logo-icon" />
+      <span class="kooli-logo-text">Portal do Colaborador</span>
+    </a>
+  </div>
+
+  <div class="kooli-search-area">
+    <i class="bi bi-search"></i>
+    <input type="text" placeholder="Pesquisar..." />
+  </div>
+
+  <div class="kooli-actions-area">
+    <button class="kooli-icon-btn" title="Notificações">
+      <i class="bi bi-bell"></i>
+      <span class="kooli-badge">3</span>
+    </button>
+    <button class="kooli-icon-btn" title="Mensagens">
+      <i class="bi bi-envelope"></i>
+      <span class="kooli-badge">1</span>
+    </button>
+
+    <div class="kooli-user-block">
+      <div class="kooli-user-trigger" (click)="toggleUserMenu()" [class.open]="showUserMenu">
+        <img [src]="currentUser.avatar" alt="Avatar" class="kooli-user-img" />
+        <div class="kooli-user-info">   
+          <strong>{{ currentUser.name }}</strong>
+          <span>{{ currentUser.role }}</span>
+        </div>
+        <i class="bi bi-chevron-down kooli-chevron"></i>
+      </div>
+
+      <div class="kooli-dropdown-menu" [class.show]="showUserMenu">
+        <div class="kooli-dropdown-header">
+          <img [src]="currentUser.avatar" alt="Avatar" class="kooli-dropdown-img" />
+          <h4>{{ currentUser.name }}</h4>
+          <p>{{ currentUser.email }}</p>
+        </div>
+        <ul class="kooli-dropdown-list">
+          <li><a routerLink="/portal/my-profile" (click)="closeUserMenu()"><i class="bi bi-person"></i> Meu Perfil</a></li>
+          <li><a (click)="closeUserMenu()"><i class="bi bi-sliders"></i> Preferências</a></li>
+          <li><a routerLink="/portal/notifications" (click)="closeUserMenu()"><i class="bi bi-bell"></i> Notificações</a></li>
+          <li><a (click)="closeUserMenu()"><i class="bi bi-gear"></i> Configurações da Conta</a></li>
+          <div class="kooli-dropdown-divider"></div>
+          <li><a class="kooli-logout" (click)="openLogoutModal()"><i class="bi bi-box-arrow-right"></i> Sair</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="kooli-dropdown-backdrop" *ngIf="showUserMenu" (click)="closeUserMenu()"></div>
+
+<div class="modal fade" [class.show]="showLogoutModal" [style.display]="showLogoutModal ? 'block' : 'none'" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-0 shadow rounded-4">
+      <div class="modal-body p-4 text-center">
+        <i class="bi bi-box-arrow-right text-danger display-5 mb-3"></i>
+        <h5 class="fw-bold">Terminar Sessão</h5>
+        <p class="text-muted">Tem a certeza que deseja terminar a sessão?</p>
+        <div class="d-flex justify-content-center gap-2 mt-4">
+          <button type="button" class="btn btn-light" (click)="closeLogoutModal()">Cancelar</button>
+          <button type="button" class="btn btn-danger" (click)="confirmLogout()">Sim, terminar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

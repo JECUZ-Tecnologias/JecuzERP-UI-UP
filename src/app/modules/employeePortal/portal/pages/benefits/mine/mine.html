@@ -1,0 +1,108 @@
+<div class="page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-pink"><i class="fas fa-gift"></i></div>
+      <div><h1>Meus Benefícios</h1><p>Todos os benefícios que tem ativos ou pendentes</p></div>
+    </div>
+    <a routerLink="/portal/benefits/available" class="btn-primary">
+      <i class="fas fa-plus"></i> Aderir a Benefício
+    </a>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <ng-container *ngIf="!loading && summary">
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon i-green"><i class="fas fa-check-circle"></i></div>
+        <div><span class="stat-value">{{ summary.totalActive }}</span><span class="stat-label">Benefícios ativos</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-red"><i class="fas fa-minus-circle"></i></div>
+        <div><span class="stat-value">{{ formatCurrency(summary.monthlyDeductions) }}</span><span class="stat-label">Dedução mensal</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-blue"><i class="fas fa-building"></i></div>
+        <div><span class="stat-value">{{ formatCurrency(summary.companyContribution) }}</span><span class="stat-label">Contrib. empresa</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-purple"><i class="fas fa-star"></i></div>
+        <div><span class="stat-value">{{ summary.availableToEnroll }}</span><span class="stat-label">Disponíveis</span></div>
+      </div>
+    </div>
+
+    <!-- Lista -->
+    <div class="benefits-list">
+      <div *ngFor="let b of benefits" class="benefit-card status-{{ b.status }}">
+        <div class="benefit-icon" [style.background]="getTypeColor(b.type) + '15'" [style.color]="getTypeColor(b.type)">
+          <i class="fas" [ngClass]="getTypeIcon(b.type)"></i>
+        </div>
+
+        <div class="benefit-body">
+          <div class="benefit-title-row">
+            <h3>{{ b.name }}</h3>
+            <span class="status-pill status-{{ b.status }}">
+              <i class="fas" [ngClass]="getStatusIcon(b.status)"></i>
+              {{ getStatusLabel(b.status) }}
+            </span>
+          </div>
+          <div class="benefit-provider">
+            <i class="fas fa-building"></i> {{ b.provider }}
+            <span class="type-badge" [style.color]="getTypeColor(b.type)" [style.background]="getTypeColor(b.type) + '15'">
+              {{ getTypeLabel(b.type) }}
+            </span>
+          </div>
+          <p class="benefit-coverage">
+            <i class="fas fa-shield-alt"></i> {{ b.coverage }}
+          </p>
+          <div class="benefit-meta">
+            <span><i class="fas fa-calendar-check"></i> Início {{ formatDate(b.startDate) }}</span>
+            <span *ngIf="b.policyNumber"><i class="fas fa-hashtag"></i> {{ b.policyNumber }}</span>
+            <span *ngIf="b.beneficiaries"><i class="fas fa-users"></i> {{ b.beneficiaries.length }} beneficiários</span>
+          </div>
+
+          <!-- Beneficiários -->
+          <div class="beneficiaries" *ngIf="b.beneficiaries && b.beneficiaries.length > 0">
+            <span class="benef-title">Beneficiários:</span>
+            <div class="benef-chips">
+              <span *ngFor="let ben of b.beneficiaries" class="benef-chip">
+                <i class="fas fa-user"></i> {{ ben.name }} · {{ ben.relationship }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="benefit-values">
+          <div class="val-block">
+            <span class="val-label">Empresa</span>
+            <span class="val-num company">{{ formatCurrency(b.companyContribution) }}</span>
+          </div>
+          <div class="val-block" *ngIf="b.monthlyDeduction > 0">
+            <span class="val-label">Você</span>
+            <span class="val-num employee">−{{ formatCurrency(b.monthlyDeduction) }}</span>
+          </div>
+          <div class="val-block total" *ngIf="b.monthlyDeduction === 0">
+            <span class="val-label">Custo</span>
+            <span class="val-num free">100% empresa</span>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="benefits.length === 0" class="empty-state">
+        <i class="fas fa-gift"></i>
+        <h3>Sem benefícios</h3>
+        <p>Ainda não tem benefícios atribuídos.</p>
+      </div>
+    </div>
+
+    <!-- Info -->
+    <div class="info-banner" *ngIf="summary">
+      <i class="fas fa-info-circle"></i>
+      <div>
+        <strong>Próxima revisão de benefícios: {{ formatDate(summary.nextReview) }}</strong>
+        <span>Pode alterar ou cancelar benefícios até 30 dias antes do início do próximo ciclo.</span>
+      </div>
+    </div>
+  </ng-container>
+</div>

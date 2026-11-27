@@ -1,0 +1,124 @@
+<div class="page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-blue"><i class="fas fa-book-open"></i></div>
+      <div>
+        <h1>Catálogo de Formações</h1>
+        <p>{{ courses.length }} formações disponíveis na empresa</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Controlos -->
+  <div class="controls-bar">
+    <div class="search-bar">
+      <i class="fas fa-search"></i>
+      <input type="text" placeholder="Pesquisar formações, formadores..." [(ngModel)]="searchTerm" (input)="onSearch()">
+    </div>
+    <div class="filters-row">
+      <div class="filter-group">
+        <label><i class="fas fa-tag"></i> Categoria</label>
+        <div class="chips">
+          <button *ngFor="let c of categories" class="chip" [class.active]="activeCategory === c.key" (click)="setCategory(c.key)" type="button">
+            <i class="fas" [ngClass]="c.icon"></i> {{ c.label }}
+          </button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label><i class="fas fa-signal"></i> Nível</label>
+        <div class="chips">
+          <button class="chip" type="button" [class.active]="activeLevel === 'all'" (click)="setLevel('all')">Todos</button>
+          <button class="chip" type="button" [class.active]="activeLevel === 'beginner'" (click)="setLevel('beginner')">Iniciante</button>
+          <button class="chip" type="button" [class.active]="activeLevel === 'intermediate'" (click)="setLevel('intermediate')">Intermédio</button>
+          <button class="chip" type="button" [class.active]="activeLevel === 'advanced'" (click)="setLevel('advanced')">Avançado</button>
+        </div>
+      </div>
+      <button class="toggle-avail" type="button" [class.active]="onlyAvailable" (click)="toggleAvailable()">
+        <i class="fas fa-filter"></i> Só com vagas
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>A carregar catálogo...</p>
+  </div>
+
+  <!-- Grelha -->
+  <div *ngIf="!loading" class="catalog-grid">
+    <div *ngFor="let c of filtered" class="course-card" [class.enrolled]="c.isEnrolled">
+
+      <div class="course-image" [style.background-image]="'url(' + (c.imageUrl || '') + ')'">
+        <div class="image-overlay"></div>
+        <div class="image-badges">
+          <span class="badge-cat">{{ c.category | uppercase }}</span>
+          <span class="badge-mandatory" *ngIf="c.mandatory">
+            <i class="fas fa-exclamation-circle"></i> Obrigatória
+          </span>
+        </div>
+        <span class="badge-level">{{ getLevelLabel(c.level) }}</span>
+        <div class="rating"><i class="fas fa-star"></i> {{ c.rating }}</div>
+      </div>
+
+      <div class="course-body">
+        <h3 class="course-title">{{ c.title }}</h3>
+        <p class="course-desc">{{ c.description }}</p>
+
+        <div class="course-meta">
+          <span class="meta-item"><i class="fas fa-clock"></i> {{ c.durationHours }}h</span>
+          <span class="meta-item"><i class="fas" [ngClass]="getModalityIcon(c.modality)"></i> {{ getModalityLabel(c.modality) }}</span>
+          <span class="meta-item"><i class="fas fa-user-tie"></i> {{ c.instructor }}</span>
+        </div>
+
+        <div class="course-dates">
+          <i class="fas fa-calendar-alt"></i>
+          {{ formatDate(c.startDate) }} → {{ formatDate(c.endDate) }}
+        </div>
+
+        <div class="capacity">
+          <div class="capacity-bar">
+            <div class="capacity-fill" [style.width.%]="getCapacityPercent(c)" [class.full]="c.enrolledCount >= c.maxCapacity"></div>
+          </div>
+          <span class="capacity-text">{{ c.enrolledCount }}/{{ c.maxCapacity }} vagas preenchidas</span>
+        </div>
+      </div>
+
+      <div class="course-footer">
+        <div class="price-tag" *ngIf="!c.mandatory">
+          <i class="fas fa-graduation-cap"></i> Oferecida
+        </div>
+        <div class="price-tag mandatory" *ngIf="c.mandatory">
+          <i class="fas fa-shield-alt"></i> Obrigatória
+        </div>
+
+        <!-- JÁ INSCRITO -->
+        <span *ngIf="c.isEnrolled" class="enrolled-badge">
+          <i class="fas fa-check-circle"></i> Inscrito
+        </span>
+
+        <!-- DISPONÍVEL — link para enroll -->
+        <a *ngIf="!c.isEnrolled && c.enrolledCount < c.maxCapacity"
+           class="btn-enroll"
+           [routerLink]="['/portal/training/enroll', c.id]"
+           (click)="onEnrollClick($event, c)">
+          <i class="fas fa-plus"></i> Inscrever
+        </a>
+
+        <!-- ESGOTADO -->
+        <button *ngIf="!c.isEnrolled && c.enrolledCount >= c.maxCapacity"
+                class="btn-enroll disabled"
+                type="button"
+                disabled>
+          <i class="fas fa-ban"></i> Esgotado
+        </button>
+      </div>
+
+    </div>
+
+    <div *ngIf="filtered.length === 0" class="empty-state" style="grid-column: 1 / -1;">
+      <i class="fas fa-search"></i>
+      <h3>Sem resultados</h3>
+      <p>Ajuste os filtros para encontrar formações.</p>
+    </div>
+  </div>
+</div>

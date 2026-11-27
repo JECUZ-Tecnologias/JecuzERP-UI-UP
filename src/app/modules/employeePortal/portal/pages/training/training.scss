@@ -1,0 +1,33 @@
+﻿.page-container {
+  h2 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #1f2a3a;
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    color: #6c757d;
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+  }
+}
+
+.content-placeholder {
+  background: #fff;
+  border: 1px dashed #d1d5db;
+  border-radius: 12px;
+  padding: 3rem 1rem;
+  text-align: center;
+}
+
+.empty-state {
+  i {
+    font-size: 3rem;
+    color: #0d6efd;
+  }
+  p {
+    margin-top: 1rem;
+    color: #9ca3af;
+  }
+}

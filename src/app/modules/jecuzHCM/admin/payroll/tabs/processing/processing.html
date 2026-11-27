@@ -1,0 +1,73 @@
+<div class="processing-tab">
+  <h4>Processamento Salarial</h4>
+
+  <!-- Formulário de criação -->
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="mb-4">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Colaborador</label>
+        <select formControlName="colaborador" class="form-select">
+          @for (c of colaboradoresDisponiveis; track c) {
+            <option [value]="c">{{ c }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Base</label>
+        <input type="number" formControlName="base" class="form-control">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Subsídios</label>
+        <input type="number" formControlName="subsidios" class="form-control">
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-3" [disabled]="form.invalid">
+      Criar Novo Processamento
+    </button>
+  </form>
+
+  <!-- Tabela de resultados -->
+  @if (resultadoColaboradores.length > 0) {
+    <table class="table table-bordered table-striped">
+      <thead class="table-dark">
+        <tr>
+          <th>Colaborador</th>
+          <th>Base</th>
+          <th>Subsídios</th>
+          <th>Bruto</th>
+          <th>INSS Trab.</th>
+          <th>INSS Emp.</th>
+          <th>IRT</th>
+          <th>Deduções Facultativas</th>
+          <th>Líquido</th>
+          <th>Total INSS</th>
+          <th>Total Encargos</th>
+          <th>Total Pago Empresa</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of resultadoColaboradores; track r.colaborador) {
+          <tr>
+            <td>{{ r.colaborador }}</td>
+            <td>{{ r.base | number:'1.0-2' }}</td>
+            <td>{{ r.subsidios | number:'1.0-2' }}</td>
+            <td>{{ r.bruto | number:'1.0-2' }}</td>
+            <td>{{ r.inssTrabalhador | number:'1.0-2' }}</td>
+            <td>{{ r.inssEmpresa | number:'1.0-2' }}</td>
+            <td>{{ r.irt | number:'1.0-2' }}</td>
+            <td>
+              @for (d of r.deducoesFacultativas; track d.tipo) {
+                <div>{{ d.tipo }}: {{ d.valor | number:'1.0-2' }}</div>
+              }
+            </td>
+            <td>{{ r.liquido | number:'1.0-2' }}</td>
+            <td>{{ r.totalInss | number:'1.0-2' }}</td>
+            <td>{{ r.totalEncargos | number:'1.0-2' }}</td>
+            <td>{{ r.totalPagoEmpresa | number:'1.0-2' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

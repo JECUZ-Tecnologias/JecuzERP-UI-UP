@@ -1,0 +1,184 @@
+<div class="page">
+
+  <div *ngIf="toast" class="toast" [class.toast-success]="toast.type === 'success'">
+    <i class="fas fa-check-circle"></i>
+    <span>{{ toast.message }}</span>
+  </div>
+
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-cyan"><i class="fas fa-address-book"></i></div>
+      <div><h1>Diretório de Colaboradores</h1><p>Encontre qualquer colega da empresa</p></div>
+    </div>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar diretório...</p></div>
+
+  <ng-container *ngIf="!loading">
+    <!-- Hero -->
+    <div class="directory-hero">
+      <div class="hero-search">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Pesquisar por nome, cargo, email ou competência..." [(ngModel)]="searchTerm" (input)="onSearch()">
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="hs-value">{{ contacts.length }}</span>
+          <span class="hs-label">Colaboradores</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hs-value">{{ departments.length }}</span>
+          <span class="hs-label">Departamentos</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="filters-bar">
+      <div class="chips-bar">
+        <button class="chip" [class.active]="activeDepartment === 'all'" (click)="setDepartment('all')" type="button">
+          Todos <span class="chip-count">{{ contacts.length }}</span>
+        </button>
+        <button *ngFor="let d of departments" class="chip" [class.active]="activeDepartment === d" (click)="setDepartment(d)" type="button">
+          {{ formatDepartment(d) }} <span class="chip-count">{{ countByDepartment(d) }}</span>
+        </button>
+      </div>
+      <div class="filter-actions">
+        <button class="toggle-online" [class.active]="onlyOnline" (click)="toggleOnline()" type="button">
+          <i class="fas fa-circle"></i> Só online
+        </button>
+        <div class="view-toggle">
+          <button [class.active]="viewMode === 'grid'" (click)="setView('grid')" type="button"><i class="fas fa-th-large"></i></button>
+          <button [class.active]="viewMode === 'list'" (click)="setView('list')" type="button"><i class="fas fa-list"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRELHA -->
+    <div *ngIf="viewMode === 'grid'" class="directory-grid">
+      <div *ngFor="let c of filtered" class="contact-card" (click)="openContact(c)">
+        <button class="fav-btn" [class.active]="c.isFavorite" (click)="toggleFavorite(c, $event)" type="button" title="Favorito">
+          <i class="fas fa-star"></i>
+        </button>
+        <div class="contact-avatar-wrap">
+          <div class="contact-avatar" [style.background-image]="'url(' + (c.photoUrl || '') + ')'"></div>
+          <span class="status-dot status-{{ c.status }}"></span>
+        </div>
+        <h3>{{ c.fullName }}</h3>
+        <p class="contact-position">{{ c.position }}</p>
+        <span class="contact-dept">{{ formatDepartment(c.department) }}</span>
+
+        <div class="contact-quick">
+          <button class="quick-btn" (click)="sendEmail(c); $event.stopPropagation()" title="Email"><i class="fas fa-envelope"></i></button>
+          <button class="quick-btn" (click)="chat(c); $event.stopPropagation()" title="Chat"><i class="fas fa-comments"></i></button>
+          <button class="quick-btn" (click)="call(c); $event.stopPropagation()" title="Ligar"><i class="fas fa-phone"></i></button>
+        </div>
+      </div>
+
+      <div *ngIf="filtered.length === 0" class="empty-state" style="grid-column: 1/-1;">
+        <i class="fas fa-search"></i><h3>Sem resultados</h3><p>Nenhum colaborador corresponde aos filtros.</p>
+      </div>
+    </div>
+
+    <!-- LISTA -->
+    <div *ngIf="viewMode === 'list'" class="directory-list">
+      <div *ngFor="let c of filtered" class="contact-row" (click)="openContact(c)">
+        <div class="row-avatar-wrap">
+          <div class="row-avatar" [style.background-image]="'url(' + (c.photoUrl || '') + ')'"></div>
+          <span class="status-dot status-{{ c.status }}"></span>
+        </div>
+        <div class="row-body">
+          <div class="row-title">
+            <h4>{{ c.fullName }}</h4>
+            <button class="fav-inline" [class.active]="c.isFavorite" (click)="toggleFavorite(c, $event)" type="button">
+              <i class="fas fa-star"></i>
+            </button>
+          </div>
+          <p class="row-position">{{ c.position }} · {{ formatDepartment(c.department) }}</p>
+          <div class="row-meta">
+            <span><i class="fas fa-envelope"></i> {{ c.email }}</span>
+            <span><i class="fas fa-phone"></i> {{ c.phone }}</span>
+            <span *ngIf="c.extension"><i class="fas fa-phone-volume"></i> Ext. {{ c.extension }}</span>
+            <span><i class="fas fa-map-marker-alt"></i> {{ c.location }}</span>
+          </div>
+        </div>
+        <div class="row-actions">
+          <button class="quick-btn" (click)="sendEmail(c); $event.stopPropagation()" title="Email"><i class="fas fa-envelope"></i></button>
+          <button class="quick-btn" (click)="chat(c); $event.stopPropagation()" title="Chat"><i class="fas fa-comments"></i></button>
+        </div>
+      </div>
+
+      <div *ngIf="filtered.length === 0" class="empty-state">
+        <i class="fas fa-search"></i><h3>Sem resultados</h3><p>Nenhum colaborador corresponde aos filtros.</p>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Modal detalhe -->
+  <div class="modal-overlay" *ngIf="selectedContact" (click)="closeContact()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header" [style.background-image]="'url(' + (selectedContact.photoUrl || '') + ')'">
+        <div class="modal-overlay-img"></div>
+        <button class="close-btn" (click)="closeContact()" type="button"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-avatar" [style.background-image]="'url(' + (selectedContact.photoUrl || '') + ')'">
+          <span class="status-dot status-{{ selectedContact.status }}"></span>
+        </div>
+        <h2>{{ selectedContact.fullName }}</h2>
+        <p class="modal-position">{{ selectedContact.position }}</p>
+        <span class="modal-dept">{{ selectedContact.department }}</span>
+
+        <div class="modal-info">
+          <div class="info-item">
+            <i class="fas fa-envelope"></i>
+            <div>
+              <span class="info-label">Email</span>
+              <a [href]="'mailto:' + selectedContact.email" class="info-value">{{ selectedContact.email }}</a>
+            </div>
+          </div>
+          <div class="info-item">
+            <i class="fas fa-phone"></i>
+            <div>
+              <span class="info-label">Telefone</span>
+              <span class="info-value">{{ selectedContact.phone }}</span>
+            </div>
+          </div>
+          <div class="info-item" *ngIf="selectedContact.extension">
+            <i class="fas fa-phone-volume"></i>
+            <div>
+              <span class="info-label">Extensão</span>
+              <span class="info-value">{{ selectedContact.extension }}</span>
+            </div>
+          </div>
+          <div class="info-item">
+            <i class="fas fa-map-marker-alt"></i>
+            <div>
+              <span class="info-label">Localização</span>
+              <span class="info-value">{{ selectedContact.location }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-skills" *ngIf="selectedContact.skills.length > 0">
+          <h4>Competências</h4>
+          <div class="skills-tags">
+            <span *ngFor="let s of selectedContact.skills" class="skill-tag">{{ s }}</span>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn-primary" (click)="sendEmail(selectedContact)" type="button">
+            <i class="fas fa-envelope"></i> Enviar Email
+          </button>
+          <button class="btn-secondary" (click)="chat(selectedContact)" type="button">
+            <i class="fas fa-comments"></i> Chat
+          </button>
+          <button class="btn-secondary" (click)="call(selectedContact)" type="button">
+            <i class="fas fa-phone"></i> Ligar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

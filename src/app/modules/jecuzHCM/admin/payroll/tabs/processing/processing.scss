@@ -1,0 +1,95 @@
+@use 'variables' as *;
+
+.processing-tab {
+  h4 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: $text-primary;
+  }
+
+  /* Formulário */
+  form {
+    background: $bg-surface;
+    border: 1px solid $divider;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+
+    .form-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: $text-secondary;
+    }
+
+    .form-control,
+    .form-select {
+      border-radius: 10px;
+      border: 1px solid $divider;
+      background: $bg-main;
+      font-size: 14px;
+      color: $text-primary;
+      transition: all .2s ease;
+
+      &:focus {
+        outline: none;
+        border-color: $accent;
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba($accent, .15);
+      }
+    }
+
+    button[type="submit"] {
+      margin-top: 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      text-transform: none;
+    }
+  }
+
+  /* Lista de colaboradores */
+  .list-group-item {
+    font-size: 14px;
+    color: $text-primary;
+    background: $bg-main;
+    border: 1px solid $divider;
+    border-radius: 8px;
+    margin-bottom: 6px;
+  }
+
+  /* Tabela */
+  table {
+    background: $bg-surface;
+    border: 1px solid $divider;
+    border-radius: 12px;
+    overflow: hidden;
+
+    thead {
+      background: $bg-main;
+
+      th {
+        font-size: 13px;
+        font-weight: 600;
+        color: $text-secondary;
+        padding: 10px;
+        border-bottom: 1px solid $divider;
+      }
+    }
+
+    tbody tr {
+      transition: background .2s ease;
+
+      &:hover {
+        background: rgba($accent, 0.05);
+      }
+
+      td {
+        font-size: 14px;
+        color: $text-primary;
+        padding: 10px;
+        border-bottom: 1px solid $divider;
+      }
+    }
+  }
+}

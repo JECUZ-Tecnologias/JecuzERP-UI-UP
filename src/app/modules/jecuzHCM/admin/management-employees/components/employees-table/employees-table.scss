@@ -1,0 +1,124 @@
+@use 'sass:color';
+@use 'variables' as *;
+
+.card {
+  background-color: $bg-surface !important;
+  border-radius: $card-radius !important;
+  overflow: hidden;
+  
+  .text-dark {
+    color: $text-primary !important;
+  }
+}
+
+/* Alinhamento do Bloco de Pesquisa */
+.search-group {
+  max-width: 320px;
+  
+  @media (max-width: 576px) {
+    max-width: 100%;
+  }
+
+  .input-group-text {
+    background-color: rgba($bg-muted, 0.15) !important;
+    border-color: rgba($accent, 0.15) !important;
+    color: $accent !important;
+  }
+
+  .form-control {
+    background-color: rgba($bg-muted, 0.08) !important;
+    border-color: rgba($accent, 0.15) !important;
+    color: $text-primary !important;
+    
+    &:focus {
+      border-color: $accent !important;
+      box-shadow: 0 0 0 0.25rem rgba($accent, 0.15) !important;
+    }
+  }
+}
+
+/* Ajustes Finos da Tabela */
+.table {
+  color: rgba($text-primary, 0.85) !important;
+
+  thead tr th {
+    background-color: rgba($bg-muted, 0.25) !important;
+    color: $text-primary !important;
+    font-weight: 700;
+    font-size: 0.82rem;
+    text-uppercase: true;
+    letter-spacing: 0.5px;
+    padding: 1rem 0.75rem;
+    border-bottom: 2px solid rgba($text-primary, 0.08) !important;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid rgba($text-primary, 0.05) !important;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background-color: rgba($bg-muted, 0.15) !important;
+    }
+  }
+
+  td {
+    padding: 1rem 0.75rem;
+    font-size: 0.9rem;
+  }
+}
+
+/* Customização dos Badges */
+.badge {
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  
+  &.bg-success-subtle {
+    background-color: rgba($success, 0.15) !important;
+    color: $success !important;
+  }
+  &.bg-warning-subtle {
+    background-color: rgba($warning, 0.15) !important;
+    color: $warning !important;
+  }
+  &.bg-danger-subtle {
+    background-color: rgba($danger, 0.15) !important;
+    color: $danger !important;
+  }
+}
+
+/* Botão de Ver Perfil */
+.btn-action {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-color: rgba($text-primary, 0.15) !important;
+  color: $text-primary !important;
+
+  &:hover {
+    background-color: $accent !important;
+    border-color: $accent !important;
+    color: white !important;
+  }
+}
+
+/* Paginação */
+.pagination {
+  .page-link {
+    color: $text-primary !important;
+    background-color: transparent;
+    border-color: rgba($text-primary, 0.1);
+    padding: 0.375rem 0.75rem;
+
+    &:hover {
+      background-color: rgba($accent, 0.15) !important;
+      color: $accent !important;
+    }
+  }
+  
+  .page-item.disabled .page-link {
+    color: rgba($text-primary, 0.3) !important;
+    background-color: rgba($bg-muted, 0.05);
+  }
+}

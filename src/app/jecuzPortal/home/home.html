@@ -1,0 +1,123 @@
+﻿<!-- ===== HEADER ===== -->
+<header class="home-header">
+  <div class="header-inner">
+    <a routerLink="/home" class="brand-logo" aria-label="JECUZ ERP">
+      <img src="img/erp-logo.png" alt="JECUZ ERP" class="logo-img" />
+    </a>
+
+    <div class="header-actions">
+      <!-- Notificações -->
+      <button type="button" class="icon-btn" (click)="toggleNotifications()" title="Notificações">
+        <i class="bi bi-bell"></i>
+        <span class="badge-count">{{ notifications.length }}</span>
+      </button>
+
+      <!-- Avatar / Menu -->
+      <div class="dropdown-custom">
+        <button type="button" class="avatar-btn" (click)="toggleUserMenu()" title="Minha conta">
+          <img *ngIf="currentUser.avatar; else avatarFallback" [src]="currentUser.avatar" alt="Avatar" class="avatar-img" />
+          <ng-template #avatarFallback>
+            <div class="avatar-placeholder">{{ currentUser.name.charAt(0) }}</div>
+          </ng-template>
+        </button>
+
+        <div class="dropdown-panel" *ngIf="userMenuOpen" (click)="$event.stopPropagation()">
+          <div class="dropdown-header">
+            <span class="user-name">{{ currentUser.name }}</span>
+            <span class="user-email">{{ currentUser.email }}</span>
+          </div>
+          <div class="dropdown-body">
+            <button class="dropdown-item-custom" type="button" (click)="closeUserMenu()">
+              <i class="bi bi-person"></i> Perfil
+            </button>
+            <button class="dropdown-item-custom" type="button" (click)="closeUserMenu()">
+              <i class="bi bi-gear"></i> Definições
+            </button>
+          </div>
+          <div class="dropdown-footer">
+            <button class="dropdown-item-custom danger" type="button" (click)="openLogoutModal()">
+              <i class="bi bi-box-arrow-right"></i> Terminar Sessão
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Backdrop dropdown -->
+<div class="dropdown-backdrop" *ngIf="userMenuOpen" (click)="closeUserMenu()"></div>
+
+<!-- ===== CONTEÚDO PRINCIPAL ===== -->
+<main class="home-main">
+  <div class="px-3 mb-3">
+    <h1 class="h5 fw-bold mb-0">
+      Bem-vindo ao <span class="text-primary">JECUZ ERP</span>
+    </h1>
+    <p class="text-secondary welcome-subtitle">
+      Selecione um módulo para começar
+    </p>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 px-3 justify-content-center">
+    @for (mod of modules; track mod.id) {
+      <div
+        class="card-compact border-0 rounded-3 d-flex flex-column align-items-center cursor-pointer transition-hover"
+        (click)="navigateToModule(mod)"
+      >
+        <div
+          class="icon-box rounded-2 d-flex align-items-center justify-content-center mb-1"
+          [ngClass]="mod.color"
+        >
+          <i class="bi bi-{{ mod.icon }}" style="font-size: 1rem"></i>
+        </div>
+        <span
+          class="fw-medium text-dark text-center"
+          style="font-size: 0.7rem; line-height: 1.1"
+          >{{ mod.label }}</span
+        >
+      </div>
+    }
+  </div>
+</main>
+
+<!-- ===== OFFCANVAS DE NOTIFICAÇÕES ===== -->
+<div class="notifications-offcanvas" [class.open]="showNotifications">
+  <div class="offcanvas-header">
+    <h5>Notificações</h5>
+    <button type="button" class="btn-close" (click)="closeNotifications()" aria-label="Fechar">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+  <div class="offcanvas-body">
+    <div class="notification-item" *ngFor="let n of notifications">
+      <div class="notification-icon" [ngClass]="n.iconClass">
+        <i class="bi {{ n.icon }}"></i>
+      </div>
+      <div class="notification-content">
+        <strong>{{ n.title }}</strong>
+        <p>{{ n.message }}</p>
+        <small>{{ n.time }}</small>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="offcanvas-backdrop" [class.show]="showNotifications" (click)="closeNotifications()"></div>
+
+<!-- ===== MODAL DE LOGOUT ===== -->
+<div class="modal-custom" [class.show]="showLogoutModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <i class="bi bi-box-arrow-right modal-icon"></i>
+      <h5>Terminar Sessão</h5>
+      <p>Tem a certeza que deseja terminar a sessão?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" (click)="closeLogoutModal()">Cancelar</button>
+        <button type="button" class="btn-danger" (click)="confirmLogout()">Sim, terminar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop" *ngIf="showLogoutModal" (click)="closeLogoutModal()"></div>
+
+

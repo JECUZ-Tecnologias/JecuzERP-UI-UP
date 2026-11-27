@@ -1,0 +1,44 @@
+@use 'variables' as *;
+@use 'sass:color';
+
+// Estilo da tabela
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid $bg-border;
+  border-radius: $card-radius;
+  box-shadow: 0 2px 4px $shadow-color;
+  background-color: $bg-surface;
+
+  th, td {
+    text-align: left;
+    padding: 0.75rem;
+    vertical-align: middle;
+    color: $text-primary;
+  }
+
+  thead {
+    background-color: $bg-muted; // cabeçalho azul acentuado
+    color: #fff;
+    font-weight: 600;
+  }
+
+  tbody tr {
+    transition: background-color $transition-speed ease-in-out;
+
+    &:hover {
+      background-color: $hover-bg; // fundo cinza claro ao passar o rato
+    }
+  }
+
+  td:last-child {
+    text-align: right; // coluna Valor alinhada à direita
+    font-weight: 500;
+    color: $accent; // azul acentuado para destacar valores
+  }
+}
+
+// Espaçamento extra acima da tabela
+.mt-3 {
+  margin-top: 1rem !important;
+}

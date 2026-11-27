@@ -1,0 +1,444 @@
+.container-aml {
+  font-family: 'Roboto', 'Segoe UI', sans-serif;
+  background-color: #ffffff;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  padding: 10px;
+
+}
+
+/* Cabeçalho do Módulo */
+.cabecalho-modulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.titulo-modulo {
+  margin: 0;
+  color: #333333;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.controles-superiores {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-exportar {
+  background-color: #00a0d7;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: #0088b9;
+  }
+
+  &:active {
+    background-color: #00729c;
+  }
+}
+
+/* Painel de Estatísticas */
+.painel-estatisticas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.estatistica-item {
+  background-color: #f8f9fa;
+  border-radius: 6px;
+  padding: 15px;
+  text-align: center;
+  border-top: 4px solid;
+}
+
+.estatistica-numero {
+  font-size: 24px;
+  font-weight: 600;
+  color: #333333;
+  margin-bottom: 5px;
+}
+
+.estatistica-titulo {
+  font-size: 14px;
+  color: #666666;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Filtros */
+.painel-filtros {
+  background-color: #f5f5f5;
+  border-radius: 6px;
+  padding: 15px;
+  margin-bottom: 20px;
+}
+
+.grupo-filtros {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.filtro {
+  flex: 1;
+  min-width: 200px;
+}
+
+.select-filtro {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  background-color: white;
+  font-size: 14px;
+  color: #333333;
+  cursor: pointer;
+
+  &:focus {
+    outline: none;
+    border-color: #00a0d7;
+    box-shadow: 0 0 0 2px rgba(0, 160, 215, 0.1);
+  }
+}
+
+.input-busca {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  font-size: 14px;
+  color: #333333;
+
+  &:focus {
+    outline: none;
+    border-color: #00a0d7;
+    box-shadow: 0 0 0 2px rgba(0, 160, 215, 0.1);
+  }
+
+  &::placeholder {
+    color: #999999;
+  }
+}
+
+.btn-limpar {
+  background-color: #6c757d;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: #5a6268;
+  }
+}
+
+/* Tabela */
+.tabela-container {
+  overflow-x: auto;
+  margin-bottom: 20px;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+}
+
+.tabela-transacoes {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+
+  thead {
+    background-color: #00A0D759;
+    border-bottom: 2px solid #e0e0e0;
+
+    th {
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 600;
+    //   color: #0000;
+      text-transform: uppercase;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+
+    }
+  }
+
+  tbody {
+    tr {
+      border-bottom: 1px solid #e0e0e0;
+      transition: background-color 0.2s;
+
+      &:hover {
+        background-color: #f8f9fa;
+      }
+
+      &:last-child {
+        border-bottom: none;
+      }
+    }
+
+    td {
+      padding: 12px 16px;
+      color: #333333;
+      vertical-align: middle;
+    }
+  }
+}
+
+/* Estilos específicos das colunas */
+.coluna-id {
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-weight: 600;
+  color: #00a0d7;
+}
+
+.coluna-valor {
+  font-weight: 600;
+  color: #333333;
+}
+
+.coluna-status {
+  .badge-status {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    color: white;
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    min-width: 80px;
+    text-align: center;
+  }
+}
+
+.coluna-motivo {
+  max-width: 250px;
+  word-wrap: break-word;
+  color: #666666;
+}
+
+.coluna-responsavel {
+  color: #666666;
+}
+
+.coluna-atualizacao {
+  color: #666666;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* Botões de ação - ALINHADOS HORIZONTALMENTE */
+.coluna-acoes {
+  min-width: 200px;
+  
+  .grupo-botoes-analise,
+  .grupo-botoes-suspeita {
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+    // align-items: center;
+    // justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .sem-acoes {
+    display: flex;
+    // align-items: center;
+    // justify-content: center;
+    height: 100%;
+    
+    .texto-negada {
+      color: #f44336;
+      font-style: italic;
+      font-size: 12px;
+      padding: 4px 8px;
+      background-color: #ffebee;
+      border-radius: 4px;
+    }
+    
+    .texto-aprovada {
+      color: #4caf50;
+      font-style: italic;
+      font-size: 12px;
+      padding: 4px 8px;
+      background-color: #e8f5e9;
+      border-radius: 4px;
+    }
+  }
+
+    .btn-acao {
+    display: inline-flex;  /* Mudado de flex para inline-flex */
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    align-items: center;
+    justify-content: center;
+    margin: 0 2px; /* Adicionado pequena margem entre botões */
+    
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    &:active {
+      transform: translateY(0);
+    }
+
+    /* Botão NEGAR - comum para análise e suspeita */
+    &.btn-negar {
+      background-color: #f44336;
+      color: white;
+      
+      &:hover {
+        background-color: #d32f2f;
+      }
+    }
+
+    /* Botão APROVAR - apenas para análise */
+    &.btn-aprovar {
+      background-color: #4caf50;
+      color: white;
+      
+      &:hover {
+        background-color: #388e3c;
+      }
+    }
+
+    /* Botão SUSPENDER - apenas para análise */
+    &.btn-suspender {
+      background-color: #ff9800;
+      color: white;
+      
+      &:hover {
+        background-color: #f57c00;
+      }
+    }
+
+    /* Botão ANALISAR - apenas para suspeita */
+    &.btn-analisar {
+      background-color: #2196f3;
+      color: white;
+      
+      &:hover {
+        background-color: #1976d2;
+      }
+    }
+  }
+}
+
+/* Mensagem vazia */
+.mensagem-vazia {
+  text-align: center;
+  padding: 40px 20px;
+  color: #666666;
+
+  p {
+    margin-bottom: 15px;
+  }
+}
+
+.btn-limpar-grande {
+  background-color: #00a0d7;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: #0088b9;
+  }
+}
+
+/* Rodapé */
+.rodape-resumo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 15px;
+  border-top: 1px solid #e0e0e0;
+  font-size: 14px;
+  color: #666666;
+}
+
+.resumo-info {
+  font-style: italic;
+}
+
+.resumo-valor {
+  font-weight: 500;
+
+  strong {
+    color: #333333;
+    font-weight: 600;
+  }
+}
+
+/* Responsividade */
+@media (max-width: 1200px) {
+  .grupo-filtros {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filtro {
+    min-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .painel-estatisticas {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .cabecalho-modulo {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .rodape-resumo {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .coluna-acoes {
+    .grupo-botoes-analise,
+    .grupo-botoes-suspeita {
+      flex-direction: column;
+      align-items: stretch;
+      
+      .btn-acao {
+        width: 100%;
+      }
+    }
+  }
+}

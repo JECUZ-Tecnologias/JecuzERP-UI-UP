@@ -1,0 +1,68 @@
+<div class="schedules-page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap icon-purple"><i class="fas fa-calendar-week"></i></div>
+      <div>
+        <h1>Horários</h1>
+        <p>O seu horário de trabalho atribuído</p>
+      </div>
+    </div>
+  </header>
+
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>A carregar horários...</p>
+  </div>
+
+  <ng-container *ngIf="!loading">
+    <div *ngFor="let s of schedules" class="schedule-card">
+
+      <div class="schedule-header">
+        <div>
+          <h2>{{ s.name }}</h2>
+          <span class="type-badge">{{ getTypeLabel(s.type) }}</span>
+        </div>
+        <div class="hours-info">
+          <i class="fas fa-clock"></i>
+          <span>{{ s.weeklyHours }}h / semana</span>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">Entrada</span>
+          <span class="info-value mono">{{ s.startTime }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Saída</span>
+          <span class="info-value mono">{{ s.endTime }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Intervalo</span>
+          <span class="info-value">{{ s.intervalMinutes }} minutos</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Vigente desde</span>
+          <span class="info-value">{{ formatDate(s.effectiveFrom) }}</span>
+        </div>
+      </div>
+
+      <div class="week-view">
+        <h3>Semana tipo</h3>
+        <div class="days-grid">
+          <div *ngFor="let day of weekDays; let i = index"
+               class="day-cell"
+               [class.work-day]="isWorkDay(shortDays[i])"
+               [class.rest-day]="!isWorkDay(shortDays[i])">
+            <div class="day-name">{{ day }}</div>
+            <div class="day-time" *ngIf="isWorkDay(shortDays[i])">
+              {{ s.startTime }} — {{ s.endTime }}
+            </div>
+            <div class="day-time" *ngIf="!isWorkDay(shortDays[i])">Descanso</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </ng-container>
+</div>

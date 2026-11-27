@@ -1,0 +1,104 @@
+<div class="page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-green"><i class="fas fa-wallet"></i></div>
+      <div><h1>Saldo de Férias</h1><p>Detalhe completo do seu saldo anual</p></div>
+    </div>
+    <a routerLink="/portal/vacation/request" class="btn-primary"><i class="fas fa-plus"></i> Solicitar Férias</a>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <ng-container *ngIf="!loading && balance">
+    <!-- Hero com saldo total -->
+    <div class="balance-hero">
+      <div class="hero-left">
+        <span class="hero-label">Dias disponíveis</span>
+        <div class="hero-value">{{ balance.available }}</div>
+        <span class="hero-sub">de {{ balance.total }} dias anuais</span>
+      </div>
+      <div class="hero-right">
+        <div class="donut" [style.--percent]="getPercent(balance.available)">
+          <div class="donut-inner">
+            <span class="donut-value">{{ getPercent(balance.available) | number:'1.0-0' }}%</span>
+            <span class="donut-label">Disponível</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cards de detalhe -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon i-total"><i class="fas fa-calendar-check"></i></div>
+        <div class="stat-body">
+          <span class="stat-label">Total anual</span>
+          <span class="stat-value">{{ balance.total }}d</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-used"><i class="fas fa-check-circle"></i></div>
+        <div class="stat-body">
+          <span class="stat-label">Usados</span>
+          <span class="stat-value">{{ balance.used }}d</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-pending"><i class="fas fa-clock"></i></div>
+        <div class="stat-body">
+          <span class="stat-label">Pendentes</span>
+          <span class="stat-value">{{ balance.pending }}d</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-carry"><i class="fas fa-history"></i></div>
+        <div class="stat-body">
+          <span class="stat-label">Transitado</span>
+          <span class="stat-value">{{ balance.carriedOver }}d</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de progresso detalhada -->
+    <div class="progress-card">
+      <h3>Composição do saldo</h3>
+      <div class="progress-bar">
+        <div class="segment segment-used" [style.width.%]="getPercent(balance.used)"></div>
+        <div class="segment segment-pending" [style.width.%]="getPercent(balance.pending)"></div>
+        <div class="segment segment-available" [style.width.%]="getPercent(balance.available)"></div>
+      </div>
+      <div class="progress-legend">
+        <div class="legend-item"><span class="dot used"></span><span>Usados</span><span class="val">{{ balance.used }}d</span></div>
+        <div class="legend-item"><span class="dot pending"></span><span>Pendentes</span><span class="val">{{ balance.pending }}d</span></div>
+        <div class="legend-item"><span class="dot available"></span><span>Disponíveis</span><span class="val">{{ balance.available }}d</span></div>
+      </div>
+    </div>
+
+    <!-- Aviso de expiração -->
+    <div class="expiry-alert" *ngIf="balance.expiring > 0">
+      <i class="fas fa-exclamation-triangle"></i>
+      <div>
+        <strong>Atenção: {{ balance.expiring }} dias expiram em {{ formatDate(balance.expiresOn) }}</strong>
+        <span>Restam {{ getDaysUntilExpiry() }} dias para utilizar o saldo transitado antes de o perder.</span>
+      </div>
+      <a routerLink="/portal/vacation/request" class="btn-primary">Agendar agora</a>
+    </div>
+
+    <!-- Histórico rápido -->
+    <div class="history-card">
+      <h3>Últimos movimentos</h3>
+      <div class="history-list">
+        <div *ngFor="let h of history.slice(0, 5)" class="history-item">
+          <div class="hi-icon" [class.credit]="h.status === 'approved'" [class.debit]="h.status === 'pending'">
+            <i class="fas" [ngClass]="h.status === 'approved' ? 'fa-check' : 'fa-clock'"></i>
+          </div>
+          <div class="hi-body">
+            <span class="hi-title">{{ h.reason || 'Sem motivo' }}</span>
+            <span class="hi-date">{{ formatDate(h.startDate) }} → {{ formatDate(h.endDate) }}</span>
+          </div>
+          <div class="hi-value">−{{ h.days }}d</div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

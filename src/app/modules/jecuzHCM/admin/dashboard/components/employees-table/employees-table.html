@@ -1,0 +1,38 @@
+<div class="table-card">
+  <div class="table-header">
+    <h3>Relatório dos Colaboradores</h3>
+    <button class="btn btn-filter" type="button">
+      <i class="bi bi-funnel"></i>
+      Filtrar
+    </button>
+  </div>
+
+  <div class="table-responsive">
+    <table class="employees-table w-100">
+      <thead>
+        <tr>
+          <th class="col-name">Nome</th>
+          <th class="col-role">Função</th>
+          <th class="col-dept">Departamento</th>
+          <th class="col-status text-center">Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of dataSource; track row.id) {
+          <tr>
+            <td class="col-name fw-medium">{{ row.name }}</td>
+            <td class="col-role">
+              <span class="truncate-text">{{ row.role }}</span>
+            </td>
+            <td class="col-dept">{{ row.department }}</td>
+            <td class="col-status text-center">
+              <span class="status {{ getStatusClass(row.status) }}">
+                {{ row.status }}
+              </span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,556 @@
+// Variáveis de cores
+$cor-primaria: #00a0d759;
+$cor-primaria-hover: #00a0d7;
+$cor-secundaria: #f8f9fa;
+$cor-texto: #1d1c1c;
+$cor-borda: #dee2e6;
+$cor-sucesso: #28a745;
+$cor-perigo: #dc3545;
+$cor-aviso: #ffc107;
+$cor-info: #00a0d7;
+
+// Mixins
+@mixin card-shadow {
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  border: 1px solid $cor-borda;
+}
+
+@mixin transition {
+  transition: all 0.3s ease;
+}
+
+// Estilos existentes mantidos
+.reconciliacoes-table-container {
+  padding: 20px;
+  background: white;
+  border-radius: 8px;
+  @include card-shadow;
+
+  .reconciliacoes-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+
+    h2 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 600;
+      font-family: 'Segoe UI', Tahoma, Geneva, arial, sans-serif;
+
+    }
+
+    .filtros {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+
+      .filtro-item {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+
+        label {
+          font-size: 0.9rem;
+          font-weight: 600;
+          color: $cor-texto;
+        }
+
+        .form-control {
+          padding: 8px 12px;
+          border: 1px solid $cor-borda;
+          border-radius: 4px;
+          font-size: 0.9rem;
+
+          &:focus {
+            outline: none;
+            border-color: $cor-primaria;
+            box-shadow: 0 0 0 2px rgba($cor-primaria, 0.2);
+          }
+        }
+      }
+    }
+
+    .export-buttons {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+
+      button {
+        background: #00a0d7;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 600;
+        @include transition;
+
+        &:hover {
+          background: #00a0d759;
+        }
+      }
+
+      select {
+        padding: 8px 12px;
+        border: 1px solid $cor-borda;
+        border-radius: 4px;
+        background: white;
+        cursor: pointer;
+
+        &:focus {
+          outline: none;
+          border-color: $cor-primaria;
+        }
+      }
+    }
+  }
+
+  .reconciliacoes-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+
+    thead {
+      background: $cor-primaria;
+
+      tr th {
+        color: rgb(0, 0, 0);
+        padding: 12px 15px;
+        text-align: left;
+        font-weight: 600;
+        font-size: 0.9rem;
+        border-bottom: 2px solid $cor-primaria;
+      }
+    }
+
+    tbody {
+      tr {
+        @include transition;
+
+        &.clickable-row {
+          cursor: pointer;
+
+          &:hover {
+            background: rgba($cor-primaria, 0.05);
+            transform: translateY(-1px);
+          }
+        }
+
+        td {
+          padding: 12px 15px;
+          border-bottom: 1px solid $cor-borda;
+          font-size: 0.9rem;
+          color: #00a0d7;
+
+          .extrato {
+            .icon {
+              display: flex;
+              align-items: center;
+              gap: 8px;
+
+              strong {
+                color: $cor-texto;
+              }
+
+              mat-icon {
+                color: $cor-primaria;
+                font-size: 1.1rem;
+                width: 18px;
+                height: 18px;
+              }
+            }
+          }
+        }
+
+        &:last-child td {
+          border-bottom: none;
+        }
+      }
+    }
+  }
+}
+
+// Estilos do Modal
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  backdrop-filter: blur(2px);
+
+  .modal-content {
+    background: white;
+    border-radius: 12px;
+    width: 95%;
+    max-width: 1200px;
+    max-height: 90vh;
+    overflow: hidden;
+    @include card-shadow;
+    animation: modalAppear 0.3s ease;
+
+    @keyframes modalAppear {
+      from {
+        opacity: 0;
+        transform: scale(0.9) translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 25px;
+      background: $cor-primaria;
+      color: rgb(0, 0, 0);
+
+      h3 {
+        margin: 0;
+        font-size: 1.4rem;
+        font-weight: 600;
+      }
+
+      .modal-close {
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        color: white;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        @include transition;
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.3);
+          transform: rotate(90deg);
+        }
+
+        mat-icon {
+          font-size: 1.2rem;
+        }
+      }
+    }
+
+    .reconciliacao-info {
+      padding: 20px 25px;
+      background: rgba($cor-primaria, 0.03);
+      border-bottom: 1px solid $cor-borda;
+
+      .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+
+        .info-item {
+          display: flex;
+          flex-direction: column;
+          gap: 5px;
+
+          label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: $cor-texto;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+          }
+
+          span {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: $cor-texto;
+          }
+        }
+      }
+    }
+
+    .itens-table-container {
+      padding: 0;
+      max-height: 400px;
+      overflow-y: auto;
+
+      .itens-table {
+        width: 100%;
+        border-collapse: collapse;
+
+        thead {
+          position: sticky;
+          top: 0;
+          z-index: 10;
+          background: $cor-primaria;
+
+
+          tr th {
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.85rem;
+            // color: darken($cor-primaria, 20%);
+            border-bottom: 2px solid $cor-primaria;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+          }
+        }
+
+        tbody {
+          tr {
+            @include transition;
+
+            &:nth-child(even) {
+              background: rgba($cor-primaria, 0.02);
+            }
+
+            &:hover {
+              background: rgba($cor-primaria, 0.08);
+            }
+
+            // Estilos para diferentes tipos de reconciliação
+            &.tipo-perfect-match {
+              border-left: 4px solid $cor-sucesso;
+            }
+
+            &.tipo-split {
+              border-left: 4px solid $cor-info;
+            }
+
+            &.tipo-merge {
+              border-left: 4px solid #6f42c1;
+            }
+
+            &.tipo-bank-fee {
+              border-left: 4px solid $cor-aviso;
+            }
+
+            &.tipo-partial {
+              border-left: 4px solid #fd7e14;
+            }
+
+            &.tipo-adjustment {
+              border-left: 4px solid #e83e8c;
+            }
+
+            td {
+              padding: 10px 15px;
+              border-bottom: 1px solid $cor-borda;
+              font-size: 0.85rem;
+
+              &.item-id {
+                font-weight: 600;
+                color: $cor-primaria;
+              }
+
+              &.codigo-extrato,
+              &.codigo-bancario {
+                font-family: 'Courier New', monospace;
+                font-size: 0.8rem;
+              }
+
+              &.valor-extrato,
+              &.valor-bancario {
+                font-weight: 600;
+                text-align: right;
+              }
+
+              &.fie {
+                font-family: 'Courier New', monospace;
+                color: $cor-texto;
+              }
+
+              &.feito {
+                text-align: center;
+
+                mat-icon {
+                  &.feito {
+                    color: $cor-sucesso;
+                  }
+
+                  &.nao-feito {
+                    color: $cor-texto;
+                  }
+                }
+              }
+
+              &.tipo-reconciliacao {
+                .tipo-badge {
+                  display: inline-flex;
+                  align-items: center;
+                  gap: 6px;
+                  padding: 4px 10px;
+                  border-radius: 20px;
+                  font-size: 0.75rem;
+                  font-weight: 600;
+                  text-transform: uppercase;
+                  letter-spacing: 0.5px;
+
+                  .tipo-icon {
+                    font-size: 0.9rem;
+                    width: 14px;
+                    height: 14px;
+                  }
+
+                  // Cores para os tipos
+                  &.tipo-perfect-match {
+                    background: rgba($cor-sucesso, 0.1);
+                    color: $cor-sucesso;
+                  }
+
+                  &.tipo-split {
+                    background: rgba($cor-info, 0.1);
+                    color: $cor-info;
+                  }
+
+                  &.tipo-merge {
+                    background: rgba(#6f42c1, 0.1);
+                    color: #6f42c1;
+                  }
+
+                  &.tipo-bank-fee {
+                    background: rgba($cor-aviso, 0.1);
+                    color:$cor-aviso;
+                  }
+
+                  &.tipo-partial {
+                    background: rgba(#fd7e14, 0.1);
+                    color: #dc6f17;
+                  }
+
+                  &.tipo-adjustment {
+                    background: rgba(#e83e8c, 0.1);
+                    color: #ce3a7f;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      .empty-items {
+        text-align: center;
+        padding: 40px 20px;
+        color: $cor-texto;
+
+        mat-icon {
+          font-size: 3rem;
+          margin-bottom: 15px;
+          opacity: 0.5;
+        }
+
+        p {
+          margin: 0;
+          font-size: 0.95rem;
+        }
+      }
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 25px;
+      background: rgba($cor-primaria, 0.03);
+      border-top: 1px solid $cor-borda;
+
+      .footer-stats {
+        display: flex;
+        gap: 20px;
+
+        .stat {
+          font-size: 0.9rem;
+          font-weight: 600;
+          color: $cor-texto;
+        }
+      }
+
+      .btn-fechar {
+        background:#00a0d7;
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        @include transition;
+
+        &:hover {
+          background:#00a0d759;
+        }
+      }
+    }
+  }
+}
+
+// Responsividade
+@media (max-width: 768px) {
+  .reconciliacoes-table-container {
+    padding: 15px;
+
+    .reconciliacoes-header {
+      flex-direction: column;
+      align-items: flex-start;
+
+      .filtros {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .export-buttons {
+        width: 100%;
+        justify-content: flex-end;
+      }
+    }
+
+    .reconciliacoes-table {
+      font-size: 0.8rem;
+
+      thead {
+        display: none;
+      }
+
+      tbody tr {
+        display: block;
+        margin-bottom: 15px;
+        @include card-shadow;
+        border-radius: 6px;
+
+        td {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 10px 15px;
+          border-bottom: 1px solid $cor-borda;
+
+          &::before {
+            content: attr(data-label);
+            font-weight: 600;
+            color: $cor-primaria;
+            margin-right: 10px;
+          }
+        }
+      }
+    }
+  }
+
+  .modal-content {
+    width: 95% !important;
+    margin: 20px;
+
+    .itens-table-container {
+      overflow-x: auto;
+    }
+  }
+}

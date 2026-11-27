@@ -1,0 +1,64 @@
+<div class="page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-blue"><i class="fas fa-umbrella-beach"></i></div>
+      <div><h1>Minhas Férias</h1><p>Histórico de pedidos e estado atual</p></div>
+    </div>
+    <a routerLink="/portal/vacation/request" class="btn-primary"><i class="fas fa-plus"></i> Solicitar Férias</a>
+  </header>
+
+  <div class="controls-bar">
+    <div class="status-chips">
+      <button class="chip" [class.active]="activeFilter === 'all'" (click)="setFilter('all')">Todas <span class="chip-count">{{ vacations.length }}</span></button>
+      <button class="chip" [class.active]="activeFilter === 'approved'" (click)="setFilter('approved')">Aprovadas <span class="chip-count">{{ countByStatus('approved') }}</span></button>
+      <button class="chip" [class.active]="activeFilter === 'pending'" (click)="setFilter('pending')">Pendentes <span class="chip-count">{{ countByStatus('pending') }}</span></button>
+      <button class="chip" [class.active]="activeFilter === 'rejected'" (click)="setFilter('rejected')">Rejeitadas <span class="chip-count">{{ countByStatus('rejected') }}</span></button>
+    </div>
+    <div class="view-toggle">
+      <button [class.active]="viewMode === 'list'" (click)="setView('list')"><i class="fas fa-list"></i></button>
+      <button [class.active]="viewMode === 'grid'" (click)="setView('grid')"><i class="fas fa-th-large"></i></button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <ng-container *ngIf="!loading">
+    <div *ngIf="viewMode === 'list'" class="v-list">
+      <div *ngFor="let v of filtered" class="v-row status-{{ v.status }}">
+        <div class="row-icon type-{{ v.type }}"><i class="fas" [ngClass]="getTypeIcon(v.type)"></i></div>
+        <div class="row-main">
+          <div class="row-title">
+            <span class="type-label">{{ getTypeLabel(v.type) }}</span>
+            <span class="status-pill status-{{ v.status }}"><i class="fas" [ngClass]="getStatusIcon(v.status)"></i>{{ getStatusLabel(v.status) }}</span>
+          </div>
+          <div class="row-meta">
+            <span><i class="fas fa-calendar"></i> {{ formatDate(v.startDate) }} → {{ formatDate(v.endDate) }}</span>
+            <span><i class="fas fa-paper-plane"></i> {{ formatDate(v.requestedAt) }}</span>
+            <span *ngIf="v.approvedBy"><i class="fas fa-user-check"></i> {{ v.approvedBy }}</span>
+          </div>
+        </div>
+        <div class="row-days"><span class="days-value">{{ v.days }}</span><span class="days-label">{{ v.days === 1 ? 'dia' : 'dias' }}</span></div>
+        <div class="row-action" *ngIf="v.status === 'pending'">
+          <button class="btn-cancel" (click)="cancelVacation(v.id)"><i class="fas fa-times"></i></button>
+        </div>
+      </div>
+      <div *ngIf="filtered.length === 0" class="empty-state"><i class="fas fa-calendar"></i><h3>Sem férias</h3><p>Nenhuma férias nesta categoria.</p></div>
+    </div>
+
+    <div *ngIf="viewMode === 'grid'" class="v-grid">
+      <div *ngFor="let v of filtered" class="v-card status-{{ v.status }}">
+        <div class="card-top">
+          <div class="type-icon type-{{ v.type }}"><i class="fas" [ngClass]="getTypeIcon(v.type)"></i></div>
+          <span class="status-pill status-{{ v.status }}"><i class="fas" [ngClass]="getStatusIcon(v.status)"></i>{{ getStatusLabel(v.status) }}</span>
+        </div>
+        <div class="card-title">{{ getTypeLabel(v.type) }}</div>
+        <div class="card-dates"><i class="fas fa-calendar-alt"></i> <span>{{ formatDate(v.startDate) }}</span> <i class="fas fa-arrow-right"></i> <span>{{ formatDate(v.endDate) }}</span></div>
+        <div class="card-footer">
+          <div class="days-big"><span class="days-value">{{ v.days }}</span><span class="days-label">{{ v.days === 1 ? 'dia' : 'dias' }}</span></div>
+          <button class="btn-cancel-sm" *ngIf="v.status === 'pending'" (click)="cancelVacation(v.id)"><i class="fas fa-times"></i> Cancelar</button>
+        </div>
+      </div>
+      <div *ngIf="filtered.length === 0" class="empty-state"><i class="fas fa-calendar"></i><h3>Sem férias</h3><p>Nenhuma férias nesta categoria.</p></div>
+    </div>
+  </ng-container>
+</div>

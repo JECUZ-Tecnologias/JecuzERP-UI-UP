@@ -1,0 +1,69 @@
+<div class="page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-green"><i class="fas fa-medal"></i></div>
+      <div><h1>Promoções</h1><p>Histórico de promoções, progressões e ajustes</p></div>
+    </div>
+  </header>
+
+  <div class="chips-bar">
+    <button class="chip" [class.active]="activeFilter === 'all'" (click)="setFilter('all')">Todas <span class="chip-count">{{ promotions.length }}</span></button>
+    <button class="chip" [class.active]="activeFilter === 'promotion'" (click)="setFilter('promotion')">Promoções <span class="chip-count">{{ countByType('promotion') }}</span></button>
+    <button class="chip" [class.active]="activeFilter === 'progression'" (click)="setFilter('progression')">Progressões <span class="chip-count">{{ countByType('progression') }}</span></button>
+    <button class="chip" [class.active]="activeFilter === 'adjustment'" (click)="setFilter('adjustment')">Ajustes <span class="chip-count">{{ countByType('adjustment') }}</span></button>
+  </div>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <div *ngIf="!loading" class="promotions-grid">
+    <div *ngFor="let p of filtered" class="promo-card type-{{ p.type }}">
+      <div class="promo-header">
+        <div class="promo-badge" [class]="'badge-' + p.type">
+          <i class="fas" [ngClass]="getTypeIcon(p.type)"></i>
+          {{ getTypeLabel(p.type) }}
+        </div>
+        <span class="status-pill status-{{ p.status }}">{{ p.status === 'approved' ? 'Aprovada' : p.status }}</span>
+      </div>
+
+      <div class="promo-positions">
+        <div class="pos-block from">
+          <span class="pos-label">De</span>
+          <span class="pos-value">{{ p.fromPosition }}</span>
+          <span class="pos-level">{{ p.fromLevel }}</span>
+        </div>
+        <div class="pos-arrow"><i class="fas fa-arrow-right"></i></div>
+        <div class="pos-block to">
+          <span class="pos-label">Para</span>
+          <span class="pos-value">{{ p.toPosition }}</span>
+          <span class="pos-level">{{ p.toLevel }}</span>
+        </div>
+      </div>
+
+      <div class="promo-salary-block">
+        <div class="sal-row">
+          <span class="sal-label">Anterior</span>
+          <span class="sal-old">{{ formatSalary(p.fromSalary) }}</span>
+        </div>
+        <div class="sal-row">
+          <span class="sal-label">Novo</span>
+          <span class="sal-new">{{ formatSalary(p.toSalary) }}</span>
+        </div>
+        <div class="raise-badge"><i class="fas fa-arrow-up"></i> +{{ getRaisePercent(p.fromSalary, p.toSalary) }}%</div>
+      </div>
+
+      <div class="promo-footer">
+        <div class="footer-info">
+          <span><i class="fas fa-calendar-check"></i> Efetiva em {{ formatDate(p.effectiveDate) }}</span>
+          <span><i class="fas fa-user-check"></i> {{ p.approvedBy }}</span>
+        </div>
+        <p class="promo-justification" *ngIf="p.justification">
+          <i class="fas fa-quote-left"></i> {{ p.justification }}
+        </p>
+      </div>
+    </div>
+
+    <div *ngIf="filtered.length === 0" class="empty-state" style="grid-column: 1/-1;">
+      <i class="fas fa-medal"></i><h3>Sem registos</h3><p>Nenhuma promoção nesta categoria.</p>
+    </div>
+  </div>
+</div>

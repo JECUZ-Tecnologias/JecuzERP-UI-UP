@@ -1,0 +1,148 @@
+<div class="page">
+
+  <div *ngIf="toast" class="toast" [class.toast-success]="toast.type === 'success'" [class.toast-error]="toast.type === 'error'">
+    <i class="fas" [ngClass]="toast.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'"></i>
+    <span>{{ toast.message }}</span>
+  </div>
+
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-orange"><i class="fas fa-hand-holding-usd"></i></div>
+      <div><h1>Solicitar Adiantamento</h1><p>Peça um adiantamento do seu salário</p></div>
+    </div>
+    <button class="btn-secondary" (click)="onCancel()"><i class="fas fa-arrow-left"></i> Voltar</button>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <div *ngIf="!loading" class="request-layout">
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-container" novalidate>
+
+      <!-- Valor -->
+      <section class="form-section">
+        <h3 class="section-title"><i class="fas fa-money-bill-wave"></i> Valor do Adiantamento</h3>
+
+        <div class="form-field">
+          <label for="amount">Valor solicitado *</label>
+          <div class="amount-input">
+            <span class="currency">Kz</span>
+            <input id="amount" type="number" formControlName="amount"
+                   [min]="minAmount" [max]="maxAmount" step="10000"
+                   [class.invalid]="isInvalid('amount')"
+                   placeholder="0">
+          </div>
+          <span class="hint">Entre {{ formatCurrency(minAmount) }} e {{ formatCurrency(maxAmount) }}</span>
+          <span class="error" *ngIf="isInvalid('amount')">
+            Valor deve estar entre {{ formatCurrency(minAmount) }} e {{ formatCurrency(maxAmount) }}.
+          </span>
+        </div>
+
+        <!-- Sugestões rápidas -->
+        <div class="quick-amounts">
+          <button type="button" class="quick-btn" (click)="form.patchValue({ amount: 100000 })">100.000 Kz</button>
+          <button type="button" class="quick-btn" (click)="form.patchValue({ amount: 200000 })">200.000 Kz</button>
+          <button type="button" class="quick-btn" (click)="form.patchValue({ amount: 300000 })">300.000 Kz</button>
+          <button type="button" class="quick-btn" (click)="form.patchValue({ amount: 500000 })">500.000 Kz</button>
+        </div>
+      </section>
+
+      <!-- Parcelas -->
+      <section class="form-section">
+        <h3 class="section-title"><i class="fas fa-layer-group"></i> Plano de Pagamento</h3>
+
+        <div class="form-field">
+          <label for="installments">Número de parcelas *</label>
+          <div class="installments-grid">
+            <label *ngFor="let i of installmentOptions" class="installment-card"
+                   [class.selected]="selectedInstallments === i">
+              <input type="radio" formControlName="installments" [value]="i">
+              <span class="ins-number">{{ i }}x</span>
+              <span class="ins-hint">{{ i === 1 ? 'Pagamento único' : i + ' meses' }}</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="calc-preview" *ngIf="selectedAmount > 0">
+          <div class="calc-row">
+            <span class="calc-label">Dedução mensal</span>
+            <span class="calc-value">{{ formatCurrency(monthlyDeduction) }}</span>
+          </div>
+          <div class="calc-row">
+            <span class="calc-label">Salário líquido depois</span>
+            <span class="calc-value" [class.negative]="netAfterDeduction < 0">{{ formatCurrency(netAfterDeduction) }}</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Motivo -->
+      <section class="form-section">
+        <h3 class="section-title"><i class="fas fa-comment-alt"></i> Motivo do Pedido</h3>
+
+        <div class="form-field">
+          <label for="reason">Motivo *</label>
+          <textarea id="reason" formControlName="reason" rows="4"
+                    placeholder="Descreva o motivo do adiantamento (mín. 20 caracteres)"
+                    [class.invalid]="isInvalid('reason')" maxlength="300"></textarea>
+          <div class="field-footer">
+            <span class="error" *ngIf="isInvalid('reason')">Mínimo 20 caracteres.</span>
+            <span class="char-count" [class.warning]="getCharCount() > 270">{{ getCharCount() }}/300</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Confirmação -->
+      <section class="form-section">
+        <label class="confirm-checkbox">
+          <input type="checkbox" formControlName="confirm">
+          <span class="checkbox-box"><i class="fas fa-check"></i></span>
+          <span class="checkbox-text">
+            Confirmo que li e aceito as condições do adiantamento. Autorizo a dedução mensal no meu salário até liquidação total.
+            <small *ngIf="isInvalid('confirm')">Deve confirmar para prosseguir.</small>
+          </span>
+        </label>
+      </section>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="onCancel()" [disabled]="submitting">
+          <i class="fas fa-times"></i> Cancelar
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="submitting">
+          <i class="fas" [ngClass]="submitting ? 'fa-spinner fa-spin' : 'fa-paper-plane'"></i>
+          {{ submitting ? 'A enviar...' : 'Submeter Pedido' }}
+        </button>
+      </div>
+    </form>
+
+    <aside class="sidebar">
+      <div class="sidebar-card info-card">
+        <div class="info-header"><i class="fas fa-info-circle"></i><h4>Condições</h4></div>
+        <ul class="info-list">
+          <li>Valor entre <strong>{{ formatCurrency(minAmount) }}</strong> e <strong>{{ formatCurrency(maxAmount) }}</strong></li>
+          <li>Até <strong>6 parcelas</strong> mensais</li>
+          <li>Sem juros para colaboradores</li>
+          <li>Aprovação em até <strong>3 dias úteis</strong></li>
+          <li>Só pode ter <strong>1 adiantamento ativo</strong> de cada vez</li>
+        </ul>
+      </div>
+
+      <div class="sidebar-card warning-card" *ngIf="selectedAmount > 0 && selectedInstallments > 0">
+        <div class="warning-header"><i class="fas fa-calculator"></i><h4>Simulação</h4></div>
+        <div class="warning-body">
+          <div class="sim-row">
+            <span>Valor a receber</span>
+            <strong>{{ formatCurrency(selectedAmount) }}</strong>
+          </div>
+          <div class="sim-row">
+            <span>Dedução mensal</span>
+            <strong class="negative">−{{ formatCurrency(monthlyDeduction) }}</strong>
+          </div>
+          <div class="sim-row">
+            <span>Duração</span>
+            <strong>{{ selectedInstallments }} {{ selectedInstallments === 1 ? 'mês' : 'meses' }}</strong>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>

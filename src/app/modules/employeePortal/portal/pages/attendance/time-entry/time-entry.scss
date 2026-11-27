@@ -1,0 +1,81 @@
+:host { display: block; padding: 1.5rem; background: #f8fafc; min-height: 100%; font-family: 'Poppins', 'Segoe UI', sans-serif; }
+.ponto-page { max-width: 900px; margin: 0 auto; }
+
+.page-header { margin-bottom: 1.5rem; }
+.header-title {
+  display: flex; align-items: center; gap: 1rem;
+  h1 { margin: 0; font-size: 1.5rem; font-weight: 700; color: #0f172a; }
+  p { margin: 0.2rem 0 0; font-size: 0.85rem; color: #64748b; text-transform: capitalize; }
+}
+.icon-wrap {
+  width: 46px; height: 46px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.15rem; flex-shrink: 0;
+  &.icon-blue { background: #e0e7ff; color: #0b3ba3; }
+}
+
+.clock-card {
+  background: linear-gradient(135deg, #0b3ba3, #1d4ed8);
+  color: white; border-radius: 1.2rem;
+  padding: 2.5rem 1.5rem;
+  text-align: center; margin-bottom: 1.5rem;
+  box-shadow: 0 15px 35px -10px rgba(11,59,163,0.5);
+}
+.clock-display {
+  font-size: 4rem; font-weight: 800; font-family: 'Courier New', monospace;
+  letter-spacing: 4px; text-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+.clock-subtitle { font-size: 0.85rem; opacity: 0.85; margin-top: 0.5rem; letter-spacing: 1.5px; text-transform: uppercase; }
+
+.actions-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 1rem; margin-bottom: 1.5rem;
+}
+
+.action-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  padding: 1.25rem 0.75rem;
+  border-radius: 1rem; border: 2px solid #e2e8f0;
+  background: white; cursor: pointer;
+  transition: all 0.2s; font-family: inherit;
+  color: #475569;
+
+  i { font-size: 1.5rem; }
+  .btn-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .btn-time { font-size: 1rem; font-weight: 700; color: #0f172a; font-family: 'Courier New', monospace; }
+
+  &:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  &.action-in:not(:disabled)      { border-color: #16a34a; color: #16a34a; &:hover { background: #f0fdf4; } }
+  &.action-break:not(:disabled)   { border-color: #d97706; color: #d97706; &:hover { background: #fffbeb; } }
+  &.action-break-end:not(:disabled) { border-color: #0891b2; color: #0891b2; &:hover { background: #ecfeff; } }
+  &.action-out:not(:disabled)     { border-color: #dc2626; color: #dc2626; &:hover { background: #fef2f2; } }
+}
+
+.summary-card {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 1rem; background: white; border-radius: 1rem;
+  padding: 1.25rem; border: 1px solid #f1f5f9;
+}
+.summary-item {
+  display: flex; align-items: center; gap: 0.85rem;
+  i { width: 40px; height: 40px; border-radius: 10px; background: #f1f5f9; color: #0b3ba3;
+      display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+  div { display: flex; flex-direction: column; }
+  .label { font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600; }
+  .value { font-size: 1.05rem; font-weight: 700; color: #0f172a; font-family: 'Courier New', monospace; }
+  &.highlight .value { color: #16a34a; }
+}
+
+@media (max-width: 768px) {
+  .actions-grid { grid-template-columns: repeat(2, 1fr); }
+  .clock-display { font-size: 3rem; }
+  .summary-card { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  :host { padding: 1rem 0.85rem; }
+  .clock-display { font-size: 2.4rem; letter-spacing: 2px; }
+  .clock-card { padding: 1.75rem 1rem; }
+  .action-btn { padding: 1rem 0.5rem; i { font-size: 1.2rem; } }
+}

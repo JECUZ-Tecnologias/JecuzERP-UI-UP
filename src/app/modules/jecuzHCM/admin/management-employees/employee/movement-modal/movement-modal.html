@@ -1,0 +1,34 @@
+<div class="modal-backdrop" (click)="onClose()"></div>
+
+<div class="modal-container" role="dialog" aria-modal="true">
+  <h2>Nova Movimentação</h2>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="form-group">
+      <label>Tipo de Movimentação</label>
+      <select formControlName="type">
+        <option value="" disabled>Selecione</option>
+        @for (t of movementTypes; track t) {
+          <option [value]="t">{{ t }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Data</label>
+      <input type="date" formControlName="date" />
+    </div>
+
+    <div class="form-group">
+      <label>Descrição</label>
+      <textarea formControlName="description" rows="3"></textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="cancel" (click)="onClose()">Cancelar</button>
+      <button class="save" type="submit" [disabled]="form.invalid">
+        Salvar
+      </button>
+    </div>
+  </form>
+</div>

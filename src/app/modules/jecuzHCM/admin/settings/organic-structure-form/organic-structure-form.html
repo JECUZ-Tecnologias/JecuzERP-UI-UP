@@ -1,0 +1,221 @@
+<div class="container-fluid py-3">
+  <div class="d-flex align-items-center flex-wrap gap-3 mb-4">
+    <button
+      routerLink="/hcm/configuracoes/estrutura-organica"
+      class="btn btn-light btn-sm border shadow-sm rounded-pill"
+    >
+      <i class="bi bi-arrow-left"></i> Voltar
+    </button>
+    <div>
+      <h5 class="section-title mb-0">
+        {{
+          isEditMode ? "Editar Estrutura Orgânica" : "Nova Estrutura Orgânica"
+        }}
+      </h5>
+      <p class="text-muted small mb-0">
+        {{
+          isEditMode
+            ? "Atualize as informações da hierarquia."
+            : "Selecione o nível hierárquico para definir a árvore de dependências."
+        }}
+      </p>
+    </div>
+  </div>
+
+  <div class="card card-settings">
+    <div class="card-body p-3 p-md-4">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="row g-3">
+          <div class="col-12 col-md-6 form-floating-custom">
+            <label class="form-label small fw-semibold text-secondary"
+              >Tipo de Estrutura Orgânica
+              <span class="text-danger">*</span></label
+            >
+            <select
+              class="form-select form-select-sm"
+              formControlName="branchTypeId"
+              [class.is-invalid]="isInvalid('branchTypeId')"
+            >
+              <option value="" disabled selected>Selecione o tipo...</option>
+              @for (type of structureTypes; track type.id) {
+                <option [value]="type.id">{{ type.name }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="col-12 col-md-6 form-floating-custom">
+            <label class="form-label small fw-semibold text-secondary"
+              >Empresa <span class="text-danger">*</span></label
+            >
+            <select
+              class="form-select form-select-sm"
+              formControlName="companyId"
+            >
+              <option value="1">Jecuz</option>
+            </select>
+          </div>
+
+          @if (
+            showDirectionSelect || showDepartmentSelect || showSectionSelect
+          ) {
+            <div class="col-12 bg-light p-3 rounded border my-3">
+              <h6 class="small fw-bold text-primary mb-3">
+                <i class="bi bi-diagram-3"></i> Definição da Hierarquia Superior
+              </h6>
+              <div class="row g-2">
+                @if (showDirectionSelect) {
+                  <div class="col-12 col-md-4">
+                    <label class="small text-muted fw-semibold"
+                      >1. Selecione a Direção</label
+                    >
+                    <select
+                      class="form-select form-select-sm"
+                      formControlName="tempDirection"
+                    >
+                      <option [value]="null" disabled selected>
+                        Escolha a Direção...
+                      </option>
+                      @for (dir of directions; track dir.id) {
+                        <option [value]="dir.id">{{ dir.fullName }}</option>
+                      }
+                    </select>
+                  </div>
+                }
+                @if (showDepartmentSelect) {
+                  <div class="col-12 col-md-4">
+                    <label class="small text-muted fw-semibold"
+                      >2. Selecione o Departamento</label
+                    >
+                    <select
+                      class="form-select form-select-sm"
+                      formControlName="tempDepartment"
+                    >
+                      <option [value]="null" disabled selected>
+                        Escolha o Departamento...
+                      </option>
+                      @for (dept of departments; track dept.id) {
+                        <option [value]="dept.id">{{ dept.fullName }}</option>
+                      }
+                    </select>
+                  </div>
+                }
+                @if (showSectionSelect) {
+                  <div class="col-12 col-md-4">
+                    <label class="small text-muted fw-semibold"
+                      >3. Selecione a Secção</label
+                    >
+                    <select
+                      class="form-select form-select-sm"
+                      formControlName="tempSection"
+                    >
+                      <option [value]="null" disabled selected>
+                        Escolha a Secção...
+                      </option>
+                      @for (sec of sections; track sec.id) {
+                        <option [value]="sec.id">{{ sec.fullName }}</option>
+                      }
+                    </select>
+                  </div>
+                }
+              </div>
+              @if (form.get("parentBranch")?.value) {
+                <div class="mt-2 text-primary small fw-semibold">
+                  <i class="bi bi-check-circle-fill"></i> ID de Parentesco
+                  Vinculado: {{ form.get("parentBranch")?.value }}
+                </div>
+              }
+            </div>
+          }
+
+          <div class="col-12 col-md-4 form-floating-custom">
+            <label class="form-label small fw-semibold text-secondary"
+              >Código Principal <span class="text-danger">*</span></label
+            >
+            <input
+              type="text"
+              class="form-control form-control-sm text-uppercase"
+              formControlName="mainCode"
+              placeholder="Ex: DIR-FIN"
+            />
+          </div>
+
+          <div class="col-12 col-md-4 form-floating-custom">
+            <label class="form-label small fw-semibold text-secondary"
+              >Código Filial <span class="text-danger">*</span></label
+            >
+            <input
+              type="text"
+              class="form-control form-control-sm"
+              formControlName="branchCode"
+              placeholder="Ex: AO-01"
+            />
+          </div>
+
+          <div class="col-12 col-md-4 form-floating-custom">
+            <label class="form-label small fw-semibold text-secondary"
+              >Localização</label
+            >
+            <input
+              type="text"
+              class="form-control form-control-sm"
+              formControlName="location"
+            />
+          </div>
+
+          <div class="col-12 col-md-6 form-floating-custom">
+            <label class="form-label small fw-semibold text-secondary"
+              >Nome Curto <span class="text-danger">*</span></label
+            >
+            <input
+              type="text"
+              class="form-control form-control-sm"
+              formControlName="name"
+              placeholder="Ex: Contabilidade"
+            />
+          </div>
+
+          <div class="col-12 col-md-6 form-floating-custom">
+            <label class="form-label small fw-semibold text-secondary"
+              >Nome Completo <span class="text-danger">*</span></label
+            >
+            <input
+              type="text"
+              class="form-control form-control-sm"
+              formControlName="fullName"
+            />
+          </div>
+
+          <div class="col-12 form-floating-custom">
+            <label class="form-label small fw-semibold text-secondary"
+              >Descrição</label
+            >
+            <textarea
+              class="form-control form-control-sm"
+              rows="2"
+              formControlName="description"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+
+          <button
+            type="button"
+            routerLink="/hcm/configuracoes/estrutura-organica"
+            class="btn btn-light btn-sm border rounded-pill"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary btn-sm rounded-pill shadow-sm"
+            [disabled]="isSubmitting"
+          >
+            <i class="bi bi-check-lg"></i> Guardar Estrutura Orgânica
+          </button>
+
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

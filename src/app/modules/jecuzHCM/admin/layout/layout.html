@@ -1,0 +1,20 @@
+<div class="app-shell">
+  <!-- Sidebar modal (controlado pelo Layout) -->
+  <app-sidebar
+    [mobileOpen]="mobileSidebarOpen"
+    (closeMobile)="closeMobileSidebar()">
+  </app-sidebar>
+
+  <!-- Área principal -->
+  <div class="app-main">
+    <app-header
+      [sidebarOpen]="mobileSidebarOpen"
+      (openMobileSidebar)="openMobileSidebar()"
+      (closeMobileSidebar)="closeMobileSidebar()">
+    </app-header>
+
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

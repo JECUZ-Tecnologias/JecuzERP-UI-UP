@@ -1,0 +1,251 @@
+<div class="container-fluid py-3">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h5 class="fw-bold mb-0">Assiduidade</h5>
+      <p class="text-muted small mb-0">Registo diário de marcações de ponto</p>
+    </div>
+    <div>
+      <span class="badge bg-secondary">
+        {{ filteredList.length }} registo{{
+          filteredList.length !== 1 ? "s" : ""
+        }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Container principal centralizado -->
+  <div class="d-flex flex-column align-items-center gap-3 my-4">
+    <!-- Relógio Interativo -->
+    <button
+      (click)="registerPoint()"
+      [disabled]="isRegistering"
+      class="btn btn-outline-success border-0 shadow-sm p-4 d-flex align-items-center gap-3 rounded-3"
+      style="min-width: 290px; background: #eef7ef"
+      [class.opacity-50]="isRegistering"
+    >
+      <div class="text-start">
+        <div class="display-6 fw-bold mb-0 font-monospace text-dark">
+          {{ currentTime | date: "HH:mm:ss" }}
+        </div>
+        <div class="small text-muted">
+          {{ isRegistering ? "Registando..." : "Registar Ponto Agora" }}
+        </div>
+      </div>
+
+      @if (isRegistering) {
+        <div class="spinner-border spinner-border-sm text-success"></div>
+      } @else {
+        <i class="bi bi-fingerprint h3 mb-0 text-success"></i>
+      }
+    </button>
+
+    <!-- Botão de Picagem -->
+    <button
+      (click)="registerPoint()"
+      [disabled]="isRegistering"
+      class="btn btn-primary btn-sm px-4"
+    >
+      @if (isRegistering) {
+        <span class="spinner-border spinner-border-sm me-2"></span>
+        Registando...
+      } @else {
+        <i class="bi bi-clock-history me-2"></i>
+        Efetuar a picagem
+      }
+    </button>
+
+    <!-- Informação extra -->
+    <div class="text-muted small">
+      <i class="bi bi-info-circle"></i>
+      Será registado como <strong>"Presença"</strong>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- ÁREA DE MENSAGENS DE ERRO E SUCESSO ADICIONADA -->
+    <!-- ============================================ -->
+    @if (errorMessage) {
+      <div
+        class="alert alert-danger d-flex align-items-center small py-2 w-100"
+        style="max-width: 400px"
+        role="alert"
+      >
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <div>{{ errorMessage }}</div>
+      </div>
+    }
+
+    @if (successMessage) {
+      <div
+        class="alert alert-success d-flex align-items-center small py-2 w-100"
+        style="max-width: 400px"
+        role="alert"
+      >
+        <i class="bi bi-check-circle-fill me-2"></i>
+        <div>{{ successMessage }}</div>
+      </div>
+    }
+  </div>
+
+  <!-- Filtros -->
+  <div class="mb-3 d-flex gap-2">
+    <input
+      type="text"
+      class="form-control form-control-sm"
+      style="max-width: 300px"
+      placeholder="🔍 Filtrar por data ou observação..."
+      [(ngModel)]="searchTerm"
+      (input)="filterData()"
+    />
+    @if (searchTerm) {
+      <button
+        class="btn btn-outline-secondary btn-sm"
+        (click)="searchTerm = ''; filterData()"
+      >
+        <i class="bi bi-x-lg"></i>
+      </button>
+    }
+  </div>
+
+  <!-- Tabela -->
+  <div class="table-responsive">
+    <table class="table table-hover align-middle border-top">
+      <thead class="table-light">
+        <tr>
+          <th>Data</th>
+          <th>Entrada</th>
+          <th>Saída</th>
+          <th>Tempo Trab.</th>
+          <th>Observação</th>
+          <th class="text-end">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (isLoading) {
+          <tr>
+            <td colspan="6" class="text-center py-4 text-muted">
+              <div class="spinner-border spinner-border-sm text-primary"></div>
+              A carregar...
+            </td>
+          </tr>
+        } @else {
+          @for (item of filteredList; track item.id) {
+            <tr>
+              <td>
+                <span class="fw-medium">
+                  {{ item.referenceDate | date: "dd/MM/yyyy" }}
+                </span>
+                <br />
+                <small class="text-muted">
+                  {{ item.referenceDate | date: "HH:mm" }}
+                </small>
+              </td>
+              <td class="fw-mono">
+                @if (formatTime(item.clockIn) !== "--:--") {
+                  <span class="badge bg-success bg-opacity-10 text-success">
+                    <i class="bi bi-box-arrow-in-right me-1"></i>
+                    {{ formatTime(item.clockIn) }}
+                  </span>
+                } @else {
+                  <span class="text-muted">--:--</span>
+                }
+              </td>
+              <td class="fw-mono">
+                @if (formatTime(item.clockOut) !== "--:--") {
+                  <span class="badge bg-danger bg-opacity-10 text-danger">
+                    <i class="bi bi-box-arrow-right me-1"></i>
+                    {{ formatTime(item.clockOut) }}
+                  </span>
+                } @else {
+                  <span class="text-muted">--:--</span>
+                }
+              </td>
+              <td>
+                @if (item.workedTime) {
+                  <span class="fw-bold">{{ item.workedTime }}h</span>
+                } @else {
+                  <span class="text-muted">-</span>
+                }
+              </td>
+              <td
+                class="text-truncate"
+                style="max-width: 150px"
+                title="{{ item.observation }}"
+              >
+                {{ item.observation || "-" }}
+              </td>
+              <td class="text-end">
+                <button
+                  (click)="onDelete(item.id)"
+                  class="btn btn-light btn-sm text-danger"
+                  title="Eliminar registo"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="text-center py-4 text-muted">
+                @if (searchTerm) {
+                  <i class="bi bi-search"></i>
+                  Nenhum resultado encontrado para "{{ searchTerm }}"
+                } @else {
+                  <i class="bi bi-inbox"></i>
+                  Nenhum registo encontrado.
+                }
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Rodapé com informações -->
+  <div class="d-flex justify-content-between align-items-center mt-3">
+    <div class="text-muted small">
+      <i class="bi bi-dot"></i>
+      Última atualização: {{ currentTime | date: "HH:mm:ss" }}
+    </div>
+    <div class="text-muted small">
+      <i class="bi bi-info-circle"></i>
+      Os horários são registados automaticamente pelo sistema
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Confirmação -->
+@if (showDeleteModal) {
+  <div
+    class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
+    style="background: rgba(0, 0, 0, 0.5); z-index: 9999"
+    (click)="showDeleteModal = false"
+  >
+    <div class="card shadow-lg modal-sm" (click)="$event.stopPropagation()">
+      <div class="card-body p-4 text-center">
+        <i class="bi bi-exclamation-triangle text-warning h1"></i>
+        <h6 class="fw-bold mt-2">Confirmar Eliminação</h6>
+        <p class="small text-muted">Deseja remover esta marcação?</p>
+        <p class="small text-muted mb-3">Esta ação não pode ser desfeita.</p>
+        <div class="d-flex justify-content-center gap-2">
+          <button
+            class="btn btn-light btn-sm border px-4"
+            (click)="showDeleteModal = false"
+          >
+            Cancelar
+          </button>
+          <button
+            class="btn btn-danger btn-sm px-4"
+            (click)="confirmDelete()"
+            [disabled]="isDeleting"
+          >
+            @if (isDeleting) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            Eliminar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

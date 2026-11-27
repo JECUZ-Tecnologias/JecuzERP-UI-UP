@@ -1,0 +1,57 @@
+@use "bootstrap/scss/bootstrap";
+
+.payroll-tabs {
+  // Abas horizontais
+  .nav-tabs {
+    border-bottom: 2px solid #e0e0e0;
+    display: flex;
+    flex-wrap: nowrap;
+
+    .nav-item {
+      flex: 1; // cada aba ocupa espaço proporcional
+      text-align: center;
+    }
+ 
+    .nav-link {
+      color: #555;
+      font-weight: 500;
+      border: none;
+      border-bottom: 2px solid transparent;
+      transition: all 0.3s ease;
+      padding: 0.75rem 1.25rem;
+      background-color: transparent;
+      border-radius: 0;
+
+      &:hover {
+        color: #1976d2;
+        background-color: rgba(25, 118, 210, 0.05);
+      }
+
+      &.active {
+        color: #1976d2;
+        border-bottom: 2px solid #1976d2;
+        background-color: transparent;
+      }
+    }
+  }
+
+  // Conteúdo das abas
+  .tab-content {
+    padding: 1.5rem;
+    border: 1px solid #e0e0e0;
+    border-top: none;
+    background: #fff;
+    border-radius: 0 0 6px 6px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+
+    .tab-pane {
+      animation: fadeIn 0.3s ease-in-out;
+    }
+  }
+}
+
+// Animação suave ao trocar de aba
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}

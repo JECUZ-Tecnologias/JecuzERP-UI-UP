@@ -1,0 +1,79 @@
+<div class="page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-cyan"><i class="fas fa-receipt"></i></div>
+      <div><h1>Reembolsos</h1><p>Pedidos de reembolso e histórico</p></div>
+    </div>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <ng-container *ngIf="!loading">
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon i-green"><i class="fas fa-check-circle"></i></div>
+        <div><span class="stat-value">{{ formatCurrency(totalPaid) }}</span><span class="stat-label">Total reembolsado</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-orange"><i class="fas fa-clock"></i></div>
+        <div><span class="stat-value">{{ formatCurrency(totalPending) }}</span><span class="stat-label">Pendente</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-blue"><i class="fas fa-list"></i></div>
+        <div><span class="stat-value">{{ reimbursements.length }}</span><span class="stat-label">Total pedidos</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-cyan"><i class="fas fa-paperclip"></i></div>
+        <div><span class="stat-value">{{ reimbursements.length - countByStatus('pending') }}</span><span class="stat-label">Com comprovativo</span></div>
+      </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="chips-bar">
+      <button class="chip" [class.active]="activeFilter === 'all'" (click)="setFilter('all')">Todos <span class="chip-count">{{ reimbursements.length }}</span></button>
+      <button class="chip" [class.active]="activeFilter === 'pending'" (click)="setFilter('pending')">Pendentes <span class="chip-count">{{ countByStatus('pending') }}</span></button>
+      <button class="chip" [class.active]="activeFilter === 'approved'" (click)="setFilter('approved')">Aprovados <span class="chip-count">{{ countByStatus('approved') }}</span></button>
+      <button class="chip" [class.active]="activeFilter === 'paid'" (click)="setFilter('paid')">Reembolsados <span class="chip-count">{{ countByStatus('paid') }}</span></button>
+    </div>
+
+    <!-- Lista -->
+    <div class="reimb-list">
+      <div *ngFor="let r of filtered" class="reimb-card status-{{ r.status }}">
+
+        <div class="reimb-icon type-{{ r.type }}">
+          <i class="fas" [ngClass]="getTypeIcon(r.type)"></i>
+        </div>
+
+        <div class="reimb-body">
+          <div class="reimb-title-row">
+            <h3>{{ r.title }}</h3>
+            <span class="status-pill status-{{ r.status }}">
+              <i class="fas" [ngClass]="getStatusIcon(r.status)"></i>
+              {{ getStatusLabel(r.status) }}
+            </span>
+          </div>
+          <p class="reimb-desc">{{ r.description }}</p>
+          <div class="reimb-meta">
+            <span class="type-badge type-{{ r.type }}">{{ getTypeLabel(r.type) }}</span>
+            <span><i class="fas fa-calendar"></i> Pedido em {{ formatDate(r.requestDate) }}</span>
+            <span *ngIf="r.paymentDate"><i class="fas fa-money-bill-wave"></i> Pago em {{ formatDate(r.paymentDate) }}</span>
+            <span class="receipt-badge" *ngIf="r.receiptAttached"><i class="fas fa-paperclip"></i> Comprovativo</span>
+          </div>
+          <p class="reimb-notes" *ngIf="r.notes"><i class="fas fa-info-circle"></i> {{ r.notes }}</p>
+        </div>
+
+        <div class="reimb-amount">
+          <span class="amount-value">{{ formatCurrency(r.amount) }}</span>
+          <span class="amount-label" *ngIf="r.approvedBy">Aprovado por {{ r.approvedBy }}</span>
+        </div>
+      </div>
+
+      <div *ngIf="filtered.length === 0" class="empty-state">
+        <i class="fas fa-receipt"></i>
+        <h3>Sem reembolsos</h3>
+        <p>Não existem pedidos nesta categoria.</p>
+      </div>
+    </div>
+  </ng-container>
+</div>

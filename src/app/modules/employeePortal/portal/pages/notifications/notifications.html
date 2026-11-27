@@ -1,0 +1,63 @@
+﻿<div class="notifications-page">
+  <header class="page-header">
+    <div class="header-title">
+      <h1>Notificações</h1>
+      <span class="badge-unread" *ngIf="unreadCount > 0">{{ unreadCount }} não lidas</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn-action" (click)="markAllAsRead()" [disabled]="unreadCount === 0">
+        <i class="fas fa-check-double"></i> Marcar todas como lidas
+      </button>
+      <button class="btn-action danger" (click)="clearAll()" [disabled]="notifications.length === 0">
+        <i class="fas fa-trash-alt"></i> Limpar tudo
+      </button>
+    </div>
+  </header>
+
+  <div class="search-bar">
+    <i class="fas fa-search"></i>
+    <input type="text" placeholder="Pesquisar notificações..." [(ngModel)]="searchTerm" (input)="onSearch()">
+  </div>
+
+  <div class="filters">
+    <button *ngFor="let f of filters" class="filter-chip" [class.active]="activeFilter === f.key" (click)="setFilter(f.key)">
+      <i class="fas" [ngClass]="f.icon"></i>
+      {{ f.label }}
+      <span class="chip-count" *ngIf="f.key !== 'all' && f.key !== 'unread'">{{ countByCategory(f.key) }}</span>
+      <span class="chip-count" *ngIf="f.key === 'unread' && unreadCount > 0">{{ unreadCount }}</span>
+    </button>
+  </div>
+
+  <div class="notifications-list" *ngIf="filtered.length > 0; else emptyState">
+    <article *ngFor="let n of filtered" class="notification-card" [class.unread]="!n.read" [class.priority-high]="n.priority === 'high'" (click)="markAsRead(n)">
+      <div class="notif-icon" [style.background-color]="getCategoryColor(n.category) + '15'">
+        <i class="fas" [ngClass]="getCategoryIcon(n.category)" [style.color]="getCategoryColor(n.category)"></i>
+      </div>
+      <div class="notif-body">
+        <div class="notif-header">
+          <h3>{{ n.title }}</h3>
+          <span class="notif-time">{{ formatRelative(n.date) }}</span>
+        </div>
+        <p class="notif-message">{{ n.message }}</p>
+        <div class="notif-footer">
+          <span class="notif-tag" [style.color]="getCategoryColor(n.category)" [style.background-color]="getCategoryColor(n.category) + '15'">{{ n.category | uppercase }}</span>
+          <a *ngIf="n.actionUrl" [routerLink]="n.actionUrl" class="notif-action" (click)="$event.stopPropagation()">
+            {{ n.actionLabel || 'Ver' }} <i class="fas fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+      <button class="notif-delete" (click)="delete(n, $event)" aria-label="Eliminar">
+        <i class="fas fa-times"></i>
+      </button>
+      <span class="unread-dot" *ngIf="!n.read"></span>
+    </article>
+  </div>
+
+  <ng-template #emptyState>
+    <div class="empty-state">
+      <i class="fas fa-bell-slash"></i>
+      <h3>Sem notificações</h3>
+      <p>Não existem notificações para mostrar neste momento.</p>
+    </div>
+  </ng-template>
+</div>

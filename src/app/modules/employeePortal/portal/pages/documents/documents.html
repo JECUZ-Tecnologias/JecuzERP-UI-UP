@@ -1,0 +1,138 @@
+<div class="page">
+  <div *ngIf="toast" class="toast" [class.toast-success]="toast.type === 'success'" [class.toast-error]="toast.type === 'error'">
+    <i class="fas" [ngClass]="toast.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'"></i>
+    <span>{{ toast.message }}</span>
+  </div>
+
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-blue"><i class="fas fa-folder-open"></i></div>
+      <div><h1>Meus Documentos</h1><p>Todos os documentos do seu processo pessoal</p></div>
+    </div>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar documentos...</p></div>
+
+  <ng-container *ngIf="!loading && summary">
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon i-blue"><i class="fas fa-file-alt"></i></div>
+        <div><span class="stat-value">{{ summary.totalDocuments }}</span><span class="stat-label">Total</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-green"><i class="fas fa-plus-circle"></i></div>
+        <div><span class="stat-value">{{ summary.newDocuments }}</span><span class="stat-label">Novos</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-orange"><i class="fas fa-pen-nib"></i></div>
+        <div><span class="stat-value">{{ summary.pendingSignature }}</span><span class="stat-label">Por assinar</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-red"><i class="fas fa-exclamation-triangle"></i></div>
+        <div><span class="stat-value">{{ summary.expiringSoon }}</span><span class="stat-label">A expirar</span></div>
+      </div>
+    </div>
+
+    <!-- Search + view toggle -->
+    <div class="toolbar">
+      <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Pesquisar documentos..." [(ngModel)]="searchTerm" (input)="onSearch()">
+      </div>
+      <div class="view-toggle">
+        <button [class.active]="viewMode === 'grid'" (click)="setView('grid')"><i class="fas fa-th-large"></i></button>
+        <button [class.active]="viewMode === 'list'" (click)="setView('list')"><i class="fas fa-list"></i></button>
+      </div>
+    </div>
+
+    <!-- Categorias -->
+    <div class="chips-bar">
+      <button *ngFor="let c of categories" class="chip" [class.active]="activeCategory === c.key" (click)="setCategory(c.key)">
+        <i class="fas" [ngClass]="c.icon"></i> {{ c.label }}
+        <span class="chip-count" *ngIf="c.key !== 'all'">{{ countByCategory(c.key) }}</span>
+        <span class="chip-count" *ngIf="c.key === 'all'">{{ documents.length }}</span>
+      </button>
+    </div>
+
+    <!-- GRELHA -->
+    <div *ngIf="viewMode === 'grid'" class="docs-grid">
+      <div *ngFor="let d of filtered" class="doc-card" [class.new]="d.isNew" [class.expiring]="isExpiring(d)">
+        <div class="doc-top">
+          <div class="doc-format" [style.color]="getFormatColor(d.format)" [style.background]="getFormatColor(d.format) + '15'">
+            <i class="fas" [ngClass]="getFormatIcon(d.format)"></i>
+            <span>{{ d.format | uppercase }}</span>
+          </div>
+          <span class="new-badge" *ngIf="d.isNew">NOVO</span>
+          <span class="expiring-badge" *ngIf="isExpiring(d) && !isExpired(d)"><i class="fas fa-exclamation-triangle"></i> {{ getDaysUntilExpiry(d) }}d</span>
+          <span class="expired-badge" *ngIf="isExpired(d)"><i class="fas fa-times-circle"></i> Expirado</span>
+        </div>
+
+        <h3 class="doc-name">{{ d.name }}</h3>
+        <p class="doc-desc">{{ d.description }}</p>
+
+        <div class="doc-meta">
+          <span class="cat-tag cat-{{ d.category }}"><i class="fas" [ngClass]="getCategoryIcon(d.category)"></i> {{ getCategoryLabel(d.category) }}</span>
+          <span class="meta-item"><i class="fas fa-hdd"></i> {{ formatSize(d.size) }}</span>
+          <span class="meta-item">v{{ d.version }}</span>
+        </div>
+
+        <div class="doc-dates">
+          <span><i class="fas fa-calendar-plus"></i> {{ formatDate(d.uploadedAt) }}</span>
+          <span *ngIf="d.expiresAt" [class.expired]="isExpired(d)">
+            <i class="fas fa-calendar-times"></i> {{ formatDate(d.expiresAt) }}
+          </span>
+        </div>
+
+        <div class="sign-status" *ngIf="d.requiresSignature">
+          <span class="sign-badge" [class.signed]="d.signed">
+            <i class="fas" [ngClass]="d.signed ? 'fa-check-circle' : 'fa-clock'"></i>
+            {{ d.signed ? 'Assinado' : 'Por assinar' }}
+          </span>
+        </div>
+
+        <div class="doc-actions">
+          <button class="btn-download" (click)="download(d)"><i class="fas fa-download"></i> Descarregar</button>
+          <button *ngIf="d.requiresSignature && !d.signed" class="btn-sign" (click)="sign(d)"><i class="fas fa-pen-nib"></i> Assinar</button>
+        </div>
+      </div>
+
+      <div *ngIf="filtered.length === 0" class="empty-state" style="grid-column: 1/-1;">
+        <i class="fas fa-folder-open"></i><h3>Sem documentos</h3><p>Nenhum documento nesta categoria.</p>
+      </div>
+    </div>
+
+    <!-- LISTA -->
+    <div *ngIf="viewMode === 'list'" class="docs-list">
+      <div *ngFor="let d of filtered" class="doc-row" [class.new]="d.isNew">
+        <div class="row-format" [style.color]="getFormatColor(d.format)" [style.background]="getFormatColor(d.format) + '15'">
+          <i class="fas" [ngClass]="getFormatIcon(d.format)"></i>
+        </div>
+        <div class="row-body">
+          <div class="row-title-row">
+            <h4>{{ d.name }}</h4>
+            <span class="new-badge small" *ngIf="d.isNew">NOVO</span>
+            <span class="sign-badge small" *ngIf="d.requiresSignature" [class.signed]="d.signed">
+              <i class="fas" [ngClass]="d.signed ? 'fa-check-circle' : 'fa-clock'"></i>
+              {{ d.signed ? 'Assinado' : 'Por assinar' }}
+            </span>
+          </div>
+          <div class="row-meta">
+            <span class="cat-tag cat-{{ d.category }}"><i class="fas" [ngClass]="getCategoryIcon(d.category)"></i> {{ getCategoryLabel(d.category) }}</span>
+            <span><i class="fas fa-calendar"></i> {{ formatDate(d.uploadedAt) }}</span>
+            <span><i class="fas fa-hdd"></i> {{ formatSize(d.size) }}</span>
+            <span *ngIf="d.expiresAt" [class.expired-text]="isExpired(d)"><i class="fas fa-calendar-times"></i> Expira {{ formatDate(d.expiresAt) }}</span>
+          </div>
+        </div>
+        <div class="row-actions">
+          <button class="row-btn" (click)="download(d)" title="Descarregar"><i class="fas fa-download"></i></button>
+          <button *ngIf="d.requiresSignature && !d.signed" class="row-btn sign" (click)="sign(d)" title="Assinar"><i class="fas fa-pen-nib"></i></button>
+        </div>
+      </div>
+
+      <div *ngIf="filtered.length === 0" class="empty-state">
+        <i class="fas fa-folder-open"></i><h3>Sem documentos</h3><p>Nenhum documento nesta categoria.</p>
+      </div>
+    </div>
+  </ng-container>
+</div>

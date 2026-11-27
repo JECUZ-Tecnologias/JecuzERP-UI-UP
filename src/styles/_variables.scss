@@ -1,0 +1,46 @@
+// ============================================
+// 🎨 Tema Cinza Híbrido — Angular Material 3
+// Equilíbrio entre suavidade e contraste visual
+// ============================================
+
+// 🌆 Fundo e superfícies 
+//$bg-main: #e9ecf0;  
+$bg-main: #FFF;        // Fundo principal (cinza claro, sem brilho)
+$bg-surface: #FFF;     // Fundo de cards, painéis e tabelas
+$bg-muted: #00a0d7;       // Elementos secundários (menu lateral, header)
+$bg-border: #c8c9cc;      // Bordas e divisórias suaves
+$bg-sidebars: #FFF;
+
+
+$hover-bg: #e9ecef;
+$sidebar-width: 250px;
+$transition-speed: 0.3s;
+
+// 📝 Texto
+$text-primary: #2c2d2f;   // Texto principal
+$text-secondary: #626466; // Texto secundário e legendas
+$text-muted: #8d8e90;     // Texto menos relevante (labels, placeholders)
+
+// 🌈 Cores de ação e feedback
+$accent: #00a0d7;         // Azul acentuado (botões e destaques)
+$success: #4caf50;        // Verde sucesso
+$info: #7c4dff;           // Roxo/indigo informativo
+$warning: #ffc107;        // Amarelo aviso
+$danger: #e53935;         // 🔴 Vermelho erro / inativo
+
+// 🔘 Extras e tons neutros
+$divider: rgba(0, 0, 0, 0.08); // Linhas subtis
+$shadow-color: rgba(0, 0, 0, 0.1); // Sombras leves
+$overlay: rgba(255, 255, 255, 0.25); // Para hover ou blur
+
+// 🧱 Dimensões padrão
+$card-radius: 12px;
+$sidebar-width: 250px;
+$toolbar-height: 64px;
+
+// 🌙 (Opcional) Variantes para dark mode
+$bg-main-dark: #1e1f22;
+$bg-surface-dark: #2a2b2e;
+$bg-muted-dark: #3a3b3e;
+$text-primary-dark: #e6e6e7;
+$text-secondary-dark: #b0b0b0;

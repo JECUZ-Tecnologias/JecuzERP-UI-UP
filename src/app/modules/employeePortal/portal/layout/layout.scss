@@ -1,0 +1,19 @@
+﻿.portal-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f8fafc;
+  font-family: Roboto, Arial, sans-serif;
+}
+
+.portal-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.portal-content {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+}

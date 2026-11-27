@@ -1,0 +1,250 @@
+﻿/* ============================================
+   SIDEBAR JERP HCM — Sempre Modal
+   Cores: Azul escuro + Ciano
+   ============================================ */
+
+:host {
+  --sidebar-bg-start: #1e4f8a;
+  --sidebar-bg-end: #0f3460;
+  --active-bg: rgba(6, 182, 212, 0.25);
+  --active-text: #7ee8fa;
+  --text-main: #f1f5f9;
+  --text-muted: #b0c4de;
+  --hover-bg: rgba(255, 255, 255, 0.12);
+  --border: rgba(255, 255, 255, 0.15);
+  --sidebar-width: 260px;
+
+  display: block;
+  font-family: 'Inter', sans-serif;
+}
+
+/* ── Root do Sidebar ─────────────────────────────────────── */
+.sidebar-root {
+  width: var(--sidebar-width);
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1100;
+  background: linear-gradient(180deg, var(--sidebar-bg-start) 0%, var(--sidebar-bg-end) 100%);
+  color: var(--text-main);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.25);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+  transform: translateX(-100%);
+
+  &.mobile-open {
+    transform: translateX(0);
+  }
+}
+
+/* Botão fechar */
+.close-btn {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transition: background 0.2s;
+
+  &:hover { background: rgba(255, 255, 255, 0.22); }
+  i { font-size: 1rem; }
+}
+
+/* ── Cabeçalho / Logo ────────────────────────────────────── */
+.logo-section {
+  height: 70px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 15px;
+  border-bottom: 1px solid var(--border);
+
+  .logo-back-btn {
+    width: 34px;
+    height: 34px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #7ee8fa;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    flex-shrink: 0;
+    transition: background 0.2s, color 0.2s;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+
+    i { font-size: 1.05rem; }
+  }
+
+  .title-brand {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+
+    .img-jerp img {
+      height: 30px;
+      display: block;
+      filter: brightness(0) invert(1);
+    }
+  }
+}
+
+/* ── Container do menu ───────────────────────────────────── */
+.menu-container {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 10px 10px 16px;
+
+  &::-webkit-scrollbar { width: 4px; }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+  }
+
+  .nav {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+
+/* ── Links do menu ───────────────────────────────────────── */
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 15px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--text-main);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  i {
+    width: 20px;
+    text-align: center;
+    font-size: 16px;
+    color: #b0c4de;
+    flex-shrink: 0;
+    transition: color 0.2s;
+  }
+
+  .label-text {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &:hover {
+    background: var(--hover-bg);
+    color: #ffffff;
+
+    i { color: #7ee8fa; }
+  }
+
+  &.active {
+    background: var(--active-bg);
+    color: var(--active-text);
+    font-weight: 600;
+
+    i { color: var(--active-text); }
+  }
+}
+
+/* ── Rodapé com utilizador ───────────────────────────────── */
+.sidebar-footer {
+  border-top: 1px solid var(--border);
+  padding: 12px 15px;
+  flex-shrink: 0;
+
+  .user-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    flex-shrink: 0;
+
+    &.avatar-placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #06B6D4, #22D3EE);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 15px;
+      text-transform: uppercase;
+    }
+  }
+
+  .user-info {
+    min-width: 0;
+    flex: 1;
+
+    h4 {
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+  }
+}
+
+/* ── Backdrop ────────────────────────────────────────────── */
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  z-index: 1050;
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}

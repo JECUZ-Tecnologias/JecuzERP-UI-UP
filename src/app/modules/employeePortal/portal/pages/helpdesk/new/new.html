@@ -1,0 +1,175 @@
+<div class="page">
+
+  <div *ngIf="toast" class="toast" [class.toast-success]="toast.type === 'success'" [class.toast-error]="toast.type === 'error'">
+    <i class="fas" [ngClass]="toast.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'"></i>
+    <span>{{ toast.message }}</span>
+  </div>
+
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-blue"><i class="fas fa-plus-circle"></i></div>
+      <div><h1>Abrir Atendimento</h1><p>Descreva o seu problema para o departamento responsável</p></div>
+    </div>
+    <button class="btn-secondary" (click)="onCancel()" type="button"><i class="fas fa-arrow-left"></i> Voltar</button>
+  </header>
+
+  <!-- Steps -->
+  <div class="steps-bar">
+    <div class="step" [class.active]="step === 1" [class.done]="step === 2">
+      <div class="step-circle"><i class="fas" [ngClass]="step === 2 ? 'fa-check' : 'fa-list'"></i></div>
+      <div class="step-text"><span class="step-num">Passo 1</span><span class="step-label">Categoria</span></div>
+    </div>
+    <div class="step-line" [class.done]="step === 2"></div>
+    <div class="step" [class.active]="step === 2">
+      <div class="step-circle"><i class="fas fa-edit"></i></div>
+      <div class="step-text"><span class="step-num">Passo 2</span><span class="step-label">Detalhes</span></div>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <!-- PASSO 1 -->
+  <div *ngIf="!loading && step === 1" class="step-content">
+    <div class="info-banner">
+      <i class="fas fa-info-circle"></i>
+      <div>
+        <strong>Escolha a categoria do seu pedido</strong>
+        <span>Isto garante que o ticket é encaminhado para o departamento correto.</span>
+      </div>
+    </div>
+
+    <div class="categories-grid">
+      <div *ngFor="let c of categories" class="category-card" [class.selected]="selectedCategory?.value === c.value" [style.--cc]="c.color" (click)="selectCategory(c)">
+        <div class="cat-icon" [style.background]="c.color + '15'" [style.color]="c.color">
+          <i class="fas" [ngClass]="c.icon"></i>
+        </div>
+        <div class="cat-body">
+          <h4>{{ c.label }}</h4>
+          <p>{{ c.description }}</p>
+          <span class="cat-sla"><i class="fas fa-clock"></i> ~{{ c.estimatedHours }}h de resposta</span>
+        </div>
+        <div class="cat-check" *ngIf="selectedCategory?.value === c.value"><i class="fas fa-check-circle"></i></div>
+      </div>
+    </div>
+
+    <div class="step-actions">
+      <button class="btn-secondary" (click)="onCancel()" type="button"><i class="fas fa-times"></i> Cancelar</button>
+      <button class="btn-primary" [disabled]="!selectedCategory" (click)="goToStep2()" type="button">Continuar <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </div>
+
+  <!-- PASSO 2 -->
+  <div *ngIf="!loading && step === 2 && selectedCategory" class="step-content">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+
+      <div class="selected-cat-card" [style.--cc]="selectedCategory.color">
+        <div class="sc-icon" [style.background]="selectedCategory.color + '15'" [style.color]="selectedCategory.color">
+          <i class="fas" [ngClass]="selectedCategory.icon"></i>
+        </div>
+        <div class="sc-body">
+          <span class="sc-label">Categoria</span>
+          <h3>{{ selectedCategory.label }}</h3>
+          <p>{{ selectedCategory.description }}</p>
+        </div>
+        <button type="button" class="sc-change" (click)="goBack()"><i class="fas fa-exchange-alt"></i> Alterar</button>
+      </div>
+
+      <div class="form-section">
+        <h3 class="section-title"><i class="fas fa-file-alt"></i> Detalhes do Pedido</h3>
+        <div class="form-field">
+          <label for="subject">Assunto *</label>
+          <input id="subject" type="text" formControlName="subject" placeholder="Resumo curto do problema (ex.: Erro ao aceder ao email corporativo)" [class.invalid]="isInvalid('subject')" maxlength="150">
+          <div class="field-footer">
+            <span class="error" *ngIf="isInvalid('subject')">Mínimo 5 caracteres ({{ getCharCount('subject') }}/150).</span>
+            <span class="char-count">{{ getCharCount('subject') }}/150</span>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="description">Descrição detalhada *</label>
+          <textarea id="description" formControlName="description" rows="6" placeholder="Descreva o problema com detalhe. Inclua mensagens de erro, passos para reproduzir, etc. (mín. 20 caracteres)" [class.invalid]="isInvalid('description')" maxlength="2000"></textarea>
+          <div class="field-footer">
+            <span class="error" *ngIf="isInvalid('description')">Mínimo 20 caracteres.</span>
+            <span class="char-count" [class.warning]="getCharCount('description') > 1800">{{ getCharCount('description') }}/2000</span>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="tags">Etiquetas (opcional)</label>
+          <input id="tags" type="text" formControlName="tags" placeholder="Separadas por vírgula (ex.: urgente, faturação, acesso)">
+          <span class="hint">Ajuda a categorizar e pesquisar tickets no futuro.</span>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3 class="section-title"><i class="fas fa-flag"></i> Prioridade</h3>
+        <div class="priority-grid">
+          <label *ngFor="let p of priorities" class="priority-card" [class.selected]="form.get('priority')?.value === p.value" [style.--pc]="p.color">
+            <input type="radio" formControlName="priority" [value]="p.value">
+            <div class="priority-head">
+              <i class="fas" [ngClass]="p.icon" [style.color]="p.color"></i>
+              <span class="priority-label">{{ p.label }}</span>
+            </div>
+            <p class="priority-desc">{{ p.description }}</p>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3 class="section-title">
+          <i class="fas fa-paperclip"></i> Anexos
+          <span class="hint-badge">{{ attachments.length }}/5</span>
+        </h3>
+        <div class="upload-area">
+          <input type="file" id="fileInput" (change)="onFileSelected($event)" style="display:none">
+          <label for="fileInput" class="upload-label">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <div>
+              <strong>Clique para anexar ficheiros</strong>
+              <small>PDF, JPG, PNG, DOCX (máx. 5 MB cada, até 5 ficheiros)</small>
+            </div>
+          </label>
+        </div>
+
+        <div class="attachments-list" *ngIf="attachments.length > 0">
+          <div *ngFor="let a of attachments" class="attachment-item">
+            <div class="att-icon"><i class="fas fa-file"></i></div>
+            <div class="att-info">
+              <span class="att-name">{{ a.name }}</span>
+              <span class="att-size">{{ formatFileSize(a.size) }}</span>
+            </div>
+            <button type="button" class="att-remove" (click)="removeAttachment(a.id)"><i class="fas fa-times"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section sla-preview">
+        <h3 class="section-title"><i class="fas fa-clock"></i> Previsão de Resposta</h3>
+        <div class="sla-info">
+          <div class="sla-item">
+            <span class="sla-label">Categoria</span>
+            <span class="sla-value">{{ selectedCategory.label }}</span>
+          </div>
+          <div class="sla-item">
+            <span class="sla-label">Tempo estimado</span>
+            <span class="sla-value highlight">~{{ selectedCategory.estimatedHours }} horas úteis</span>
+          </div>
+          <div class="sla-item">
+            <span class="sla-label">Prioridade</span>
+            <span class="sla-value">
+              <span class="priority-pill {{ form.get('priority')?.value }}">
+                {{ form.get('priority')?.value === 'urgent' ? 'Urgente' : form.get('priority')?.value === 'high' ? 'Alta' : form.get('priority')?.value === 'medium' ? 'Média' : 'Baixa' }}
+              </span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-actions">
+        <button type="button" class="btn-secondary" (click)="goBack()"><i class="fas fa-arrow-left"></i> Voltar</button>
+        <button type="submit" class="btn-primary" [disabled]="submitting">
+          <i class="fas" [ngClass]="submitting ? 'fa-spinner fa-spin' : 'fa-paper-plane'"></i>
+          {{ submitting ? 'A enviar...' : 'Submeter Ticket' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

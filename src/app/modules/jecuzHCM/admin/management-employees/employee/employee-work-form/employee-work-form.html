@@ -1,0 +1,281 @@
+<div [formGroup]="form" class="container-fluid px-0">
+  <div class="row g-4">
+    <div class="col-12 col-md-6 d-flex flex-column gap-4">
+      <section class="card border-0 bg-transparent">
+        <h4
+          class="text-secondary fw-bold text-uppercase fs-6 mb-3 tracking-wide"
+        >
+          Dados do colaborador
+        </h4>
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label small fw-semibold text-secondary"
+              >NIF <span class="text-danger">*</span></label
+            >
+            <input
+              type="text"
+              formControlName="nif"
+              class="form-control form-control-sm"
+              placeholder="Ex: 000000000LA000"
+              [class.is-invalid]="isInvalid('nif')"
+            />
+            @if (isInvalid("nif")) {
+              <div class="invalid-feedback small">O NIF é obrigatório.</div>
+            }
+          </div>
+
+          <div class="col-12">
+            <label class="form-label small fw-semibold text-secondary"
+              >Tipo de colaborador <span class="text-danger">*</span></label
+            >
+            <select
+              formControlName="employeeTypeId"
+              class="form-select form-select-sm"
+              [class.is-invalid]="isInvalid('employeeTypeId')"
+            >
+              <option [value]="null" disabled>Selecione o tipo...</option>
+              @for (et of employeeTypesList; track et) {
+                <option [value]="et.id">{{ et.name }}</option>
+              }
+            </select>
+            @if (isInvalid("employeeTypeId")) {
+              <div class="invalid-feedback small">
+                O tipo de colaborador é obrigatório.
+              </div>
+            }
+          </div>
+
+          <div class="col-12">
+            <label class="form-label small fw-semibold text-secondary"
+              >Função / Cargo <span class="text-danger">*</span></label
+            >
+            <select
+              formControlName="jobRoleId"
+              class="form-select form-select-sm"
+              [class.is-invalid]="isInvalid('jobRoleId')"
+            >
+              <option [value]="null" disabled>Selecione um cargo...</option>
+              @for (p of jobList; track p) {
+                <option [value]="p.id">{{ p.name }}</option>
+              }
+            </select>
+            @if (isInvalid("jobRoleId")) {
+              <div class="invalid-feedback small">
+                A função / cargo é obrigatória.
+              </div>
+            }
+          </div>
+
+          <div class="col-12">
+            <label class="form-label small fw-semibold text-secondary"
+              >Categoria de pagamento <span class="text-danger">*</span></label
+            >
+            <select
+              formControlName="categoryLevelId"
+              class="form-select form-select-sm"
+              [class.is-invalid]="isInvalid('categoryLevelId')"
+            >
+              <option [value]="null" disabled>Selecione a categoria...</option>
+              @for (cl of categoryLevelsList; track cl) {
+                <option [value]="cl.id">{{ cl.name }}</option>
+              }
+            </select>
+            @if (isInvalid("categoryLevelId")) {
+              <div class="invalid-feedback small">
+                A categoria de pagamento é obrigatória.
+              </div>
+            }
+          </div>
+
+          <div class="col-6">
+            <label class="form-label small fw-semibold text-secondary"
+              >Data de admissão <span class="text-danger">*</span></label
+            >
+            <input
+              type="date"
+              formControlName="admissionDate"
+              class="form-control form-control-sm"
+              [class.is-invalid]="isInvalid('admissionDate')"
+            />
+            @if (isInvalid("admissionDate")) {
+              <div class="invalid-feedback small">
+                A data de admissão é obrigatória.
+              </div>
+            }
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold text-secondary"
+              >Data de término</label
+            >
+            <input
+              type="date"
+              formControlName="terminationDate"
+              class="form-control form-control-sm"
+            />
+          </div>
+
+          <div class="col-12">
+            <div class="form-check form-switch mt-2">
+              <input
+                type="checkbox"
+                formControlName="manager"
+                class="form-check-input"
+                id="managerSwitch"
+                role="switch"
+              />
+              <label
+                class="form-check-label small fw-semibold text-secondary"
+                for="managerSwitch"
+              >
+                Este colaborador é Gestor?
+              </label>
+            </div>
+            @if (isInvalid("manager")) {
+              <div class="invalid-feedback d-block small">
+                Indique se o colaborador é gestor.
+              </div>
+            }
+          </div>
+        </div>
+        <div class="col-12">
+          <label class="form-label small fw-semibold text-secondary"
+            >Situação <span class="text-danger">*</span></label
+          >
+          <select
+            formControlName="statusId"
+            class="form-select form-select-sm"
+            [class.is-invalid]="isInvalid('statusId')"
+          >
+            <option [value]="null" disabled selected>
+              Selecione a situação...
+            </option>
+            @for (s of statusList; track s) {
+              <option [value]="s.id">{{ s.name }}</option>
+            }
+          </select>
+          @if (isInvalid("statusId")) {
+            <div class="invalid-feedback small">A situação é obrigatória.</div>
+          }
+        </div>
+      </section>
+      <section class="card border-0 bg-transparent">
+        <h4
+          class="text-secondary fw-bold text-uppercase fs-6 mb-3 tracking-wide"
+        >
+          Dados Financeiros
+        </h4>
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label small fw-semibold text-secondary"
+              >Banco <span class="text-danger">*</span></label
+            >
+            <select
+              formControlName="bankId"
+              class="form-select form-select-sm"
+              [class.is-invalid]="isInvalid('bankId')"
+            >
+              <option [value]="null" disabled selected>
+                Selecione um banco...
+              </option>
+              @for (b of bankList; track b) {
+                <option [value]="b.id">{{ b.name }}</option>
+              }
+            </select>
+            @if (isInvalid("bankId")) {
+              <div class="invalid-feedback small">O banco é obrigatório.</div>
+            }
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold text-secondary"
+              >IBAN <span class="text-danger">*</span></label
+            >
+            <input
+              type="text"
+              formControlName="iban"
+              class="form-control form-control-sm"
+              placeholder="Ex: AO06 0000 0000 0000 0000 0000 0"
+              [class.is-invalid]="isInvalid('iban')"
+            />
+            @if (isInvalid("iban")) {
+              <div class="invalid-feedback small">O IBAN é obrigatório.</div>
+            }
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-12 col-md-6 d-flex flex-column gap-4">
+      <section class="card border-0 bg-transparent">
+        <h4
+          class="text-secondary fw-bold text-uppercase fs-6 mb-3 tracking-wide"
+        >
+          Estrutura Orgânica
+        </h4>
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label small fw-semibold text-secondary"
+              >Direção <span class="text-danger">*</span></label
+            >
+            <select
+              formControlName="direction_id"
+              class="form-select form-select-sm"
+              [class.is-invalid]="isInvalid('direction_id')"
+            >
+              <option [value]="null" disabled>Selecione uma direção...</option>
+              @for (d of directionsList; track d) {
+                <option [value]="d.id">{{ d.fullName }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label small fw-semibold text-secondary"
+              >Departamento <span class="text-danger">*</span></label
+            >
+            <select
+              formControlName="department_id"
+              class="form-select form-select-sm"
+            >
+              <option [value]="null" disabled>
+                Selecione um departamento...
+              </option>
+              @for (d of departmentsList; track d) {
+                <option [value]="d.id">{{ d.fullName }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label small fw-semibold text-secondary"
+              >Secção <span class="text-danger">*</span></label
+            >
+            <select
+              formControlName="section_id"
+              class="form-select form-select-sm"
+            >
+              <option [value]="null" disabled>Selecione uma secção...</option>
+              @for (s of sectionsList; track s) {
+                <option [value]="s.id">{{ s.fullName }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label small fw-semibold text-secondary"
+              >Núcleo / Unidade <span class="text-danger">*</span></label
+            >
+            <select
+              formControlName="core_id"
+              class="form-select form-select-sm"
+            >
+              <option [value]="null" disabled>Selecione uma unidade...</option>
+              @for (c of coreList; track c) {
+                <option [value]="c.id">{{ c.fullName }}</option>
+              }
+            </select>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

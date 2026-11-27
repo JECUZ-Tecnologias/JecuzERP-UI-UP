@@ -1,0 +1,269 @@
+<div [formGroup]="form" class="container-fluid px-0">
+  <div class="row g-4">
+    <div class="col-12 col-md-6 d-flex flex-column gap-4">
+      <section class="card border-0 bg-transparent">
+        <h6 class="fw-bold mb-3 text-uppercase text-secondary tracking-wider">
+          Visão geral do contrato
+        </h6>
+        <div class="row g-3">
+          <div class="col-12 col-sm-6">
+            <label class="form-label small text-muted mb-1"
+              >Início do contrato <span class="text-danger">*</span></label
+            >
+            <input
+              type="date"
+              formControlName="startDate"
+              class="form-control form-control-sm"
+              [class.is-invalid]="isInvalid('startDate')"
+            />
+            @if (isInvalid("startDate")) {
+              <div class="invalid-feedback small">Campo obrigatório.</div>
+            }
+          </div>
+          <div class="col-12 col-sm-6">
+            <label class="form-label small text-muted mb-1"
+              >Fim do contrato</label
+            >
+            <input
+              type="date"
+              formControlName="endDate"
+              class="form-control form-control-sm"
+              [class.is-invalid]="isInvalid('endDate')"
+            />
+            @if (isInvalid("endDate")) {
+              <div class="invalid-feedback small">Campo obrigatório.</div>
+            }
+          </div>
+          <div class="col-12">
+            <label class="form-label small text-muted mb-1"
+              >Tipo de contrato <span class="text-danger">*</span></label
+            >
+            <select
+              formControlName="contractTypeId"
+              class="form-select form-select-sm"
+              [class.is-invalid]="isInvalid('contractTypeId')"
+            >
+              <option [value]="null" disabled selected>Selecione...</option>
+              @for (ct of contractTypeList; track ct) {
+                <option [value]="ct.id">{{ ct.description }}</option>
+              }
+            </select>
+            @if (isInvalid("contractTypeId")) {
+              <div class="invalid-feedback small">Campo obrigatório.</div>
+            }
+          </div>
+          <div class="col-12">
+            <label class="form-label small text-muted mb-1"
+              >Tipo de renovação de contrato</label
+            >
+            <select
+              formControlName="renewalTypeId"
+              class="form-select form-select-sm"
+              [class.is-invalid]="isInvalid('renewalTypeId')"
+            >
+              <option [value]="null" disabled selected>Selecione...</option>
+              @for (crt of contractRenewalTypesList; track crt) {
+                <option [value]="crt.id">{{ crt.description }}</option>
+              }
+            </select>
+            @if (isInvalid("renewalTypeId")) {
+              <div class="invalid-feedback small">Campo obrigatório.</div>
+            }
+          </div>
+
+          <div class="col-12">
+            <label class="form-label small text-muted mb-1"
+              >Dias de trabalho</label
+            >
+            <select
+              formControlName="daysOfWork"
+              class="form-control form-control-sm"
+              [class.is-invalid]="isInvalid('daysOfWork')"
+              placeholder="Ex: 20"
+            >
+              <option [value]="null" disabled selected>Selecione...</option>
+              @for (day of daysOfWorkList; track day) {
+                <option [value]="day.id">{{ day.label }}</option>
+              }
+            </select>
+            @if (isInvalid("daysOfWork")) {
+              <div class="invalid-feedback small">Campo obrigatório.</div>
+            }
+          </div>
+
+          <div class="col-12">
+            <label class="form-label small text-muted mb-1"
+              >Dias de férias</label
+            >
+            <select
+              formControlName="vacationDays"
+              class="form-control form-control-sm"
+              [class.is-invalid]="isInvalid('vacationDays')"
+              placeholder="Ex: 44"
+            >
+              <option [value]="null" disabled selected>Selecione...</option>
+              @for (day of vacationDaysList; track day) {
+                <option [value]="day.id">{{ day.description }}</option>
+              }
+            </select>
+            @if (isInvalid("vacationDays")) {
+              <div class="invalid-feedback small">Campo obrigatório.</div>
+            }
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-12 col-md-6 d-flex flex-column gap-4">
+      <section class="card border-0 bg-transparent">
+        <h6 class="fw-bold mb-3 text-uppercase text-secondary tracking-wider">
+          Informações de pagamento
+        </h6>
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label small text-muted mb-1"
+              >Categoria de pagamento <span class="text-danger">*</span></label
+            >
+            <select
+              formControlName="categoryLevelId"
+              class="form-select form-select-sm"
+              [class.is-invalid]="isInvalid('categoryLevelId')"
+            >
+              <option [value]="null" disabled selected>
+                {{ isLoading ? "A carregar..." : "Selecione..." }}
+              </option>
+              @for (pc of categoryLevelsList; track pc) {
+                <option [value]="pc.id">{{ pc.code }} - {{ pc.name }}</option>
+              }
+            </select>
+            @if (isInvalid("categoryLevelId")) {
+              <div class="invalid-feedback small">Campo obrigatório.</div>
+            }
+          </div>
+
+          <div class="col-12">
+            <label class="form-label small text-muted mb-1"
+              >Salário Base <span class="text-danger">*</span></label
+            >
+            <div class="input-group input-group-sm">
+              <input
+                type="number"
+                formControlName="baseSalary"
+                class="form-control"
+                [class.is-invalid]="isInvalid('baseSalary')"
+                placeholder="0.00"
+              />
+              <span class="input-group-text">AOA</span>
+            </div>
+            @if (form.get("baseSalary")?.hasError("required")) {
+              <div class="invalid-feedback d-block small">
+                Salário base é obrigatório.
+              </div>
+            }
+            @if (form.get("baseSalary")?.hasError("min")) {
+              <div class="invalid-feedback d-block small">
+                Abaixo do piso salarial do escalão (Mín:
+                {{ selectedMinSalary | number: "1.2-2" }} AOA).
+              </div>
+            }
+            @if (form.get("baseSalary")?.hasError("max")) {
+              <div class="invalid-feedback d-block small">
+                Ultrapassa o teto salarial do escalão (Máx:
+                {{ selectedMaxSalary | number: "1.2-2" }} AOA).
+              </div>
+            }
+
+            @if (selectedMinSalary !== null) {
+              <div class="mt-1 small text-muted">
+                Faixa permitida:
+                <span class="text-success fw-medium"
+                  >{{ selectedMinSalary | number: "1.2-2" }} AOA</span
+                >
+                até
+                <span class="text-danger fw-medium"
+                  >{{ selectedMaxSalary | number: "1.2-2" }} AOA</span
+                >
+              </div>
+            }
+          </div>
+
+          <div class="col-6">
+            <label class="form-label small text-muted mb-1"
+              >Salário Diário (LGT / 26 dias)</label
+            >
+            <div class="input-group input-group-sm">
+              <input
+                type="number"
+                formControlName="daily_salary"
+                class="form-control bg-light"
+                readonly
+              />
+              <span class="input-group-text bg-light">AOA</span>
+            </div>
+          </div>
+
+          <div class="col-6">
+            <label class="form-label small text-muted mb-1"
+              >Salário Hora (LGT / 44h)</label
+            >
+            <div class="input-group input-group-sm">
+              <input
+                type="number"
+                formControlName="hourly_salary"
+                class="form-control bg-light"
+                readonly
+              />
+              <span class="input-group-text bg-light">AOA</span>
+            </div>
+          </div>
+
+          <div class="col-12 mt-2">
+            <div class="p-3 border rounded bg-light bg-opacity-50">
+              <div
+                class="form-check form-switch d-flex justify-content-between ps-0"
+              >
+                <label class="form-check-label small" for="socialSecurityToggle"
+                  >Calcular Segurança Social (INSS)</label
+                >
+                <input
+                  class="form-check-input ms-0"
+                  type="checkbox"
+                  role="switch"
+                  id="socialSecurityToggle"
+                  formControlName="calculate_social_security"
+                />
+              </div>
+              <hr class="my-2" />
+              <div
+                class="form-check form-switch d-flex justify-content-between ps-0"
+              >
+                <label class="form-check-label small" for="irtToggle"
+                  >Calcular Imposto sobre o Rendimento do Trabalho (IRT)</label
+                >
+                <input
+                  class="form-check-input ms-0"
+                  type="checkbox"
+                  role="switch"
+                  id="irtToggle"
+                  formControlName="calculate_irt"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label small text-muted mb-1"
+              >Horário de trabalho</label
+            >
+            <input
+              type="text"
+              formControlName="work_schedule"
+              class="form-control form-control-sm"
+              placeholder="Ex: Padrão 44 horas/semana"
+            />
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

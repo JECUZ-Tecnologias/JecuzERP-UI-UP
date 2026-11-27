@@ -1,0 +1,84 @@
+<div class="sidebar" [class.collapsed]="collapsed">
+  <!-- Cabeçalho com voltar e colapsar -->
+  <div class="sidebar-header">
+    <a class="back-link" routerLink="/home" aria-label="Voltar" title="Voltar">
+      <mat-icon>arrow_back</mat-icon>
+    </a>
+    <h4 class="sidebar-title">Reconciliação</h4>
+    <button
+      class="collapse-btn"
+      (click)="toggle()"
+      aria-label="Fechar/abrir menu"
+    >
+      <mat-icon>{{ collapsed ? "menu" : "menu" }}</mat-icon>
+    </button>
+  </div>
+
+  <!-- Navegação principal -->
+  <ul class="sidebar-nav">
+    @for (link of mainLinks; track link) {
+      <li [class.has-children]="link.children">
+        <!-- Link simples -->
+        @if (!link.children) {
+          <a
+            class="sidebar-link"
+            [routerLink]="link.path"
+            routerLinkActive="active"
+          >
+            <span class="material-icons">{{ link.icon }}</span>
+            <span class="link-text">{{ link.label }}</span>
+          </a>
+        }
+        <!-- Link com submenu -->
+        @if (link.children) {
+          <div
+            class="sidebar-link parent"
+            (click)="toggleMenu(link.label)"
+            role="button"
+            tabindex="0"
+            [attr.aria-expanded]="expandedMenus[link.label] ? 'true' : 'false'"
+          >
+            <span class="material-icons">{{ link.icon }}</span>
+            <span class="link-text">{{ link.label }}</span>
+            <span class="expand-icon material-icons">
+              {{ expandedMenus[link.label] ? "expand_less" : "expand_more" }}
+            </span>
+          </div>
+          @if (expandedMenus[link.label]) {
+            <ul class="submenu">
+              @for (child of link.children; track child) {
+                <li>
+                  <a
+                    class="sidebar-link child-link"
+                    [routerLink]="child.path"
+                    routerLinkActive="active"
+                  >
+                    <span class="link-text">{{ child.label }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+        }
+      </li>
+    }
+  </ul>
+
+  <!-- Separador e links inferiores -->
+  <div class="sidebar-divider"></div>
+
+  <ul class="sidebar-bottom">
+    @for (link of bottomLinks; track link) {
+      <li>
+        <a
+          class="sidebar-link"
+          [routerLink]="link.path"
+          routerLinkActive="active"
+        >
+          <span class="material-icons">{{ link.icon }}</span>
+          <span class="link-text">{{ link.label }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+</div>

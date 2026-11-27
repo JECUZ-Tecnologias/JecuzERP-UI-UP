@@ -1,0 +1,150 @@
+<div class="modal d-block" tabindex="-1" role="dialog" style="background: rgba(0,0,0,0.5);">
+  <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+    <div class="modal-content border-0 shadow-lg rounded-3">
+      
+      <div class="modal-header bg-light border-bottom px-4 py-3">
+        <h5 class="modal-title fw-bold text-dark fs-5">
+          <i class="bi bi-journal-plus text-primary me-2"></i>
+          {{ entryToEdit ? 'Editar Linha de Currículo' : 'Nova Linha de Currículo' }}
+        </h5>
+        <button type="button" class="btn-close shadow-none" (click)="onClose()" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body px-4 py-3" style="max-height: 70vh; overflow-y: auto;">
+        
+        <ul class="nav nav-tabs mb-4 border-bottom-0 gap-1 bg-light p-1 rounded-3">
+          <li class="nav-item flex-fill text-center">
+            <button class="nav-link w-100 border-0 rounded-3 py-2 fw-semibold transition-all" 
+                    [class.active]="activeTab === 'experience'" 
+                    [disabled]="!!entryToEdit"
+                    (click)="selectTab('experience')">
+              <i class="bi bi-briefcase me-1"></i> Outra Experiência
+            </button>
+          </li>
+          <li class="nav-item flex-fill text-center">
+            <button class="nav-link w-100 border-0 rounded-3 py-2 fw-semibold transition-all" 
+                    [class.active]="activeTab === 'education'" 
+                    [disabled]="!!entryToEdit"
+                    (click)="selectTab('education')">
+              <i class="bi bi-mortarboard me-1"></i> Formação Académica
+            </button>
+          </li>
+          <li class="nav-item flex-fill text-center">
+            <button class="nav-link w-100 border-0 rounded-3 py-2 fw-semibold transition-all" 
+                    [class.active]="activeTab === 'training'" 
+                    [disabled]="!!entryToEdit"
+                    (click)="selectTab('training')">
+              <i class="bi bi-award me-1"></i> Treinamento / Curso
+            </button>
+          </li>
+        </ul>
+
+        <form [formGroup]="form">
+          <div class="row g-3">
+            
+            @if (activeTab === 'experience' || activeTab === 'education') {
+              <div class="col-12">
+                <label class="form-label fw-semibold text-secondary small">
+                  {{ activeTab === 'experience' ? 'Título / Cargo na Empresa' : 'Curso / Instituição de Ensino' }}
+                </label>
+                <input type="text" formControlName="title" 
+                       class="form-control border-light-subtle bg-light py-2"
+                       [class.is-invalid]="form.get('title')?.invalid && form.get('title')?.touched"
+                       [placeholder]="activeTab === 'experience' ? 'Ex: Desenvolvedor Laravel na Empresa X' : 'Ex: Licenciatura em Informática na Universidade Y'">
+                @if (form.get('title')?.invalid && form.get('title')?.touched) {
+                  <div class="invalid-feedback">O título ou campo de identificação é obrigatório.</div>
+                }
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label class="form-label fw-semibold text-secondary small">Data de Início</label>
+                <input type="date" formControlName="startDate" 
+                       class="form-control border-light-subtle bg-light py-2"
+                       [class.is-invalid]="form.get('startDate')?.invalid && form.get('startDate')?.touched">
+                @if (form.get('startDate')?.invalid && form.get('startDate')?.touched) {
+                  <div class="invalid-feedback">A data de início é obrigatória.</div>
+                }
+              </div>
+
+              <div class="col-12 col-md-6">
+                <label class="form-label fw-semibold text-secondary small">Data de Fim</label>
+                <input type="date" formControlName="endDate" class="form-control border-light-subtle bg-light py-2">
+              </div>
+            }
+
+            @if (activeTab === 'training') {
+              <div class="col-12 col-md-7">
+                <label class="form-label fw-semibold text-secondary small">Título do Curso</label>
+                <input type="text" formControlName="title" 
+                       class="form-control border-light-subtle bg-light py-2"
+                       [class.is-invalid]="form.get('title')?.invalid && form.get('title')?.touched"
+                       placeholder="Ex: Especialização em Angular Avançado">
+                @if (form.get('title')?.invalid && form.get('title')?.touched) {
+                  <div class="invalid-feedback">O título do curso é obrigatório.</div>
+                }
+              </div>
+
+              <div class="col-12 col-md-5">
+                <label class="form-label fw-semibold text-secondary small">Data de Conclusão</label>
+                <input type="date" formControlName="startDate" 
+                       class="form-control border-light-subtle bg-light py-2"
+                       [class.is-invalid]="form.get('startDate')?.invalid && form.get('startDate')?.touched">
+                @if (form.get('startDate')?.invalid && form.get('startDate')?.touched) {
+                  <div class="invalid-feedback">A data de conclusão é obrigatória.</div>
+                }
+              </div>
+
+              <div class="col-12 col-md-8">
+                <label class="form-label fw-semibold text-secondary small">URL de Validação Externa</label>
+                <input type="url" formControlName="url" 
+                       class="form-control border-light-subtle bg-light py-2 font-monospace small" 
+                       [class.is-invalid]="form.get('url')?.invalid && form.get('url')?.touched"
+                       placeholder="https://exemplo.com/certificado/123">
+                @if (form.get('url')?.invalid && form.get('url')?.touched) {
+                  <div class="invalid-feedback">Insira um endereço URL válido (ex: http:// ou https://).</div>
+                }
+              </div>
+
+              <div class="col-12 col-md-4">
+                <label class="form-label fw-semibold text-secondary small">Duração / Carga Horária</label>
+                <input type="text" formControlName="duration" class="form-control border-light-subtle bg-light py-2" placeholder="Ex: 40 horas">
+              </div>
+            }
+
+            <div class="col-12">
+              <label class="form-label fw-semibold text-secondary small">Documento de Comprovação / Certificado</label>
+              <div class="input-group">
+                <span class="input-group-text border-light-subtle bg-light text-muted"><i class="bi bi-file-earmark-arrow-up"></i></span>
+                <input type="file" class="form-control border-light-subtle bg-light py-2" (change)="onFileChange($event)">
+              </div>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold text-secondary small">Descrição / Notas Adicionais</label>
+              <textarea formControlName="description" class="form-control border-light-subtle bg-light py-2" rows="4" 
+                        placeholder="Detalhes sobre atividades desenvolvidas, competências adquiridas ou observações importantes..."></textarea>
+            </div>
+
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer bg-light border-top px-4 py-3 gap-2">
+        <button type="button" class="btn btn-light px-4 fw-medium border border-light-subtle" (click)="onClose()">
+          Descartar
+        </button>
+        
+        @if (!entryToEdit) {
+          <button type="button" class="btn btn-outline-primary px-4 fw-medium shadow-xs" [disabled]="form.invalid" (click)="onSaveAndNew()">
+            Salvar & Criar Novo
+          </button>
+        }
+        
+        <button type="button" class="btn btn-primary px-4 fw-semibold shadow-sm" [disabled]="form.invalid" (click)="onSaveAndClose()">
+          Confirmar & Fechar
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

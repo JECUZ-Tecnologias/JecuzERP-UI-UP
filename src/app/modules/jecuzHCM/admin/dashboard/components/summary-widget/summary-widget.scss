@@ -1,0 +1,265 @@
+@use 'variables' as *;
+
+:host {
+  display: block;
+}
+
+/* ── Card Wrapper ─────────────────────────────────── */
+.summary-widget {
+  padding: 1rem;
+  border-radius: $card-radius;
+  background: $bg-surface;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba($bg-border, 0.4);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: all 0.3s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  }
+}
+
+/* ── Cabeçalho ────────────────────────────────────── */
+.sw-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem 0.25rem 0.75rem;
+  border-bottom: 1px solid rgba($bg-border, 0.3);
+  margin-bottom: 0.75rem;
+
+  .sw-title-block {
+    h4 {
+      margin: 0 0 0.1rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: $text-primary;
+    }
+
+    .sw-muted {
+      display: block;
+      font-size: 0.78rem;
+      color: $text-secondary;
+    }
+  }
+}
+
+/* ── Botão ícone (três pontos) ────────────────────── */
+.btn-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: $text-secondary;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba($bg-border, 0.3);
+    color: $text-primary;
+  }
+
+  i { font-size: 1rem; }
+}
+
+/* ── Corpo ────────────────────────────────────────── */
+.sw-body {
+  flex: 1;
+
+  /* Gráfico */
+  .chart-placeholder {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    text-align: center;
+
+    .donut {
+      width: 110px;
+      height: 110px;
+
+      .circular-chart {
+        width: 100%;
+        height: 100%;
+
+        .circle-bg {
+          fill: none;
+          stroke: rgba(0, 0, 0, 0.06);
+          stroke-width: 3;
+        }
+
+        .circle {
+          fill: none;
+          stroke: $accent;
+          stroke-width: 3;
+          stroke-linecap: round;
+          transform: rotate(-90deg);
+          transform-origin: 50% 50%;
+        }
+
+        .percentage {
+          font-size: 0.8rem;
+          text-anchor: middle;
+          fill: $text-primary;
+        }
+      }
+    }
+
+    .chart-legend {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+
+      .legend-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: $text-secondary;
+
+        .bullet {
+          display: inline-block;
+          width: 10px;
+          height: 10px;
+          border-radius: 3px;
+          margin-right: 0.5rem;
+          flex-shrink: 0;
+        }
+        .a { background: $accent; }
+        .b { background: $info; }
+        .c { background: $success; }
+
+        strong {
+          color: $text-primary;
+          font-weight: 700;
+        }
+      }
+    }
+  }
+
+  /* Lista */
+  .sw-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    .sw-list-item {
+      padding: 0.5rem 0.4rem;
+      border-radius: 8px;
+      transition: background 0.2s ease;
+
+      &:hover {
+        background: rgba($bg-border, 0.15);
+      }
+
+      .sw-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        .sw-left {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+
+          .sw-avatar {
+            width: 38px;
+            height: 38px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            flex-shrink: 0;
+          }
+
+          .sw-titles {
+            .sw-item-title {
+              color: $text-primary;
+              font-weight: 600;
+              font-size: 0.9rem;
+            }
+            .sw-item-subtitle {
+              color: $text-secondary;
+              font-size: 0.8rem;
+            }
+          }
+        }
+
+        .sw-value {
+          color: $text-secondary;
+          font-weight: 700;
+          font-size: 0.9rem;
+        }
+      }
+    }
+
+    .sw-empty {
+      color: $text-secondary;
+      padding: 0.75rem 0;
+      text-align: center;
+      font-size: 0.88rem;
+    }
+  }
+}
+
+/* ── Rodapé ───────────────────────────────────────── */
+.sw-footer {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba($bg-border, 0.3);
+
+  .btn-action {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid rgba($accent, 0.25);
+    background: transparent;
+    color: $accent;
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 0.45rem 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: rgba($accent, 0.07);
+    }
+  }
+}
+
+/* ── Responsividade ───────────────────────────────── */
+@media (max-width: 1024px) {
+  .sw-body .chart-placeholder {
+    flex-direction: column;
+    align-items: center;
+
+    .donut {
+      width: 90px;
+      height: 90px;
+    }
+
+    .chart-legend {
+      align-items: center;
+      text-align: center;
+
+      .legend-row {
+        justify-content: center;
+        gap: 0.75rem;
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .summary-widget {
+    padding: 0.9rem;
+    .sw-header h4 { font-size: 0.9rem; }
+  }
+}

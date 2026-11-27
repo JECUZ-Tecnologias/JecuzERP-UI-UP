@@ -1,0 +1,126 @@
+<div class="page">
+
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-blue"><i class="fas fa-headset"></i></div>
+      <div><h1>Central de Ajuda</h1><p>Encontre respostas ou abra um ticket</p></div>
+    </div>
+    <a routerLink="/portal/helpdesk/new" class="btn-primary">
+      <i class="fas fa-plus"></i> Abrir Atendimento
+    </a>
+  </header>
+
+  <!-- Hero com pesquisa -->
+  <div class="help-hero">
+    <div class="hero-content">
+      <h2>Como podemos ajudar hoje?</h2>
+      <p>Pesquise artigos, FAQs ou abra um ticket diretamente para o departamento responsável</p>
+      <div class="hero-search">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Pesquisar na central de ajuda..." [(ngModel)]="searchTerm" (input)="onSearch()">
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <ng-container *ngIf="!loading">
+    <!-- Stats -->
+    <div class="stats-grid" *ngIf="summary">
+      <div class="stat-card">
+        <div class="stat-icon i-blue"><i class="fas fa-ticket-alt"></i></div>
+        <div><span class="stat-value">{{ summary.open + summary.inProgress + summary.waiting }}</span><span class="stat-label">Tickets ativos</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-green"><i class="fas fa-check-circle"></i></div>
+        <div><span class="stat-value">{{ summary.closed }}</span><span class="stat-label">Resolvidos</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-orange"><i class="fas fa-clock"></i></div>
+        <div><span class="stat-value">{{ summary.avgResolutionHours }}h</span><span class="stat-label">Tempo médio</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-purple"><i class="fas fa-star"></i></div>
+        <div><span class="stat-value">{{ summary.satisfactionScore }}</span><span class="stat-label">Satisfação</span></div>
+      </div>
+    </div>
+
+    <!-- Categorias -->
+    <section class="section-block">
+      <h3 class="section-title"><i class="fas fa-th-large"></i> Categorias</h3>
+      <div class="categories-grid">
+        <a *ngFor="let c of categories" [routerLink]="['/portal/helpdesk/new']" [queryParams]="{ category: c.value }" class="category-card" [style.--cc]="c.color">
+          <div class="cat-icon" [style.background]="c.color + '15'" [style.color]="c.color">
+            <i class="fas" [ngClass]="c.icon"></i>
+          </div>
+          <h4>{{ c.label }}</h4>
+          <p>{{ c.description }}</p>
+          <div class="cat-sla">
+            <i class="fas fa-clock"></i> Resposta em ~{{ c.estimatedHours }}h
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Artigos populares -->
+    <section class="section-block">
+      <div class="section-header-row">
+        <h3 class="section-title"><i class="fas fa-book"></i> Artigos Populares</h3>
+        <div class="filter-chips">
+          <button class="chip" [class.active]="activeCategory === 'all'" (click)="setCategory('all')" type="button">Todos</button>
+          <button *ngFor="let c of categories" class="chip" [class.active]="activeCategory === c.value" (click)="setCategory(c.value)" type="button">
+            <i class="fas" [ngClass]="c.icon"></i> {{ c.label }}
+          </button>
+        </div>
+      </div>
+
+      <div class="articles-grid">
+        <div *ngFor="let a of filteredArticles" class="article-card">
+          <div class="article-icon" [style.background]="getCategoryColor(a.category) + '15'" [style.color]="getCategoryColor(a.category)">
+            <i class="fas" [ngClass]="getCategoryIcon(a.category)"></i>
+          </div>
+          <div class="article-body">
+            <h4>{{ a.title }}</h4>
+            <p>{{ a.summary }}</p>
+            <div class="article-meta">
+              <span><i class="fas fa-eye"></i> {{ a.views }}</span>
+              <span><i class="fas fa-thumbs-up"></i> {{ a.helpful }} acharam útil</span>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="filteredArticles.length === 0" class="empty-state" style="grid-column: 1/-1;">
+          <i class="fas fa-search"></i><h3>Sem artigos</h3><p>Nenhum artigo corresponde à pesquisa.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQs -->
+    <section class="section-block">
+      <h3 class="section-title"><i class="fas fa-question-circle"></i> Perguntas Frequentes</h3>
+      <div class="faq-list">
+        <div *ngFor="let f of faqs" class="faq-item" [class.open]="isFaqOpen(f.id)">
+          <button class="faq-question" (click)="toggleFaq(f.id)" type="button">
+            <span>{{ f.question }}</span>
+            <i class="fas fa-chevron-down faq-chevron"></i>
+          </button>
+          <div class="faq-answer" *ngIf="isFaqOpen(f.id)">
+            <p>{{ f.answer }}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <div class="help-cta">
+      <i class="fas fa-life-ring"></i>
+      <div>
+        <strong>Não encontrou o que procurava?</strong>
+        <span>Abra um ticket diretamente para o departamento responsável</span>
+      </div>
+      <a routerLink="/portal/helpdesk/new" class="btn-primary">
+        <i class="fas fa-plus"></i> Abrir Atendimento
+      </a>
+    </div>
+  </ng-container>
+</div>

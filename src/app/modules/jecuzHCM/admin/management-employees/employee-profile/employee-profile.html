@@ -1,0 +1,213 @@
+@if (loading) {
+  <div class="d-flex justify-content-center align-items-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">A carregar dados do colaborador...</span>
+    </div>
+  </div>
+}
+
+@if (!loading && employee) {
+  <div class="employee-profile">
+    <div
+      class="contact-card card p-4 mb-4 border-0 shadow-sm bg-white rounded-3"
+    >
+      <div class="d-flex flex-column flex-sm-row align-items-center gap-4">
+        <div class="profile-side position-relative flex-shrink-0">
+          <div
+            class="avatar rounded-circle d-flex align-items-center justify-content-center text-white fw-bold bg-primary shadow-sm"
+            [class.has-image]="photoPreview"
+            [style.background-image]="
+              photoPreview ? 'url(' + photoPreview + ')' : null
+            "
+          >
+            @if (!photoPreview) {
+              <span>{{ initial }}</span>
+            }
+          </div>
+          @if (canEdit) {
+            <label
+              class="upload-btn position-absolute bottom-0 end-0 bg-white shadow-sm border rounded-circle d-flex align-items-center justify-content-center cursor-pointer"
+              title="Alterar foto"
+            >
+              <input
+                type="file"
+                hidden
+                accept="image/*"
+                (change)="onFileSelected($event)"
+              />
+              <i class="bi bi-camera text-secondary"></i>
+            </label>
+          }
+        </div>
+        <div class="info-side flex-grow-1 w-100 text-center text-sm-start">
+          <div class="name-field mb-2">
+            <h4 class="name-text fw-bold text-dark mb-0">
+              {{ employee.fullName || "Nome completo" }}
+            </h4>
+          </div>
+          <div
+            class="d-flex flex-wrap justify-content-center justify-content-sm-start gap-3 text-secondary small mt-2"
+          >
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-envelope text-primary"></i>
+              <span>{{ employee.email || "E-mail não registado" }}</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-telephone text-primary"></i>
+              <span>{{ employee.phone || "Telefone não registado" }}</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-tag text-primary"></i>
+              <span class="fst-italic text-muted">{{
+                employee.note || "Sem observações"
+              }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="employee-tabs card border-0 shadow-sm p-3 bg-white rounded-3">
+      <ul class="nav nav-tabs border-bottom-0 gap-1" role="tablist">
+        <li class="nav-item">
+          <a
+            class="nav-link active fw-medium px-4 py-2 border-0 rounded"
+            data-bs-toggle="tab"
+            data-bs-target="#personal"
+            >Dados Pessoais</a
+          >
+        </li>
+        <li class="nav-item">
+          <a
+            class="nav-link fw-medium px-4 py-2 border-0 rounded"
+            data-bs-toggle="tab"
+            data-bs-target="#work"
+            >Dados do Colaborador</a
+          >
+        </li>
+        <li class="nav-item">
+          <a
+            class="nav-link fw-medium px-4 py-2 border-0 rounded"
+            data-bs-toggle="tab"
+            data-bs-target="#qualifications"
+            >Experiência Profissional</a
+          >
+        </li>
+        <li class="nav-item">
+          <a
+            class="nav-link fw-medium px-4 py-2 border-0 rounded"
+            data-bs-toggle="tab"
+            data-bs-target="#contract"
+            >Contrato</a
+          >
+        </li>
+        <li class="nav-item">
+          <a
+            class="nav-link fw-medium px-4 py-2 border-0 rounded"
+            data-bs-toggle="tab"
+            data-bs-target="#create-user"
+            >Criar Usuário</a
+          >
+        </li>
+        <li class="nav-item">
+          <a
+            class="nav-link fw-medium px-4 py-2 border-0 rounded"
+            data-bs-toggle="tab"
+            data-bs-target="#remunerations"
+            >Remunerações</a
+          >
+        </li>
+        <li class="nav-item">
+          <a
+            class="nav-link fw-medium px-4 py-2 border-0 rounded"
+            data-bs-toggle="tab"
+            data-bs-target="#deductions"
+            >Deduções</a
+          >
+        </li>
+        <li class="nav-item">
+          <a
+            class="nav-link fw-medium px-4 py-2 border-0 rounded"
+            data-bs-toggle="tab"
+            data-bs-target="#settings"
+            >Definições</a
+          >
+        </li>
+      </ul>
+      <div class="tab-content mt-4">
+        <div class="tab-pane fade show active" id="personal">
+          <app-employee-personal-form
+            [form]="personalForm"
+          ></app-employee-personal-form>
+          <div class="actions d-flex justify-content-end mt-4">
+            <button
+              type="button"
+              class="btn btn-primary px-4"
+              (click)="onSaveChanges()"
+            >
+              Salvar alterações
+            </button>
+          </div>
+        </div>
+        <div class="tab-pane fade" id="work">
+          <app-employee-work-form [form]="workForm"></app-employee-work-form>
+          <div class="actions d-flex justify-content-end mt-4">
+            <button
+              type="button"
+              class="btn btn-primary px-4"
+              (click)="onSaveWork()"
+            >
+              Salvar alterações
+            </button>
+          </div>
+        </div>
+        <div class="tab-pane fade" id="qualifications">
+          <app-employee-continue-form
+            [form]="qualificationsForm"
+          ></app-employee-continue-form>
+          <div class="actions d-flex justify-content-end mt-4">
+            <button
+              type="button"
+              class="btn btn-primary px-4"
+              (click)="onSaveQualifications()"
+            >
+              Salvar alterações
+            </button>
+          </div>
+        </div>
+        <div class="tab-pane fade" id="contract">
+          <app-employee-payroll-form
+            [form]="payrollForm"
+          ></app-employee-payroll-form>
+          <div class="actions d-flex justify-content-end mt-4">
+            <button
+              type="button"
+              class="btn btn-primary px-4"
+              (click)="onSavePayroll()"
+              [disabled]="payrollForm.invalid"
+            >
+              Salvar alterações
+            </button>
+          </div>
+        </div>
+        <div class="tab-pane fade" id="create-user">
+          <app-creating-user></app-creating-user>
+        </div>
+
+        <div class="tab-pane fade" id="remunerations">
+          <app-remuneration></app-remuneration>
+        </div>
+        <div class="tab-pane fade" id="deductions">
+          <app-deductions></app-deductions>
+        </div>
+        <div class="tab-pane fade" id="settings">
+          <div class="p-3 border rounded bg-light">
+            <h5 class="text-dark fw-bold mb-2">Configurações do perfil</h5>
+            <p class="text-secondary small mb-0">
+              Gestão de acessos, permissões e estado da conta deste colaborador.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}

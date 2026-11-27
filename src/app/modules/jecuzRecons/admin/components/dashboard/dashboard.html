@@ -1,0 +1,168 @@
+<div class="dashboard">
+  <div
+    class="dashboard-container"
+    [class.with-notifications]="mostrarNotificacoes"
+  >
+    <div class="dashboard-content">
+      <div class="summary-cards">
+        @for (resumo of resumos; track resumo) {
+          <div class="card-item">
+            <div class="icon">
+              <mat-icon>{{ resumo.icon }}</mat-icon>
+            </div>
+            <div class="details">
+              <h5>{{ resumo.titulo }}</h5>
+              <p class="valor">{{ resumo.valor }}</p>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="status-section mt-4">
+        <h5>Status por Tipo de Reconciliação</h5>
+        <div class="status-grid">
+          @for (item of status; track item) {
+            <div class="status-card">
+              <h6>{{ item.tipo }}</h6>
+              <div class="progress-bar">
+                <div class="progress" [style.width.%]="item.percentual"></div>
+              </div>
+              <small>{{ item.percentual }}% concluído</small>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="divider">
+        <div class="visuals-section">
+          <div class="chart-card">
+            <div class="chart-header">
+              <h5>Resumo de Reconciliação</h5>
+              <div class="periodo-badge">
+                <mat-icon class="badge-icon">calendar_today</mat-icon>
+                <span>Último Mês</span>
+              </div>
+            </div>
+
+            <div class="chart-description">
+              <mat-icon class="desc-icon">info</mat-icon>
+              <p>
+                Este gráfico mostra o resumo das reconciliações realizadas no
+                último mês, dividindo-as entre conciliadas, com discrepâncias e
+                pendentes.
+              </p>
+            </div>
+
+            <div class="chart-bars">
+              @for (g of graficoResumo; track g) {
+                <div class="bar-row">
+                  <div class="bar-label">{{ g.label }}</div>
+                  <div class="bar-track">
+                    <div
+                      class="bar"
+                      [style.width.%]="(g.value / graficoMax) * 100"
+                      [style.backgroundColor]="g.backgroundColor || g.color"
+                    >
+                      <span class="bar-value">{{ g.value }}</span>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <div class="chart-footer">
+              <div class="taxa-conciliacao">
+                <div class="taxa-icon">
+                  <mat-icon>trending_up</mat-icon>
+                </div>
+                <div class="taxa-info">
+                  <span class="taxa-label">Taxa de Conciliação</span>
+                  <span class="taxa-valor"
+                    >{{ calcularTaxaConciliacao() }}%</span
+                  >
+                  <span class="taxa-desc">{{ getStatusTaxa() }}</span>
+                </div>
+              </div>
+
+              <div class="estatisticas-rapidas">
+                <div class="estatistica">
+                  <span class="est-label">Total Processado</span>
+                  <span class="est-valor">{{ getTotalProcessado() }}</span>
+                </div>
+                <div class="estatistica">
+                  <span class="est-label">Eficiência</span>
+                  <span class="est-valor">{{ getEficiencia() }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="side-info-section mt-4">
+          <h5>Informações Operacionais</h5>
+          @for (info of sideInfo; track info) {
+            <div class="info-card">
+              <div class="info-icon">
+                <mat-icon>info</mat-icon>
+              </div>
+              <div class="info-text">
+                <h6>{{ info.titulo }}</h6>
+                <p>{{ info.descricao }}</p>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    @if (mostrarNotificacoes) {
+      <div class="notifications-panel">
+        <div class="panel-header">
+          <h5>Notificações</h5>
+          <button
+            mat-icon-button
+            (click)="fecharNotificacoes()"
+            class="close-btn"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+        <div class="panel-body">
+          @if (alertas.length === 0) {
+            <div class="empty-notifications">
+              <mat-icon>notifications_off</mat-icon>
+              <p>Não há notificações</p>
+            </div>
+          }
+          @for (alerta of alertas; track alerta; let i = $index) {
+            <div class="notification-item">
+              <div class="notification-icon">
+                <mat-icon color="warn">warning</mat-icon>
+              </div>
+              <div class="notification-content">
+                <h6>{{ alerta.titulo }}</h6>
+                <p>{{ alerta.descricao }}</p>
+                <small>{{ alerta.tempo }}</small>
+              </div>
+              <div class="notification-actions">
+                <button class="btn-check" (click)="verificarAlerta(alerta)">
+                  Verificar
+                </button>
+                <button class="btn-remove" (click)="removerAlerta(i)">
+                  <mat-icon>close</mat-icon>
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+        @if (alertas.length > 0) {
+          <div class="panel-footer">
+            <button class="btn-clear-all" (click)="limparTodas()">
+              Limpar todas
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

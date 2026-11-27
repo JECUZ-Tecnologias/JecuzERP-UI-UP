@@ -1,0 +1,149 @@
+<div class="faults-page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap icon-red"><i class="fas fa-user-times"></i></div>
+      <div>
+        <h1>Faltas</h1>
+        <p>Histórico de faltas e justificações</p>
+      </div>
+    </div>
+    <a routerLink="/portal/attendance/justify-fault" class="btn-primary">
+      <i class="fas fa-file-medical"></i> Justificar Falta
+    </a>
+  </header>
+
+  <!-- Controlos -->
+  <div class="controls-bar">
+    <div class="status-chips">
+      <button class="chip" [class.active]="activeFilter === 'all'"         (click)="setFilter('all')">
+        Todas <span class="chip-count">{{ faults.length }}</span>
+      </button>
+      <button class="chip" [class.active]="activeFilter === 'pending'"     (click)="setFilter('pending')">
+        Pendentes <span class="chip-count">{{ countByStatus('pending') }}</span>
+      </button>
+      <button class="chip" [class.active]="activeFilter === 'justified'"   (click)="setFilter('justified')">
+        Justificadas <span class="chip-count">{{ countByStatus('justified') }}</span>
+      </button>
+      <button class="chip" [class.active]="activeFilter === 'unjustified'" (click)="setFilter('unjustified')">
+        Não justificadas <span class="chip-count">{{ countByStatus('unjustified') }}</span>
+      </button>
+    </div>
+
+    <div class="view-toggle">
+      <button [class.active]="viewMode === 'list'" (click)="setView('list')" title="Lista">
+        <i class="fas fa-list"></i>
+      </button>
+      <button [class.active]="viewMode === 'grid'" (click)="setView('grid')" title="Grelha">
+        <i class="fas fa-th-large"></i>
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>A carregar faltas...</p>
+  </div>
+
+  <ng-container *ngIf="!loading">
+
+    <!-- VISTA LISTA (fina) -->
+    <div *ngIf="viewMode === 'list'" class="faults-list">
+      <div *ngFor="let f of filtered" class="list-row status-{{ f.status }}">
+
+        <div class="row-icon type-{{ f.type }}">
+          <i class="fas" [ngClass]="getTypeIcon(f.type)"></i>
+        </div>
+
+        <div class="row-main">
+          <div class="row-title">
+            <span class="type-label">{{ getTypeLabel(f.type) }}</span>
+            <span class="status-pill status-{{ f.status }}">
+              <i class="fas" [ngClass]="getStatusIcon(f.status)"></i>
+              {{ getStatusLabel(f.status) }}
+            </span>
+            <span class="proof-badge" *ngIf="f.proofAttached">
+              <i class="fas fa-paperclip"></i> Comprovativo
+            </span>
+          </div>
+          <div class="row-meta">
+            <span><i class="fas fa-calendar"></i> {{ formatDate(f.date) }}</span>
+            <span><i class="fas fa-hourglass-half"></i> {{ formatMinutes(f.minutes) }}</span>
+            <span *ngIf="f.justification" class="justification-inline">
+              <i class="fas fa-quote-left"></i> {{ f.justification }}
+            </span>
+          </div>
+        </div>
+
+        <div class="row-action" *ngIf="f.status === 'pending'">
+          <a routerLink="/portal/attendance/justify-fault" class="btn-sm">
+            <i class="fas fa-pen"></i> Justificar
+          </a>
+        </div>
+
+      </div>
+
+      <div *ngIf="filtered.length === 0" class="empty-state">
+        <i class="fas fa-check-circle"></i>
+        <h3>Sem faltas</h3>
+        <p>Não existem faltas nesta categoria.</p>
+      </div>
+    </div>
+
+    <!-- VISTA GRELHA -->
+    <div *ngIf="viewMode === 'grid'" class="faults-grid">
+      <div *ngFor="let f of filtered" class="grid-card status-{{ f.status }}">
+
+        <div class="card-top">
+          <div class="type-icon type-{{ f.type }}">
+            <i class="fas" [ngClass]="getTypeIcon(f.type)"></i>
+          </div>
+          <span class="status-pill status-{{ f.status }}">
+            <i class="fas" [ngClass]="getStatusIcon(f.status)"></i>
+            {{ getStatusLabel(f.status) }}
+          </span>
+        </div>
+
+        <div class="card-title">{{ getTypeLabel(f.type) }}</div>
+
+        <div class="card-info">
+          <div class="info-row">
+            <i class="fas fa-calendar"></i>
+            <div>
+              <span class="info-label">Data</span>
+              <span class="info-value">{{ formatDate(f.date) }}</span>
+            </div>
+          </div>
+          <div class="info-row">
+            <i class="fas fa-hourglass-half"></i>
+            <div>
+              <span class="info-label">Duração</span>
+              <span class="info-value big">{{ formatMinutes(f.minutes) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-justification" *ngIf="f.justification">
+          <i class="fas fa-quote-left"></i> {{ f.justification }}
+        </div>
+
+        <div class="card-proof" *ngIf="f.proofAttached">
+          <i class="fas fa-paperclip"></i> Comprovativo anexado
+        </div>
+
+        <div class="card-actions" *ngIf="f.status === 'pending'">
+          <a routerLink="/portal/attendance/justify-fault" class="btn-sm">
+            <i class="fas fa-pen"></i> Justificar
+          </a>
+        </div>
+
+      </div>
+
+      <div *ngIf="filtered.length === 0" class="empty-state">
+        <i class="fas fa-check-circle"></i>
+        <h3>Sem faltas</h3>
+        <p>Não existem faltas nesta categoria.</p>
+      </div>
+    </div>
+
+  </ng-container>
+</div>

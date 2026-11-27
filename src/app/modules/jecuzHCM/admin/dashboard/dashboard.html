@@ -1,0 +1,33 @@
+<div class="container-fluid p-0 d-flex flex-column gap-4">
+  <!-- Linha dos KPIs -->
+  <div class="row g-3">
+    @for (k of kpis(); track k.title) {
+      <div class="col-12 col-sm-6 col-xl-3">
+        <app-kpi-card
+          [icon]="k.icon"
+          [title]="k.title"
+          [value]="k.value"
+          class="h-100 d-block"
+        >
+        </app-kpi-card>
+      </div>
+    }
+  </div>
+
+  <div class="row g-4">
+    <div class="col-12 col-lg-8">
+      <app-employees-table class="h-100 d-block"></app-employees-table>
+    </div>
+
+    <div class="col-12 col-lg-4 d-flex flex-column gap-3">
+      <app-summary-widget
+        title="Mais Ativos"
+        class="flex-grow-1"
+      ></app-summary-widget>
+      <app-summary-widget
+        title="Tipo de Férias"
+        class="flex-grow-1"
+      ></app-summary-widget>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,193 @@
+<div class="page">
+
+  <div *ngIf="toast" class="toast" [class.toast-success]="toast.type === 'success'">
+    <i class="fas fa-check-circle"></i>
+    <span>{{ toast.message }}</span>
+  </div>
+
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-pink"><i class="fas fa-bullhorn"></i></div>
+      <div><h1>Anúncios</h1><p>Classificados internos dos colaboradores</p></div>
+    </div>
+    <div class="view-toggle">
+      <button [class.active]="viewMode === 'grid'" (click)="setView('grid')" type="button" title="Grelha"><i class="fas fa-th-large"></i></button>
+      <button [class.active]="viewMode === 'list'" (click)="setView('list')" type="button" title="Lista"><i class="fas fa-list"></i></button>
+    </div>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar anúncios...</p></div>
+
+  <ng-container *ngIf="!loading">
+    <!-- Banner informativo -->
+    <div class="info-banner">
+      <i class="fas fa-info-circle"></i>
+      <div>
+        <strong>Marketplace interno para colaboradores</strong>
+        <span>Espaço para partilhar imóveis, automóveis, serviços e produtos entre colegas. Os contactos são apenas visíveis para colaboradores da empresa.</span>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="toolbar">
+      <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Pesquisar anúncios (título, local, autor)..." [(ngModel)]="searchTerm" (input)="onSearch()">
+      </div>
+    </div>
+
+    <!-- Categorias -->
+    <div class="chips-bar">
+      <button *ngFor="let c of categories" class="chip" [class.active]="activeFilter === c.key" (click)="setFilter(c.key)" type="button" [style.--cc]="c.color">
+        <i class="fas" [ngClass]="c.icon"></i> {{ c.label }}
+        <span class="chip-count" *ngIf="c.key !== 'all'">{{ countByCategory(c.key) }}</span>
+        <span class="chip-count" *ngIf="c.key === 'all'">{{ ads.length }}</span>
+      </button>
+    </div>
+
+    <!-- GRELHA -->
+    <div *ngIf="viewMode === 'grid'" class="ads-grid">
+      <div *ngFor="let a of filtered" class="ad-card" (click)="openAd(a)">
+        <div class="ad-image" [style.background-image]="'url(' + (a.imageUrl || '') + ')'">
+          <div class="image-overlay"></div>
+          <span class="ad-category" [style.background]="getCategoryColor(a.category)">
+            <i class="fas" [ngClass]="getCategoryIcon(a.category)"></i> {{ getCategoryLabel(a.category) }}
+          </span>
+          <span class="expiry-badge" *ngIf="getDaysUntilExpiry(a.expiresAt) < 7 && getDaysUntilExpiry(a.expiresAt) > 0">
+            <i class="fas fa-hourglass-end"></i> {{ getDaysUntilExpiry(a.expiresAt) }}d
+          </span>
+        </div>
+        <div class="ad-body">
+          <h3>{{ a.title }}</h3>
+          <p class="ad-price" *ngIf="a.price">{{ a.price }}</p>
+          <p class="ad-desc">{{ a.description }}</p>
+          <div class="ad-meta">
+            <span><i class="fas fa-map-marker-alt"></i> {{ a.location }}</span>
+            <span><i class="fas fa-clock"></i> {{ formatDate(a.postedAt) }}</span>
+          </div>
+          <div class="ad-author">
+            <span class="author-initials">{{ a.postedByInitials }}</span>
+            <span class="author-name">{{ a.postedBy }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="filtered.length === 0" class="empty-state" style="grid-column: 1/-1;">
+        <i class="fas fa-bullhorn"></i>
+        <h3>Sem anúncios</h3>
+        <p>Não existem anúncios nesta categoria.</p>
+      </div>
+    </div>
+
+    <!-- LISTA -->
+    <div *ngIf="viewMode === 'list'" class="ads-list">
+      <div *ngFor="let a of filtered" class="ad-row" (click)="openAd(a)">
+        <div class="row-icon" [style.background]="getCategoryColor(a.category) + '15'" [style.color]="getCategoryColor(a.category)">
+          <i class="fas" [ngClass]="getCategoryIcon(a.category)"></i>
+        </div>
+        <div class="row-body">
+          <div class="row-title-row">
+            <h4>{{ a.title }}</h4>
+            <span class="category-tag" [style.color]="getCategoryColor(a.category)" [style.background]="getCategoryColor(a.category) + '15'">
+              {{ getCategoryLabel(a.category) }}
+            </span>
+          </div>
+          <div class="row-meta">
+            <span *ngIf="a.price" class="price"><i class="fas fa-tag"></i> {{ a.price }}</span>
+            <span><i class="fas fa-map-marker-alt"></i> {{ a.location }}</span>
+            <span><i class="fas fa-clock"></i> {{ formatDate(a.postedAt) }}</span>
+            <span><i class="fas fa-user"></i> {{ a.postedBy }}</span>
+          </div>
+        </div>
+        <div class="row-actions">
+          <button class="quick-btn" *ngIf="a.contactEmail" (click)="contact(a, 'email', $event)" title="Enviar email" type="button">
+            <i class="fas fa-envelope"></i>
+          </button>
+          <button class="quick-btn" *ngIf="a.contactPhone" (click)="contact(a, 'phone', $event)" title="Ligar" type="button">
+            <i class="fas fa-phone"></i>
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="filtered.length === 0" class="empty-state">
+        <i class="fas fa-bullhorn"></i>
+        <h3>Sem anúncios</h3>
+        <p>Não existem anúncios nesta categoria.</p>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Modal detalhe -->
+  <div class="modal-overlay" *ngIf="selectedAd" (click)="closeAd()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-image" [style.background-image]="'url(' + (selectedAd.imageUrl || '') + ')'">
+          <div class="image-overlay"></div>
+          <span class="ad-category" [style.background]="getCategoryColor(selectedAd.category)">
+            <i class="fas" [ngClass]="getCategoryIcon(selectedAd.category)"></i> {{ getCategoryLabel(selectedAd.category) }}
+          </span>
+        </div>
+        <button class="close-btn" (click)="closeAd()" type="button"><i class="fas fa-times"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <h2>{{ selectedAd.title }}</h2>
+        <p class="modal-price" *ngIf="selectedAd.price">{{ selectedAd.price }}</p>
+
+        <div class="modal-author">
+          <span class="author-initials large">{{ selectedAd.postedByInitials }}</span>
+          <div>
+            <span class="author-name">{{ selectedAd.postedBy }}</span>
+            <span class="author-date">Publicado {{ formatDate(selectedAd.postedAt) }}</span>
+          </div>
+        </div>
+
+        <p class="modal-desc">{{ selectedAd.description }}</p>
+
+        <div class="modal-info-grid">
+          <div class="info-item">
+            <i class="fas fa-map-marker-alt"></i>
+            <div>
+              <span class="info-label">Localização</span>
+              <span class="info-value">{{ selectedAd.location }}</span>
+            </div>
+          </div>
+          <div class="info-item" *ngIf="selectedAd.expiresAt">
+            <i class="fas fa-hourglass-end"></i>
+            <div>
+              <span class="info-label">Válido até</span>
+              <span class="info-value">{{ selectedAd.expiresAt | date:'dd/MM/yyyy' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-contact" *ngIf="selectedAd.contactEmail || selectedAd.contactPhone">
+          <h4>Contactos</h4>
+          <div class="contact-grid">
+            <a *ngIf="selectedAd.contactEmail" [href]="'mailto:' + selectedAd.contactEmail" class="contact-item">
+              <i class="fas fa-envelope"></i>
+              <div>
+                <span class="contact-label">Email</span>
+                <span class="contact-value">{{ selectedAd.contactEmail }}</span>
+              </div>
+            </a>
+            <a *ngIf="selectedAd.contactPhone" href="javascript:void(0)" (click)="contact(selectedAd, 'phone')" class="contact-item">
+              <i class="fas fa-phone"></i>
+              <div>
+                <span class="contact-label">Telefone</span>
+                <span class="contact-value">{{ selectedAd.contactPhone }}</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeAd()" type="button">Fechar</button>
+        <button class="btn-primary" *ngIf="selectedAd.contactEmail" (click)="contact(selectedAd, 'email')" type="button">
+          <i class="fas fa-envelope"></i> Contactar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

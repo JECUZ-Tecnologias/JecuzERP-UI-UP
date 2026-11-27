@@ -1,0 +1,71 @@
+<div class="summary-widget">
+  <!-- Cabeçalho -->
+  <div class="sw-header">
+    <div class="sw-title-block">
+      <h4>{{ title }}</h4>
+      <span class="sw-muted">Resumo</span>
+    </div>
+    <div class="sw-actions">
+      <button class="btn-icon" type="button" aria-label="opções">
+        <i class="bi bi-three-dots-vertical"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Corpo -->
+  <div class="sw-body">
+    @if (showChart) {
+      <!-- Modo gráfico (donut SVG) -->
+      <div class="chart-placeholder">
+        <div class="donut">
+          <svg viewBox="0 0 36 36" class="circular-chart">
+            <path class="circle-bg"
+                  d="M18 2.0845
+                     a 15.9155 15.9155 0 0 1 0 31.831
+                     a 15.9155 15.9155 0 0 1 0 -31.831" />
+            <path class="circle"
+                  stroke-dasharray="35, 100"
+                  d="M18 2.0845
+                     a 15.9155 15.9155 0 0 1 0 31.831
+                     a 15.9155 15.9155 0 0 1 0 -31.831" />
+            <text x="18" y="20.35" class="percentage">35%</text>
+          </svg>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-row"><span class="bullet a"></span><span>Dine in</span><strong>200</strong></div>
+          <div class="legend-row"><span class="bullet b"></span><span>To go</span><strong>122</strong></div>
+          <div class="legend-row"><span class="bullet c"></span><span>Delivery</span><strong>264</strong></div>
+        </div>
+      </div>
+    } @else {
+      <!-- Modo lista padrão -->
+      <div class="sw-list">
+        @if (items && items.length > 0) {
+          @for (it of items; track it.id ?? it.title) {
+            <div class="sw-list-item">
+              <div class="sw-meta">
+                <div class="sw-left">
+                  @if (it.avatarUrl) {
+                    <div class="sw-avatar" [style.background-image]="'url(' + it.avatarUrl + ')'"></div>
+                  }
+                  <div class="sw-titles">
+                    <div class="sw-item-title">{{ it.title }}</div>
+                    <div class="sw-item-subtitle">{{ it.subtitle }}</div>
+                  </div>
+                </div>
+                <div class="sw-value">{{ it.value }}</div>
+              </div>
+            </div>
+          }
+        } @else {
+          <div class="sw-empty">Sem dados para mostrar.</div>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Rodapé -->
+  <div class="sw-footer">
+    <button class="btn-action" type="button">{{ actionLabel }}</button>
+  </div>
+</div>

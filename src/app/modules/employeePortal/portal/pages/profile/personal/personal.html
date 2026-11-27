@@ -1,0 +1,190 @@
+﻿<div class="personal-profile-page">
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>A carregar perfil...</p>
+  </div>
+
+  <ng-container *ngIf="!loading && profile">
+
+    <!-- Cabeçalho do perfil -->
+    <header class="profile-header">
+      <div class="profile-photo">
+        <img [src]="profile.personalInfo.photoUrl" [alt]="profile.personalInfo.fullName">
+        <button class="photo-edit" aria-label="Alterar foto">
+          <i class="fas fa-camera"></i>
+        </button>
+      </div>
+      <div class="profile-info">
+        <h1>{{ profile.personalInfo.fullName }}</h1>
+        <p class="position">
+          <i class="fas fa-briefcase"></i>
+          {{ profile.personalInfo.position }}
+        </p>
+        <div class="profile-meta">
+          <span class="meta-item">
+            <i class="fas fa-id-badge"></i>
+            {{ profile.personalInfo.employeeId }}
+          </span>
+          <span class="meta-item">
+            <i class="fas fa-building"></i>
+            {{ profile.personalInfo.department }}
+          </span>
+          <span class="meta-item">
+            <i class="fas fa-calendar-check"></i>
+            Desde {{ formatDate(profile.personalInfo.hireDate) }}
+          </span>
+        </div>
+      </div>
+      <div class="profile-actions">
+        <a routerLink="/portal/profile/edit" class="btn-primary">
+          <i class="fas fa-edit"></i> Editar Perfil
+        </a>
+      </div>
+    </header>
+
+    <!-- Grid de secções -->
+    <div class="profile-sections">
+
+      <!-- Dados Pessoais -->
+      <section class="info-card">
+        <div class="card-header">
+          <div class="card-title">
+            <div class="icon-wrap icon-blue">
+              <i class="fas fa-user"></i>
+            </div>
+            <h2>Dados Pessoais</h2>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Nome completo</span>
+              <span class="info-value">{{ profile.personalInfo.fullName }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Data de nascimento</span>
+              <span class="info-value">
+                {{ formatDate(profile.personalInfo.birthDate) }}
+                <small class="muted">({{ getAge(profile.personalInfo.birthDate) }} anos)</small>
+              </span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Género</span>
+              <span class="info-value">{{ getGenderLabel(profile.personalInfo.gender) }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Nacionalidade</span>
+              <span class="info-value">{{ profile.personalInfo.nationality }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Estado civil</span>
+              <span class="info-value">{{ profile.personalInfo.maritalStatus }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Documentos de Identificação -->
+      <section class="info-card">
+        <div class="card-header">
+          <div class="card-title">
+            <div class="icon-wrap icon-purple">
+              <i class="fas fa-id-card"></i>
+            </div>
+            <h2>Documentos de Identificação</h2>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="doc-list">
+            <div *ngFor="let doc of profile.identifications" class="doc-item"
+                 [class.warning]="isDocumentExpiring(doc)"
+                 [class.expired]="isDocumentExpired(doc)">
+              <div class="doc-icon">
+                <i class="fas fa-file-alt"></i>
+              </div>
+              <div class="doc-info">
+                <div class="doc-type">{{ doc.type }}</div>
+                <div class="doc-number">{{ doc.number }}</div>
+                <div class="doc-meta">
+                  <span><i class="fas fa-map-marker-alt"></i> {{ doc.issuePlace }}</span>
+                  <span><i class="fas fa-calendar"></i> Válido até {{ formatDate(doc.expiryDate) }}</span>
+                </div>
+              </div>
+              <div class="doc-status" *ngIf="isDocumentExpiring(doc) && !isDocumentExpired(doc)">
+                <i class="fas fa-exclamation-triangle"></i> Expira em breve
+              </div>
+              <div class="doc-status expired" *ngIf="isDocumentExpired(doc)">
+                <i class="fas fa-times-circle"></i> Expirado
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Endereço -->
+      <section class="info-card">
+        <div class="card-header">
+          <div class="card-title">
+            <div class="icon-wrap icon-green">
+              <i class="fas fa-map-marked-alt"></i>
+            </div>
+            <h2>Endereço Residencial</h2>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="address-block">
+            <div class="address-line">
+              <i class="fas fa-home"></i>
+              <span>{{ profile.address.street }}, nº {{ profile.address.number }}</span>
+            </div>
+            <div class="address-line">
+              <i class="fas fa-location-arrow"></i>
+              <span>{{ profile.address.neighborhood }}</span>
+            </div>
+            <div class="address-line">
+              <i class="fas fa-city"></i>
+              <span>{{ profile.address.city }}, {{ profile.address.province }}</span>
+            </div>
+            <div class="address-line">
+              <i class="fas fa-globe"></i>
+              <span>{{ profile.address.country }} — {{ profile.address.postalCode }}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Contactos -->
+      <section class="info-card">
+        <div class="card-header">
+          <div class="card-title">
+            <div class="icon-wrap icon-orange">
+              <i class="fas fa-address-book"></i>
+            </div>
+            <h2>Contactos</h2>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="contacts-list">
+            <div *ngFor="let contact of profile.contacts" class="contact-item">
+              <div class="contact-icon">
+                <i class="fas" [ngClass]="getContactIcon(contact.type)"></i>
+              </div>
+              <div class="contact-info">
+                <span class="contact-label">
+                  {{ getContactLabel(contact.type) }}
+                  <span class="primary-badge" *ngIf="contact.isPrimary">Principal</span>
+                </span>
+                <span class="contact-value">{{ contact.value }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+  </ng-container>
+
+</div>

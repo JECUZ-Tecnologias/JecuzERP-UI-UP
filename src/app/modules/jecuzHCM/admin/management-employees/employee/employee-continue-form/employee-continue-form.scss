@@ -1,0 +1,40 @@
+.tracking-wide {
+  letter-spacing: 0.05rem;
+}
+
+.min-height-chips {
+  min-height: 140px;
+  justify-content: flex-start;
+}
+
+.font-size-chip {
+  font-size: 0.85rem;
+}
+
+// Customização do pequeno botão de fechar dentro do chip
+.btn-close-custom {
+  font-size: 0.65rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  transition: transform 0.2s ease;
+  
+  &:hover {
+    transform: scale(1.2);
+  }
+}
+
+// Pequena animação suave ao fazer append de uma skill
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -1,0 +1,113 @@
+<div class="page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-orange"><i class="fas fa-hand-holding-usd"></i></div>
+      <div><h1>Adiantamentos</h1><p>Pedidos, saldos e parcelas em curso</p></div>
+    </div>
+    <a routerLink="/portal/payments/advances/request" class="btn-primary">
+      <i class="fas fa-plus"></i> Novo Pedido
+    </a>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <ng-container *ngIf="!loading">
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon i-orange"><i class="fas fa-money-bill-wave"></i></div>
+        <div><span class="stat-value">{{ formatCurrency(totalOutstanding) }}</span><span class="stat-label">Saldo em dívida</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-red"><i class="fas fa-minus-circle"></i></div>
+        <div><span class="stat-value">{{ formatCurrency(monthlyDeduction) }}</span><span class="stat-label">Dedução mensal</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-green"><i class="fas fa-check-circle"></i></div>
+        <div><span class="stat-value">{{ countByStatus('paid') }}</span><span class="stat-label">Liquidados</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-blue"><i class="fas fa-clock"></i></div>
+        <div><span class="stat-value">{{ countByStatus('approved') }}</span><span class="stat-label">Ativos</span></div>
+      </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="chips-bar">
+      <button class="chip" [class.active]="activeFilter === 'all'" (click)="setFilter('all')">Todos <span class="chip-count">{{ advances.length }}</span></button>
+      <button class="chip" [class.active]="activeFilter === 'approved'" (click)="setFilter('approved')">Ativos <span class="chip-count">{{ countByStatus('approved') }}</span></button>
+      <button class="chip" [class.active]="activeFilter === 'pending'" (click)="setFilter('pending')">Pendentes <span class="chip-count">{{ countByStatus('pending') }}</span></button>
+      <button class="chip" [class.active]="activeFilter === 'paid'" (click)="setFilter('paid')">Liquidados <span class="chip-count">{{ countByStatus('paid') }}</span></button>
+    </div>
+
+    <!-- Cards -->
+    <div class="advances-list">
+      <div *ngFor="let a of filtered" class="advance-card status-{{ a.status }}">
+
+        <div class="advance-header">
+          <div class="adv-amount">
+            <span class="adv-amount-value">{{ formatCurrency(a.amount) }}</span>
+            <span class="adv-amount-label">Valor solicitado</span>
+          </div>
+          <span class="status-pill status-{{ a.status }}">
+            <i class="fas" [ngClass]="getStatusIcon(a.status)"></i>
+            {{ getStatusLabel(a.status) }}
+          </span>
+        </div>
+
+        <p class="adv-reason">
+          <i class="fas fa-comment-alt"></i> {{ a.reason }}
+        </p>
+
+        <div class="advance-info-grid">
+          <div class="info-cell">
+            <span class="cell-label">Pedido em</span>
+            <span class="cell-value">{{ formatDate(a.requestDate) }}</span>
+          </div>
+          <div class="info-cell" *ngIf="a.approvalDate">
+            <span class="cell-label">Aprovado em</span>
+            <span class="cell-value">{{ formatDate(a.approvalDate) }}</span>
+          </div>
+          <div class="info-cell" *ngIf="a.paymentDate">
+            <span class="cell-label">Pago em</span>
+            <span class="cell-value">{{ formatDate(a.paymentDate) }}</span>
+          </div>
+          <div class="info-cell">
+            <span class="cell-label">Parcelas</span>
+            <span class="cell-value">{{ a.paidInstallments }} / {{ a.installments }}</span>
+          </div>
+        </div>
+
+        <div class="installments-section" *ngIf="a.status !== 'pending'">
+          <div class="progress-header">
+            <span class="progress-label">Progresso de pagamento</span>
+            <span class="progress-pct">{{ getProgressPercent(a) | number:'1.0-0' }}%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="getProgressPercent(a)"></div>
+          </div>
+          <div class="progress-stats">
+            <div class="ps-item">
+              <span class="ps-label">Dedução mensal</span>
+              <span class="ps-value">{{ formatCurrency(a.monthlyDeduction) }}</span>
+            </div>
+            <div class="ps-item">
+              <span class="ps-label">Saldo devedor</span>
+              <span class="ps-value highlight">{{ formatCurrency(a.remainingAmount) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="advance-footer" *ngIf="a.approvedBy">
+          <span><i class="fas fa-user-check"></i> Aprovado por {{ a.approvedBy }}</span>
+        </div>
+      </div>
+
+      <div *ngIf="filtered.length === 0" class="empty-state">
+        <i class="fas fa-hand-holding-usd"></i>
+        <h3>Sem adiantamentos</h3>
+        <p>Não existem registos nesta categoria.</p>
+      </div>
+    </div>
+  </ng-container>
+</div>

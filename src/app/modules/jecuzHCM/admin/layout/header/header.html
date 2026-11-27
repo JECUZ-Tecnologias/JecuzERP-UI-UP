@@ -1,0 +1,191 @@
+<nav class="navbar navbar-expand px-4 header-navbar">
+  <div class="container-fluid px-0 d-flex align-items-center justify-content-between">
+
+    <!-- Lado esquerdo: hambúrguer + título -->
+    <div class="d-flex align-items-center gap-3">
+      <button
+        type="button"
+        class="hamburger-btn"
+        [class.open]="sidebarOpen"
+        (click)="toggleMenu()"
+        aria-label="Alternar menu"
+      >
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+
+      <div class="title-block d-flex flex-column">
+        <h1 class="h5 mb-0 fw-bold text-dark">Dashboard</h1>
+        <span class="small text-muted fw-medium">{{ today() }}</span>
+      </div>
+    </div>
+
+    <!-- Lado direito: ações e avatar -->
+    <div class="d-flex align-items-center gap-3">
+
+      <!-- Tema -->
+      <button
+        type="button"
+        class="icon-btn"
+        (click)="toggleTheme()"
+        title="Alternar tema"
+      >
+        <i class="bi bi-brightness-high fs-5"></i>
+      </button>
+
+      <!-- Notificações -->
+      <button
+        type="button"
+        class="icon-btn position-relative"
+        (click)="toggleNotifications()"
+        title="Notificações"
+      >
+        <i class="bi bi-bell fs-5"></i>
+        <span class="badge-count">3</span>
+      </button>
+
+      <!-- Avatar + Dropdown -->
+      <div class="dropdown-custom">
+        <button
+          type="button"
+          class="avatar-btn"
+          (click)="toggleUserMenu()"
+          [attr.aria-expanded]="userMenuOpen"
+          title="Minha conta"
+        >
+          @if (currentUser.avatar) {
+            <img [src]="currentUser.avatar" alt="Avatar" class="avatar-img" />
+          } @else {
+            <div class="avatar-placeholder">
+              {{ currentUser.name.charAt(0) }}
+            </div>
+          }
+        </button>
+
+        @if (userMenuOpen) {
+          <div class="dropdown-panel" (click)="$event.stopPropagation()">
+            <div class="px-3 py-3 border-bottom">
+              <span class="d-block fw-bold text-dark">{{ currentUser.name }}</span>
+              <span class="d-block small text-muted">{{ currentUser.email }}</span>
+            </div>
+            <div class="py-2">
+              <button class="dropdown-item-custom" type="button">
+                <i class="bi bi-person me-2"></i> Perfil
+              </button>
+              <button class="dropdown-item-custom" type="button">
+                <i class="bi bi-gear me-2"></i> Definições
+              </button>
+            </div>
+            <hr class="dropdown-divider my-1" />
+            <div class="py-2">
+              <button
+                class="dropdown-item-custom text-danger"
+                type="button"
+                (click)="openLogoutModal()"
+              >
+                <i class="bi bi-box-arrow-right me-2"></i> Terminar Sessão
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Backdrop do dropdown -->
+@if (userMenuOpen) {
+  <div class="dropdown-backdrop" (click)="closeUserMenu()"></div>
+}
+
+<!-- ==================== OFFCANVAS DE NOTIFICAÇÕES ==================== -->
+<div class="notifications-offcanvas" [class.open]="showNotifications">
+  <div class="offcanvas-header px-4 py-3 border-bottom d-flex justify-content-between align-items-center">
+    <h5 class="mb-0 fw-bold">Notificações</h5>
+    <button
+      type="button"
+      class="btn-close"
+      (click)="closeNotifications()"
+      aria-label="Fechar"
+    ></button>
+  </div>
+  <div class="offcanvas-body px-4 py-3">
+    <div class="d-flex flex-column gap-3">
+      <div class="notification-item">
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <div class="notification-icon">
+            <i class="bi bi-info-circle-fill"></i>
+          </div>
+          <strong>Nova atualização disponível</strong>
+        </div>
+        <p class="text-muted small mb-0">
+          A versão 2.4.0 está pronta para instalação.
+        </p>
+        <small class="text-muted">Há 2 horas</small>
+      </div>
+      <div class="notification-item">
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <div class="notification-icon">
+            <i class="bi bi-exclamation-triangle-fill text-warning"></i>
+          </div>
+          <strong>Aviso de processamento</strong>
+        </div>
+        <p class="text-muted small mb-0">
+          A folha de pagamento de Julho ainda não foi fechada.
+        </p>
+        <small class="text-muted">Ontem</small>
+      </div>
+      <div class="notification-item">
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <div class="notification-icon">
+            <i class="bi bi-check-circle-fill text-success"></i>
+          </div>
+          <strong>Relatório gerado</strong>
+        </div>
+        <p class="text-muted small mb-0">
+          O relatório de reconciliação bancária foi gerado com sucesso.
+        </p>
+        <small class="text-muted">3 dias atrás</small>
+      </div>
+    </div>
+  </div>
+</div>
+<div
+  class="offcanvas-backdrop"
+  [class.show]="showNotifications"
+  (click)="closeNotifications()"
+></div>
+
+<!-- ==================== MODAL DE LOGOUT ==================== -->
+<div
+  class="modal fade"
+  [class.show]="showLogoutModal"
+  [style.display]="showLogoutModal ? 'block' : 'none'"
+  tabindex="-1"
+>
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-0 shadow rounded-4">
+      <div class="modal-body p-4 text-center">
+        <i class="bi bi-box-arrow-right text-danger display-5 mb-3"></i>
+        <h5 class="fw-bold">Terminar Sessão</h5>
+        <p class="text-muted">Tem a certeza que deseja terminar a sessão?</p>
+        <div class="d-flex justify-content-center gap-2 mt-4">
+          <button type="button" class="btn btn-light" (click)="closeLogoutModal()">
+            Cancelar
+          </button>
+          <button type="button" class="btn btn-danger" (click)="confirmLogout()">
+            Sim, terminar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+@if (showLogoutModal) {
+  <div
+    class="modal-backdrop fade"
+    [class.show]="showLogoutModal"
+    (click)="closeLogoutModal()"
+  ></div>
+}

@@ -1,0 +1,47 @@
+<div class="container-fluid py-3">
+  <div class="d-flex align-items-center flex-wrap gap-3 mb-4">
+    <button routerLink="/hcm/configuracoes/funcoes" class="btn btn-light btn-sm border shadow-sm rounded-pill">
+      <i class="bi bi-arrow-left"></i> Voltar
+    </button>
+    <div>
+      <h5 class="section-title mb-0">{{ isEditMode ? 'Editar Função / Cargo' : 'Nova Função / Cargo' }}</h5>
+      <p class="text-muted small mb-0">Cadastro do catálogo de cargos e qualificações</p>
+    </div>
+  </div>
+
+  <div class="card card-settings">
+    <div class="card-body p-3 p-md-4">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="row g-3">
+          <div class="col-12 col-md-3 form-floating-custom">
+            <label class="form-label small fw-semibold text-secondary">Código <span class="text-danger">*</span></label>
+            <input type="text" class="form-control form-control-sm text-uppercase fw-mono" placeholder="Ex: COOR" formControlName="code" [class.is-invalid]="isInvalid('code')">
+            @if (isInvalid('code')) { <div class="invalid-feedback small">O código é obrigatório.</div> }
+          </div>
+
+          <div class="col-12 col-md-9 form-floating-custom">
+            <label class="form-label small fw-semibold text-secondary">Nome da Função <span class="text-danger">*</span></label>
+            <input type="text" class="form-control form-control-sm" placeholder="Ex: Coordenador" formControlName="name" [class.is-invalid]="isInvalid('name')">
+            @if (isInvalid('name')) { <div class="invalid-feedback small">Insira um nome válido.</div> }
+          </div>
+
+          <div class="col-12 form-floating-custom">
+            <label class="form-label small fw-semibold text-secondary">Descrição / Responsabilidades</label>
+            <textarea class="form-control form-control-sm" rows="3" placeholder="Detalhes e qualificações..." formControlName="description"></textarea>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+          <button type="button" routerLink="/hcm/configuracoes/funcoes" class="btn btn-light btn-sm border rounded-pill" [disabled]="isSubmitting">Cancelar</button>
+          <button type="submit" class="btn btn-primary btn-sm rounded-pill d-flex align-items-center justify-content-center gap-2 shadow-sm" [disabled]="isSubmitting">
+            @if (isSubmitting) {
+              <div class="spinner-border spinner-border-sm" role="status"></div> A guardar...
+            } @else {
+              <i class="bi bi-check-lg"></i> {{ isEditMode ? 'Atualizar' : 'Guardar' }}
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

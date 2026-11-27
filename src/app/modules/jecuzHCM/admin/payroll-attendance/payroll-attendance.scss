@@ -1,0 +1,22 @@
+.fw-mono {
+  font-family: "Courier New", monospace;
+  font-weight: 500;
+}
+
+.bg-opacity-10 {
+  --bs-bg-opacity: 0.1;
+}
+
+/* Animação suave para o relógio */
+.btn-outline-success {
+  transition: all 0.3s ease;
+}
+
+.btn-outline-success:hover:not(:disabled) {
+  transform: scale(1.02);
+  background: #d4edda !important;
+}
+
+.btn-outline-success:active:not(:disabled) {
+  transform: scale(0.98);
+}

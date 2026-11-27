@@ -1,0 +1,85 @@
+<div class="bank-page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap icon-green"><i class="fas fa-piggy-bank"></i></div>
+      <div>
+        <h1>Banco de Horas</h1>
+        <p>Saldo e movimentos de horas</p>
+      </div>
+    </div>
+  </header>
+
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>A carregar banco de horas...</p>
+  </div>
+
+  <ng-container *ngIf="!loading && balance">
+
+    <!-- Saldo principal -->
+    <div class="balance-hero" [class.positive]="balance.currentBalance >= 0" [class.negative]="balance.currentBalance < 0">
+      <div class="balance-label">Saldo atual</div>
+      <div class="balance-value">{{ formatHours(balance.currentBalance) }}</div>
+      <div class="balance-subtitle">
+        Limite máximo: {{ formatHours(balance.limit) }}
+      </div>
+      <div class="balance-bar">
+        <div class="balance-fill" [style.width.%]="getCapacityPercent()"></div>
+      </div>
+    </div>
+
+    <!-- Cards de resumo -->
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="summary-icon icon-credit"><i class="fas fa-arrow-up"></i></div>
+        <div>
+          <span class="summary-label">Total creditado</span>
+          <span class="summary-value positive">{{ formatHours(balance.totalCredits) }}</span>
+        </div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-icon icon-debit"><i class="fas fa-arrow-down"></i></div>
+        <div>
+          <span class="summary-label">Total debitado</span>
+          <span class="summary-value negative">{{ formatHours(balance.totalDebits) }}</span>
+        </div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-icon icon-date"><i class="fas fa-calendar-check"></i></div>
+        <div>
+          <span class="summary-label">Último movimento</span>
+          <span class="summary-value">{{ formatDate(balance.lastMovement) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Movimentos -->
+    <div class="movements-card">
+      <div class="movements-header">
+        <h2>Movimentos recentes</h2>
+        <span class="movements-count">{{ movements.length }} movimentos</span>
+      </div>
+
+      <div class="movements-list">
+        <div *ngFor="let m of movements" class="movement-item" [class.credit]="m.type === 'credit'" [class.debit]="m.type === 'debit'">
+
+          <div class="movement-icon">
+            <i class="fas" [ngClass]="m.type === 'credit' ? 'fa-plus' : 'fa-minus'"></i>
+          </div>
+
+          <div class="movement-body">
+            <div class="movement-title">{{ m.reason }}</div>
+            <div class="movement-date">{{ formatDate(m.date) }}</div>
+          </div>
+
+          <div class="movement-values">
+            <div class="movement-hours">{{ m.type === 'credit' ? '+' : '−' }}{{ formatHours(m.hours) }}</div>
+            <div class="movement-balance">Saldo: {{ formatHours(m.balanceAfter) }}</div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </ng-container>
+</div>

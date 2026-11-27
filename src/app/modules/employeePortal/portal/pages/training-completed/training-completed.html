@@ -1,0 +1,67 @@
+<div class="page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-green"><i class="fas fa-award"></i></div>
+      <div><h1>Formações Concluídas</h1><p>Certificados e resultados obtidos</p></div>
+    </div>
+    <a routerLink="/portal/training/catalog" class="btn-primary"><i class="fas fa-plus"></i> Nova Formação</a>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <ng-container *ngIf="!loading">
+    <!-- Hero de celebração -->
+    <div class="hero-card" *ngIf="enrollments.length > 0">
+      <div class="hero-icon"><i class="fas fa-trophy"></i></div>
+      <div class="hero-content">
+        <h2>Parabéns!</h2>
+        <p>Concluiu <strong>{{ enrollments.length }}</strong> formações com um total de <strong>{{ totalHours }} horas</strong> de aprendizagem.</p>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat"><span class="hstat-val">{{ enrollments.length }}</span><span class="hstat-lbl">Formações</span></div>
+        <div class="hstat"><span class="hstat-val">{{ totalHours }}h</span><span class="hstat-lbl">Horas</span></div>
+        <div class="hstat"><span class="hstat-val">{{ averageGrade }}</span><span class="hstat-lbl">Média</span></div>
+        <div class="hstat"><span class="hstat-val">{{ bestGrade }}</span><span class="hstat-lbl">Melhor nota</span></div>
+      </div>
+    </div>
+
+    <!-- Cartões com certificado -->
+    <div class="cert-grid">
+      <div *ngFor="let e of enrollments" class="cert-card">
+        <div class="cert-image" [style.background-image]="'url(' + e.imageUrl + ')'">
+          <div class="image-overlay"></div>
+          <span class="cert-badge"><i class="fas fa-check-circle"></i> Concluída</span>
+          <div class="cert-grade" [style.background]="getGradeColor(e.grade || 0)">
+            <span class="grade-val">{{ e.grade }}</span>
+            <span class="grade-lbl">nota</span>
+          </div>
+        </div>
+
+        <div class="cert-body">
+          <h3>{{ e.courseTitle }}</h3>
+          <div class="cert-meta">
+            <span class="tag cat-{{ e.category }}"><i class="fas" [ngClass]="getCategoryIcon(e.category)"></i> {{ getCategoryLabel(e.category) }}</span>
+            <span class="tag"><i class="fas fa-clock"></i> {{ e.durationHours }}h</span>
+          </div>
+
+          <div class="cert-info">
+            <div class="info-row"><i class="fas fa-user-tie"></i> <span>{{ e.instructor }}</span></div>
+            <div class="info-row"><i class="fas fa-calendar-check"></i> <span>Concluída em {{ formatDate(e.completedAt || e.enrolledAt) }}</span></div>
+          </div>
+
+          <div class="cert-actions">
+            <button class="btn-cert"><i class="fas fa-download"></i> Descarregar Certificado</button>
+            <button class="btn-share"><i class="fas fa-share-alt"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="enrollments.length === 0" class="empty-state" style="grid-column: 1/-1;">
+        <i class="fas fa-award"></i>
+        <h3>Ainda sem formações concluídas</h3>
+        <p>Complete as suas formações em curso para receber certificados.</p>
+        <a routerLink="/portal/training/in-progress" class="btn-primary" style="margin-top: 1rem;"><i class="fas fa-arrow-right"></i> Ver em curso</a>
+      </div>
+    </div>
+  </ng-container>
+</div>

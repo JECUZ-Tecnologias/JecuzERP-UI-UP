@@ -1,0 +1,78 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-container" novalidate>
+
+  <div class="form-section">
+    <h3 class="section-title">
+      <i class="fas fa-university"></i> Dados Bancários
+    </h3>
+    <p class="section-hint">
+      <i class="fas fa-info-circle"></i>
+      Estes dados são utilizados exclusivamente para o processamento salarial.
+    </p>
+
+    <div class="form-grid">
+      <div class="form-field span-2">
+        <label for="bankName">Banco *</label>
+        <select id="bankName" formControlName="bankName" [class.invalid]="isInvalid('bankName')">
+          <option value="" disabled>Selecione o banco</option>
+          <option *ngFor="let b of banks" [value]="b">{{ b }}</option>
+        </select>
+        <span class="error" *ngIf="isInvalid('bankName')">Banco obrigatório.</span>
+      </div>
+
+      <div class="form-field span-2">
+        <label for="iban">IBAN *</label>
+        <input id="iban" type="text" formControlName="iban"
+               placeholder="AO06 0000 0000 0000 0000 0000 0"
+               (blur)="formatIban()" maxlength="31"
+               [class.invalid]="isInvalid('iban')">
+        <span class="error" *ngIf="isInvalid('iban')">
+          IBAN inválido. Deve começar por AO seguido de 23 dígitos.
+        </span>
+      </div>
+
+      <div class="form-field">
+        <label for="accountNumber">Número de conta *</label>
+        <input id="accountNumber" type="text" formControlName="accountNumber"
+               placeholder="0000 0000 0000 0000 0000 0"
+               [class.invalid]="isInvalid('accountNumber')">
+        <span class="error" *ngIf="isInvalid('accountNumber')">Obrigatório.</span>
+      </div>
+
+      <div class="form-field">
+        <label for="swift">SWIFT / BIC</label>
+        <input id="swift" type="text" formControlName="swift" placeholder="XXXXXXXX"
+               maxlength="11" style="text-transform: uppercase;"
+               [class.invalid]="isInvalid('swift')">
+        <span class="error" *ngIf="isInvalid('swift')">Formato inválido (8 ou 11 caracteres).</span>
+      </div>
+
+      <div class="form-field">
+        <label for="holderName">Titular da conta *</label>
+        <input id="holderName" type="text" formControlName="holderName"
+               [class.invalid]="isInvalid('holderName')">
+        <span class="error" *ngIf="isInvalid('holderName')">Nome do titular obrigatório.</span>
+      </div>
+
+      <div class="form-field">
+        <label for="branch">Agência</label>
+        <input id="branch" type="text" formControlName="branch"
+               placeholder="Ex.: Agência Luanda — Maianga">
+      </div>
+    </div>
+  </div>
+
+  <div class="warning-note">
+    <i class="fas fa-shield-alt"></i>
+    <span>Alterações aos dados bancários podem exigir validação pelo departamento de RH antes de serem efetivadas.</span>
+  </div>
+
+  <div class="form-actions">
+    <button type="button" class="btn btn-secondary" (click)="onCancel()">
+      <i class="fas fa-times"></i> Cancelar
+    </button>
+    <button type="submit" class="btn btn-primary">
+      <i class="fas fa-save"></i> Guardar Alterações
+    </button>
+  </div>
+
+</form>

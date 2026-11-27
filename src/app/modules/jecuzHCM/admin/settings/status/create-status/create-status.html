@@ -1,0 +1,107 @@
+<div class="container-fluid py-3">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <button
+      routerLink="/hcm/configuracoes/status"
+      class="btn btn-light btn-sm border shadow-sm"
+    >
+      <i class="bi bi-arrow-left"></i> Voltar
+    </button>
+    <div>
+      <h5 class="fw-bold mb-0">
+        {{ isEditMode ? "Editar Status" : "Novo Status" }}
+      </h5>
+      <p class="text-muted small mb-0">
+        Parametrização de estados operacionais
+      </p>
+    </div>
+  </div>
+  <div class="card shadow-sm border">
+    <div class="card-body p-4">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="row g-3">
+          <div class="col-md-2">
+            <label class="form-label small fw-semibold text-secondary"
+              >Código <span class="text-danger">*</span></label
+            >
+            <input
+              type="text"
+              class="form-control form-control-sm"
+              formControlName="code"
+              [class.is-invalid]="isInvalid('code')"
+            />
+            @if (isInvalid("code")) {
+              <div class="invalid-feedback">Código é obrigatório</div>
+            }
+          </div>
+          <div class="col-md-5">
+            <label class="form-label small fw-semibold text-secondary"
+              >Nome <span class="text-danger">*</span></label
+            >
+            <input
+              type="text"
+              class="form-control form-control-sm"
+              formControlName="name"
+              [class.is-invalid]="isInvalid('name')"
+            />
+            @if (isInvalid("name")) {
+              <div class="invalid-feedback">Nome é obrigatório</div>
+            }
+          </div>
+          <div class="col-md-5">
+            <label class="form-label small fw-semibold text-secondary"
+              >Tipo de Status <span class="text-danger">*</span></label
+            >
+            <select
+              class="form-select form-select-sm"
+              formControlName="statusTypeId"
+              [class.is-invalid]="isInvalid('statusTypeId')"
+            >
+              <option [value]="''" disabled selected>
+                Selecione o tipo...
+              </option>
+              @for (t of statusTypes; track t) {
+                <option [value]="t.id">{{ t.name }}</option>
+              }
+            </select>
+            @if (isInvalid("statusTypeId")) {
+              <div class="invalid-feedback">Tipo de Status é obrigatório</div>
+            }
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold text-secondary"
+              >Descrição</label
+            >
+            <textarea
+              class="form-control form-control-sm"
+              rows="3"
+              formControlName="description"
+            ></textarea>
+          </div>
+        </div>
+        <hr class="text-muted my-4" />
+        <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+          <button
+            type="button"
+            routerLink="/hcm/configuracoes/status"
+            class="btn btn-light btn-sm border"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary btn-sm d-flex align-items-center gap-2 shadow-sm"
+            [disabled]="isSubmitting"
+          >
+            @if (isSubmitting) {
+              <div class="spinner-border spinner-border-sm" role="status"></div>
+              A salvar...
+            } @else {
+              <i class="bi bi-check-lg"></i>
+              {{ isEditMode ? "Atualizar Status" : "Criar Status" }}
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,213 @@
+<div class="container-fluid p-0 my-3">
+  <form>
+    <div class="row g-4">
+      
+      <section class="col-12 col-xl-7">
+        <div class="card border border-light-subtle bg-white p-4 shadow-sm rounded-3">
+          
+          <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+            <h3 class="h5 fw-bold text-dark mb-0">Currículo</h3>
+            @if (experienceList.length > 0 || educationList.length > 0 || trainingList.length > 0) {
+              <div class="dropdown">
+                <button class="btn btn-primary btn-sm dropdown-toggle d-flex align-items-center gap-1" type="button" id="addCvDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                  <i class="bi bi-plus-lg"></i> Adicionar Registo
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="addCvDropdown">
+                  <li><a class="dropdown-item py-2" (click)="openModal('experience')"><i class="bi bi-briefcase me-2 text-secondary"></i> Experiência</a></li>
+                  <li><a class="dropdown-item py-2" (click)="openModal('education')"><i class="bi bi-mortarboard me-2 text-secondary"></i> Formação Académica</a></li>
+                  <li><a class="dropdown-item py-2" (click)="openModal('training')"><i class="bi bi-award me-2 text-secondary"></i> Treinamento / Curso</a></li>
+                </ul>
+              </div>
+            }
+          </div>
+
+          @if (experienceList.length === 0 && educationList.length === 0 && trainingList.length === 0) {
+            <div class="text-center py-5 border border-dashed rounded-3 bg-light-subtle">
+              <i class="bi bi-journal-text display-4 text-muted d-block mb-3"></i>
+              <p class="text-secondary fw-medium mb-3">Não há linhas de currículo registadas para este funcionário.</p>
+              <button class="btn btn-outline-primary btn-sm px-4 fw-semibold shadow-sm" type="button" (click)="openModal('experience')">
+                <i class="bi bi-plus-lg me-1"></i> Criar primeira linha de currículo
+              </button>
+            </div>
+          } @else {
+            
+            @if (experienceList.length > 0) {
+              <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h4 class="h6 fw-bold text-secondary text-uppercase tracking-wider mb-0">Experiência Profissional</h4>
+                </div>
+                <div class="d-flex flex-column gap-3">
+                  @for (item of experienceList; track i; let i = $index) {
+                    <div class="card border border-light-subtle shadow-xs rounded-3 p-3 position-relative entry-card">
+                      <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <div class="badge bg-light text-dark border border-light-subtle fw-medium px-2 py-1.5">
+                          <i class="bi bi-calendar3 text-muted me-1"></i> {{ item.startDate }} - {{ item.endDate }}
+                        </div>
+                        <div class="action-buttons">
+                          <button class="btn btn-link btn-sm p-1 text-secondary me-1" type="button" (click)="openModal('experience', item, i)" title="Editar">
+                            <i class="bi bi-pencil-square fs-6"></i>
+                          </button>
+                          <button class="btn btn-link btn-sm p-1 text-danger" type="button" (click)="deleteEntry(experienceList, i)" title="Eliminar">
+                            <i class="bi bi-trash3 fs-6"></i>
+                          </button>
+                        </div>
+                      </div>
+                      <h5 class="h6 fw-bold text-dark mb-1">{{ item.title }}</h5>
+                      <p class="text-secondary small mb-0 lh-base">{{ item.description }}</p>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (educationList.length > 0) {
+              <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h4 class="h6 fw-bold text-secondary text-uppercase tracking-wider mb-0">Formação Académica</h4>
+                </div>
+                <div class="d-flex flex-column gap-3">
+                  @for (item of educationList; track i; let i = $index) {
+                    <div class="card border border-light-subtle shadow-xs rounded-3 p-3 position-relative entry-card">
+                      <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <div class="badge bg-light text-dark border border-light-subtle fw-medium px-2 py-1.5">
+                          <i class="bi bi-calendar3 text-muted me-1"></i> {{ item.startDate }} - {{ item.endDate }}
+                        </div>
+                        <div class="action-buttons">
+                          <button class="btn btn-link btn-sm p-1 text-secondary me-1" type="button" (click)="openModal('education', item, i)" title="Editar">
+                            <i class="bi bi-pencil-square fs-6"></i>
+                          </button>
+                          <button class="btn btn-link btn-sm p-1 text-danger" type="button" (click)="deleteEntry(educationList, i)" title="Eliminar">
+                            <i class="bi bi-trash3 fs-6"></i>
+                          </button>
+                        </div>
+                      </div>
+                      <h5 class="h6 fw-bold text-dark mb-1">{{ item.title }}</h5>
+                      <p class="text-secondary small mb-0 lh-base">{{ item.description }}</p>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (trainingList.length > 0) {
+              <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h4 class="h6 fw-bold text-secondary text-uppercase tracking-wider mb-0">Treinamentos & Certificações</h4>
+                </div>
+                <div class="d-flex flex-column gap-3">
+                  @for (item of trainingList; track i; let i = $index) {
+                    <div class="card border border-light-subtle shadow-xs rounded-3 p-3 position-relative entry-card">
+                      <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <div class="badge bg-light text-dark border border-light-subtle fw-medium px-2 py-1.5">
+                          <i class="bi bi-clock text-muted me-1"></i> {{ item.startDate }} - {{ item.endDate }} @if(item.duration){ ({{ item.duration }}) }
+                        </div>
+                        <div class="action-buttons">
+                          <button class="btn btn-link btn-sm p-1 text-secondary me-1" type="button" (click)="openModal('training', item, i)" title="Editar">
+                            <i class="bi bi-pencil-square fs-6"></i>
+                          </button>
+                          <button class="btn btn-link btn-sm p-1 text-danger" type="button" (click)="deleteEntry(trainingList, i)" title="Eliminar">
+                            <i class="bi bi-trash3 fs-6"></i>
+                          </button>
+                        </div>
+                      </div>
+                      <h5 class="h6 fw-bold text-dark mb-1">{{ item.title }}</h5>
+                      <p class="text-secondary small mb-0 lh-base">{{ item.description }}</p>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+          }
+        </div>
+      </section>
+
+      <section class="col-12 col-xl-5">
+        <div class="card border border-light-subtle bg-white p-4 shadow-sm rounded-3 h-100">
+          
+          <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+            <h3 class="h5 fw-bold text-dark mb-0">Habilidades & Técnicas</h3>
+            @if (skillsList.length > 0) {
+              <button type="button" class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1 fw-semibold" (click)="openSkillsModal()">
+                <i class="bi bi-plus-lg"></i> Adicionar
+              </button>
+            }
+          </div>
+
+          @if (skillsList.length === 0) {
+            <div class="text-center py-5 px-3 border border-dashed rounded-3 bg-light-subtle">
+              <i class="bi bi-tools display-4 text-muted d-block mb-3"></i>
+              <p class="text-secondary small mb-4">
+                Pode vincular habilidades técnicas, operacionais ou comportamentais da biblioteca geral ao perfil deste colaborador.
+              </p>
+              <button class="btn btn-primary btn-sm px-4 fw-semibold shadow-sm" type="button" (click)="openSkillsModal()">
+                <i class="bi bi-search me-1"></i> Procurar Habilidades
+              </button>
+            </div>
+          } @else {
+            
+            <div class="d-flex flex-column gap-4">
+              @for (category of getCategories(); track category) {
+                <div>
+                  <h4 class="h6 fw-bold text-dark border-bottom pb-1 mb-3 text-uppercase small tracking-wider" style="color: #495057 !important;">
+                    <i class="bi bi-bookmark-chevron text-primary me-1"></i> {{ category }}
+                  </h4>
+                  <div class="d-flex flex-column gap-3">
+                    @for (skill of getSkillsByCategory(category); track skill.skill) {
+                      <div class="p-3 border border-light-subtle bg-light-subtle rounded-3 entry-card position-relative">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                          <div class="fw-bold text-dark fs-6">{{ skill.skill }}</div>
+                          <div class="d-flex align-items-center gap-2">
+                            <span class="badge text-bg-secondary font-monospace px-2 py-1 small">{{ skill.level }}</span>
+                            <div class="action-buttons-hover">
+                              <button class="btn btn-link btn-sm p-0 text-secondary me-2" type="button" (click)="openSkillsModal(skill, skillsList.indexOf(skill))">
+                                <i class="bi bi-pencil fs-6"></i>
+                              </button>
+                              <button class="btn btn-link btn-sm p-0 text-danger" type="button" (click)="deleteSkill(skillsList.indexOf(skill))">
+                                <i class="bi bi-trash3 fs-6"></i>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <div class="progress shadow-none rounded-pill" style="height: 10px;">
+                          <div class="progress-bar rounded-pill progress-bar-animated progress-bar-striped" 
+                               role="progressbar" 
+                               [style.width.%]="getLevelPercent(skill.level)"
+                               [attr.aria-valuenow]="getLevelPercent(skill.level)" 
+                               aria-valuemin="0" 
+                               aria-valuemax="100">
+                          </div>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+
+          }
+
+        </div>
+      </section>
+
+    </div>
+  </form>
+</div>
+
+@if (showModal) {
+  <app-qualification-entry-modal 
+    [activeTab]="activeTab" 
+    [entryToEdit]="editingEntry"
+    (close)="closeModal()" 
+    (save)="addEntry($event)">
+  </app-qualification-entry-modal>
+}
+
+@if (showSkillsModal) {
+  <app-skills-entry-modal 
+    [entryToEdit]="editingSkill" 
+    (save)="addSkill($event)"
+    (close)="closeSkillsModal()">
+  </app-skills-entry-modal>
+}

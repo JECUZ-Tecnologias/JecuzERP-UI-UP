@@ -1,0 +1,88 @@
+<div class="page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-purple"><i class="fas fa-award"></i></div>
+      <div><h1>Bonificações</h1><p>Bónus, prémios e subsídios recebidos</p></div>
+    </div>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <ng-container *ngIf="!loading">
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon i-green"><i class="fas fa-check-circle"></i></div>
+        <div><span class="stat-value">{{ formatCurrency(totalPaid) }}</span><span class="stat-label">Total pago</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-orange"><i class="fas fa-hourglass-half"></i></div>
+        <div><span class="stat-value">{{ formatCurrency(totalPending) }}</span><span class="stat-label">Pendente</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-blue"><i class="fas fa-calendar"></i></div>
+        <div><span class="stat-value">{{ formatCurrency(ytdTotal) }}</span><span class="stat-label">YTD 2026</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-purple"><i class="fas fa-award"></i></div>
+        <div><span class="stat-value">{{ bonuses.length }}</span><span class="stat-label">Total bónus</span></div>
+      </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="chips-bar">
+      <button class="chip" [class.active]="activeFilter === 'all'" (click)="setFilter('all')">Todos <span class="chip-count">{{ bonuses.length }}</span></button>
+      <button class="chip" [class.active]="activeFilter === 'performance'" (click)="setFilter('performance')"><i class="fas fa-trophy"></i> Desempenho <span class="chip-count">{{ countByType('performance') }}</span></button>
+      <button class="chip" [class.active]="activeFilter === 'annual'" (click)="setFilter('annual')"><i class="fas fa-gift"></i> Anual <span class="chip-count">{{ countByType('annual') }}</span></button>
+      <button class="chip" [class.active]="activeFilter === 'project'" (click)="setFilter('project')"><i class="fas fa-rocket"></i> Projeto <span class="chip-count">{{ countByType('project') }}</span></button>
+      <button class="chip" [class.active]="activeFilter === 'referral'" (click)="setFilter('referral')"><i class="fas fa-user-plus"></i> Referral <span class="chip-count">{{ countByType('referral') }}</span></button>
+      <button class="chip" [class.active]="activeFilter === 'spot'" (click)="setFilter('spot')"><i class="fas fa-star"></i> Spot <span class="chip-count">{{ countByType('spot') }}</span></button>
+    </div>
+
+    <!-- Lista -->
+    <div class="bonuses-list">
+      <div *ngFor="let b of filtered" class="bonus-card status-{{ b.status }}">
+        <div class="bonus-icon type-{{ b.type }}">
+          <i class="fas" [ngClass]="getTypeIcon(b.type)"></i>
+        </div>
+
+        <div class="bonus-body">
+          <div class="bonus-title-row">
+            <h3>{{ b.title }}</h3>
+            <span class="status-pill status-{{ b.status }}">
+              <i class="fas" [ngClass]="getStatusIcon(b.status)"></i>
+              {{ getStatusLabel(b.status) }}
+            </span>
+          </div>
+          <p class="bonus-desc">{{ b.description }}</p>
+          <div class="bonus-meta">
+            <span class="type-badge type-{{ b.type }}">{{ getTypeLabel(b.type) }}</span>
+            <span><i class="fas fa-calendar-check"></i> {{ formatDate(b.paymentDate) }}</span>
+            <span *ngIf="b.approvedBy"><i class="fas fa-user-check"></i> {{ b.approvedBy }}</span>
+          </div>
+        </div>
+
+        <div class="bonus-values">
+          <div class="val-row">
+            <span class="val-label">Bruto</span>
+            <span class="val-num">{{ formatCurrency(b.amount) }}</span>
+          </div>
+          <div class="val-row">
+            <span class="val-label">Taxa</span>
+            <span class="val-num small">−{{ b.taxRate }}%</span>
+          </div>
+          <div class="val-row highlight">
+            <span class="val-label">Líquido</span>
+            <span class="val-num net">{{ formatCurrency(b.netAmount) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="filtered.length === 0" class="empty-state">
+        <i class="fas fa-award"></i>
+        <h3>Sem bonificações</h3>
+        <p>Não existem bónus nesta categoria.</p>
+      </div>
+    </div>
+  </ng-container>
+</div>

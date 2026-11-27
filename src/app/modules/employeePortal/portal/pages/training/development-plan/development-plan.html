@@ -1,0 +1,158 @@
+﻿<div class="page">
+  <div *ngIf="toast" class="toast" [class.toast-success]="toast.type === 'success'" [class.toast-error]="toast.type === 'error'">
+    <i class="fas" [ngClass]="toast.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'"></i>
+    <span>{{ toast.message }}</span>
+    <button class="toast-close" (click)="dismissToast()"><i class="fas fa-times"></i></button>
+  </div>
+
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-purple"><i class="fas fa-bullseye"></i></div>
+      <div><h1>Plano de Desenvolvimento</h1><p>Objetivos de carreira para {{ plan.year }}</p></div>
+    </div>
+    <button class="btn-primary" (click)="goToNewGoal()" [disabled]="loading">
+      <i class="fas fa-plus"></i> Novo Objetivo
+    </button>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <ng-container *ngIf="!loading && plan">
+
+    <div class="plan-hero">
+      <div class="hero-left">
+        <div class="year-badge">{{ plan.year }}</div>
+        <div class="hero-meta">
+          <span class="meta-line"><i class="fas fa-user-tie"></i> Gestor: <strong>{{ plan.manager }}</strong></span>
+          <span class="meta-line"><i class="fas fa-sync-alt"></i> Última atualização: {{ formatDate(plan.lastUpdated) }}</span>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="progress-ring" [style.--p]="overallProgress">
+          <div class="ring-inner">
+            <span class="ring-value">{{ overallProgress }}%</span>
+            <span class="ring-label">progresso</span>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="hstat"><span class="hstat-val">{{ plan.goals.length }}</span><span class="hstat-lbl">Total</span></div>
+          <div class="hstat"><span class="hstat-val" style="color:#16a34a;">{{ completedGoals }}</span><span class="hstat-lbl">Concluídos</span></div>
+          <div class="hstat"><span class="hstat-val" style="color:#0b3ba3;">{{ inProgressGoals }}</span><span class="hstat-lbl">Em progresso</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <div class="section-header">
+        <h2><i class="fas fa-file-alt"></i> Sobre o Plano</h2>
+        <button class="btn-edit-sm" *ngIf="!editMode" (click)="startEdit()"><i class="fas fa-pen"></i> Editar</button>
+        <div class="edit-actions" *ngIf="editMode">
+          <button class="btn-cancel-sm" (click)="cancelEdit()" [disabled]="saving"><i class="fas fa-times"></i> Cancelar</button>
+          <button class="btn-save-sm" (click)="saveEdit()" [disabled]="saving"><i class="fas" [ngClass]="saving ? 'fa-spinner fa-spin' : 'fa-save'"></i> {{ saving ? 'A guardar...' : 'Guardar' }}</button>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <ng-container *ngIf="!editMode">
+          <div class="info-card">
+            <div class="info-icon"><i class="fas fa-flag"></i></div>
+            <div class="info-body">
+              <span class="info-label">Objetivo de Carreira</span>
+              <p class="info-text">{{ plan.careerObjective }}</p>
+            </div>
+          </div>
+          <div class="info-card">
+            <div class="info-icon i-green"><i class="fas fa-thumbs-up"></i></div>
+            <div class="info-body">
+              <span class="info-label">Pontos Fortes</span>
+              <p class="info-text">{{ plan.strengths }}</p>
+            </div>
+          </div>
+          <div class="info-card">
+            <div class="info-icon i-orange"><i class="fas fa-arrow-up"></i></div>
+            <div class="info-body">
+              <span class="info-label">Áreas a Melhorar</span>
+              <p class="info-text">{{ plan.areasToImprove }}</p>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="editMode">
+          <div class="edit-field span-2">
+            <label>Objetivo de Carreira *</label>
+            <textarea [(ngModel)]="editModel.careerObjective" rows="3" maxlength="500"></textarea>
+          </div>
+          <div class="edit-field">
+            <label>Pontos Fortes *</label>
+            <textarea [(ngModel)]="editModel.strengths" rows="4" maxlength="500"></textarea>
+          </div>
+          <div class="edit-field">
+            <label>Áreas a Melhorar *</label>
+            <textarea [(ngModel)]="editModel.areasToImprove" rows="4" maxlength="500"></textarea>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+
+    <div class="goals-section">
+      <div class="section-header">
+        <h2><i class="fas fa-list-check"></i> Objetivos ({{ plan.goals.length }})</h2>
+      </div>
+
+      <div class="goals-grid" *ngIf="plan.goals.length > 0; else emptyGoals">
+        <div *ngFor="let g of plan.goals" class="goal-card status-{{ g.status }}" [class.overdue]="isOverdue(g)">
+
+          <div class="goal-header">
+            <div class="goal-cat cat-{{ g.category }}">
+              <i class="fas" [ngClass]="getCategoryIcon(g.category)"></i>
+            </div>
+            <div class="goal-priority priority-{{ g.priority }}">
+              <span class="dot"></span> {{ getPriorityLabel(g.priority) }}
+            </div>
+            <div class="goal-menu">
+              <button class="menu-btn" (click)="goToEditGoal(g)" title="Editar"><i class="fas fa-pen"></i></button>
+              <button class="menu-btn danger" (click)="deleteGoal(g)" title="Remover"><i class="fas fa-trash-alt"></i></button>
+            </div>
+          </div>
+
+          <h3 class="goal-title">{{ g.title }}</h3>
+          <p class="goal-desc">{{ g.description }}</p>
+
+          <div class="goal-status">
+            <span class="status-pill status-{{ g.status }}">
+              <i class="fas" [ngClass]="getStatusIcon(g.status)"></i>
+              {{ getStatusLabel(g.status) }}
+            </span>
+            <span class="goal-date" [class.overdue-text]="isOverdue(g)">
+              <i class="fas" [ngClass]="isOverdue(g) ? 'fa-exclamation-triangle' : 'fa-calendar'"></i>
+              {{ formatDate(g.targetDate) }}
+            </span>
+          </div>
+
+          <div class="goal-progress">
+            <div class="progress-bar">
+              <div class="progress-fill" [style.width.%]="g.progressPercent"></div>
+            </div>
+            <span class="progress-pct">{{ g.progressPercent }}%</span>
+          </div>
+
+          <div class="goal-training" *ngIf="g.trainingCourseTitle">
+            <i class="fas fa-graduation-cap"></i>
+            <span>{{ g.trainingCourseTitle }}</span>
+          </div>
+
+        </div>
+      </div>
+
+      <ng-template #emptyGoals>
+        <div class="empty-state">
+          <i class="fas fa-bullseye"></i>
+          <h3>Sem objetivos definidos</h3>
+          <p>Adicione o primeiro objetivo para começar a traçar o seu plano de desenvolvimento.</p>
+          <button class="btn-primary" style="margin-top:1rem;" (click)="goToNewGoal()"><i class="fas fa-plus"></i> Adicionar objetivo</button>
+        </div>
+      </ng-template>
+    </div>
+
+  </ng-container>
+</div>

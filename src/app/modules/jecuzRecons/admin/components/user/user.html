@@ -1,0 +1,341 @@
+<div class="user-container">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Editar Perfil</h2>
+      <p class="card-description">Gerencie às suas informaçõese controle de conta</p>
+    </div>
+    
+    <div class="card-content">
+      <form #userForm="ngForm" (ngSubmit)="onSubmit()" class="user-form">
+        
+        <!-- Informações Obrigatórias -->
+        <div class="form-section">
+          <h3 class="section-title">Informações Obrigatórias</h3>
+          
+          <div class="grid">
+
+            <div class="form-group">
+              <label for="firstName" class="form-label">
+                Primeiro Nome *
+              </label>
+              <input
+                id="firstName"
+                name="firstName"
+                type="text"
+                [(ngModel)]="formData.firstName"
+                class="form-input"
+                placeholder="Augusto"
+                required
+              />
+            </div>
+            
+            <div class="form-group">
+              <label for="lastName" class="form-label">
+                Sobrenome *
+              </label>
+              <input
+                id="lastName"
+                name="lastName"
+                type="text"
+                [(ngModel)]="formData.lastName"
+                class="form-input"
+                placeholder="Carlos"
+                required
+              />
+              <!-- <p class="input-hint">Exemplos</p> -->
+            </div>
+
+
+            <div class="form-group">
+              <label for="fullName" class="form-label">
+                Nome Completo
+              </label>
+              <input
+                id="fullName"
+                name="fullName"
+                type="text"
+                [(ngModel)]="formData.fullName"
+                class="form-input"
+                placeholder="Augusto Carlos"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="username" class="form-label">
+              Nome de Usuário *
+            </label>
+            <input
+              id="username"
+              name="username"
+              type="text"
+              [(ngModel)]="formData.username"
+              class="form-input"
+              placeholder="examplesuser"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="email" class="form-label">
+              Email *
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              [(ngModel)]="formData.email"
+              class="form-input"
+              placeholder="example@jecuz.com"
+              required
+            />
+          </div>
+
+          <!-- <div class="form-group">
+            <label for="role" class="form-label">
+              Perfil *
+            </label>
+            <select
+              id="role"
+              name="role"
+              [(ngModel)]="formData.role"
+              class="form-select"
+              required
+            >
+              <label  class="form-label">Selecione o perfil</label>
+              <option *ngFor="let role of roles" [value]="role.value">
+                {{ role.label }}
+              </option>
+            </select>
+          </div> -->
+        </div>
+
+        <!-- Informações de Contato -->
+        <div class="form-section">
+          <h3 class="section-title">Informações de Contato</h3>
+          
+          <div class="grid">
+            <!-- <div class="form-group">
+              <label for="mobile" class="form-label">
+                Celular
+              </label>
+              <input
+                id="mobile"
+                name="mobile"
+                type="tel"
+                [(ngModel)]="formData.mobile"
+                (blur)="formatPhoneNumber('mobile')"
+                class="form-input"
+                placeholder="(99) 99999-9999"
+              />
+            </div> -->
+
+            <div class="form-group">
+              <label for="phoneNumber" class="form-label">
+                Telefone
+              </label>
+              <input
+                id="phoneNumber"
+                name="phoneNumber"
+                type="tel"
+                [(ngModel)]="formData.phoneNumber"
+                (blur)="formatPhoneNumber('phoneNumber')"
+                class="form-input"
+                placeholder="(+244) 9999-9999"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="recoveryEmail" class="form-label">
+                Email de Recuperação
+              </label>
+              <input
+                id="recoveryEmail"
+                name="recoveryEmail"
+                type="email"
+                [(ngModel)]="formData.recoveryEmail"
+                class="form-input"
+                placeholder="email.recuperacao@jecuz.com"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Informações Profissionais -->
+        <div class="form-section">
+          <h3 class="section-title">Informações Profissionais</h3>
+          
+          <div class="grid">
+            <div class="form-group">
+              <label for="employeeNumber" class="form-label">
+                Número do Funcionário
+              </label>
+              <input
+                id="employeeNumber"
+                name="employeeNumber"
+                type="text"
+                [(ngModel)]="formData.employeeNumber"
+                class="form-input"
+                placeholder="Número de identificação"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="jobTitle" class="form-label">
+                Cargo
+              </label>
+              <input
+                id="jobTitle"
+                name="jobTitle"
+                type="text"
+                [(ngModel)]="formData.jobTitle"
+                class="form-input"
+                placeholder="Título do cargo"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="department" class="form-label">
+                Departamento
+              </label>
+              <input
+                id="department"
+                name="department"
+                type="text"
+                [(ngModel)]="formData.department"
+                class="form-input"
+                placeholder="Departamento"
+              />
+            </div>
+
+            <!-- <div class="form-group">
+              <label for="userType" class="form-label">
+                Tipo de Usuário
+              </label>
+              <input
+                id="userType"
+                name="userType"
+                type="text"
+                [(ngModel)]="formData.userType"
+                class="form-input"
+                placeholder="Tipo de usuário"
+              />
+            </div> -->
+
+            <div class="form-group">
+              <label for="primaryWorkLocation" class="form-label">
+                Local de Trabalho 
+              </label>
+              <input
+                id="primaryWorkLocation"
+                name="primaryWorkLocation"
+                type="text"
+                [(ngModel)]="formData.primaryWorkLocation"
+                class="form-input"
+                placeholder="Local principal"
+              />
+            </div>
+
+            <!-- <div class="form-group">
+              <label for="secondaryWorkLocation" class="form-label">
+                Local de Trabalho Secundário
+              </label>
+              <input
+                id="secondaryWorkLocation"
+                name="secondaryWorkLocation"
+                type="text"
+                [(ngModel)]="formData.secondaryWorkLocation"
+                class="form-input"
+                placeholder="Local secundário"
+              />
+            </div> -->
+          </div>
+        </div>
+
+        <!-- Configurações de Segurança -->
+        <div class="form-section">
+          <h3 class="section-title">Recuperação de Senha</h3>
+          
+          <div class="grid">
+            <div class="form-group">
+              <label for="oldPassword" class="form-label">
+                Senha Antiga
+              </label>
+              <input
+                id="oldPassword"
+                name="oldPassword"
+                type="password"
+                [(ngModel)]="formData.oldPassword"
+                class="form-input"
+                placeholder="Digite sua senha atual"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="newPassword" class="form-label">
+                Nova Senha
+              </label>
+              <input
+                id="newPassword"
+                name="newPassword"
+                type="password"
+                [(ngModel)]="formData.newPassword"
+                class="form-input"
+                placeholder="Digite a nova senha"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="confirmPassword" class="form-label">
+                Confirmar Nova Senha
+              </label>
+              <input
+                id="confirmPassword"
+                name="confirmPassword"
+                type="password"
+                [(ngModel)]="formData.confirmPassword"
+                class="form-input"
+                placeholder="Confirme a nova senha"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Preferências -->
+        <!-- <div class="form-section">
+          <h3 class="section-title">Preferências</h3>
+          
+          <div class="form-group">
+            <label for="preferredLanguage" class="form-label">
+              Idioma Preferido
+            </label>
+            <select
+              id="preferredLanguage"
+              name="preferredLanguage"
+              [(ngModel)]="formData.preferredLanguage"
+              class="form-select"
+            >
+              <option *ngFor="let lang of languages" [value]="lang.value">
+                {{ lang.label }}
+              </option>
+            </select>
+          </div>
+        </div> -->
+
+        <!-- Botões de Ação -->
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" (click)="onReset()">
+            Limpar
+          </button>
+          <button 
+            type="submit" 
+            class="btn btn-primary"
+            [disabled]="!userForm.form.valid"
+          >
+            Salvar Alterações
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

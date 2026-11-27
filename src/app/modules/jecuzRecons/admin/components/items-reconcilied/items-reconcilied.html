@@ -1,0 +1,396 @@
+<div class="reconciled-container">
+  <!-- Header -->
+  <div class="header">
+    <h2 style="color: #00a0d7">Itens Reconciliados</h2>
+  </div>
+
+  <!-- Mensagens -->
+  <div class="messages">
+    @if (loading || loadingStats) {
+      <div class="loading">
+        <div class="spinner"></div>
+        <span>A carregar...</span>
+      </div>
+    }
+    @if (error) {
+      <div class="error">{{ error }}</div>
+    }
+    @if (successMessage) {
+      <div class="success">{{ successMessage }}</div>
+    }
+  </div>
+
+  <!-- Estatísticas -->
+  @if (stats && !loadingStats) {
+    <div class="stats-grid">
+      <div class="stat-card total">
+        <div class="stat-label">Total Matches</div>
+        <div class="stat-value">{{ stats.totalMatches }}</div>
+      </div>
+      <div class="stat-card perfect">
+        <div class="stat-label">Perfect</div>
+        <div class="stat-value">{{ stats.perfectMatches }}</div>
+      </div>
+      <div class="stat-card fee">
+        <div class="stat-label">Bank Fee</div>
+        <div class="stat-value">{{ stats.feeMatches }}</div>
+      </div>
+      <div class="stat-card partial">
+        <div class="stat-label">Partial</div>
+        <div class="stat-value">{{ stats.partialMatches }}</div>
+      </div>
+      <div class="stat-card split">
+        <div class="stat-label">Split</div>
+        <div class="stat-value">{{ stats.splitMatches }}</div>
+      </div>
+      <div class="stat-card merge">
+        <div class="stat-label">Merge</div>
+        <div class="stat-value">{{ stats.mergeMatches }}</div>
+      </div>
+      <div class="stat-card amount">
+        <div class="stat-label">Total Montante</div>
+        <div class="stat-value">
+          {{ formatCurrency(stats.totalAmountMatched, "AOA") }}
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Barra de Pesquisa e Filtros -->
+  <div class="search-section">
+    <div class="search-bar">
+      <input
+        type="text"
+        placeholder="Pesquisar por referência, descrição..."
+        [(ngModel)]="searchTerm"
+        (input)="applyFilters()"
+        class="search-input"
+      />
+      <button class="btn-filter" (click)="showFilters = !showFilters">
+        {{ showFilters ? "▼" : "▶" }} Filtros Avançados
+      </button>
+    </div>
+
+    @if (showFilters) {
+      <div class="filters-panel">
+        <div class="filter-row">
+          <div class="filter-group">
+            <label>Tipo de Match:</label>
+            <select [(ngModel)]="selectedMatchType" (change)="applyFilters()">
+              @for (type of matchTypes; track type) {
+                <option [value]="type.value">
+                  {{ type.label }}
+                </option>
+              }
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Período:</label>
+            <input
+              type="date"
+              [(ngModel)]="startDate"
+              placeholder="Data inicial"
+            />
+            <span>até</span>
+            <input type="date" [(ngModel)]="endDate" placeholder="Data final" />
+            <button class="btn-small" (click)="searchByPeriod()">
+              Aplicar
+            </button>
+          </div>
+          <div class="filter-group">
+            <label>Busca por IDs:</label>
+            <input
+              type="number"
+              #internalId
+              placeholder="ID Interno"
+              class="small-input"
+            />
+            <input
+              type="number"
+              #externalId
+              placeholder="ID Externo"
+              class="small-input"
+            />
+          </div>
+        </div>
+        <div class="filter-actions">
+          <button class="btn-clear" (click)="clearFilters()">
+            Limpar Filtros
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Tabela de Resultados -->
+  <div class="table-container">
+    <table class="reconciled-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Tipo</th>
+          <th>Data</th>
+          <th>Referência Interna</th>
+          <th>Referência Banco</th>
+          <th>Montante</th>
+          <th>Diferença</th>
+          <th>Score</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of paginatedItems; track item) {
+          <tr (click)="viewDetails(item)" class="clickable-row">
+            <td>{{ item.matchId }}</td>
+            <td>
+              <span class="badge" [ngClass]="getMatchTypeClass(item.matchType)">
+                {{ item.matchType }}
+              </span>
+            </td>
+            <td>{{ formatDate(item.reconciledAt) }}</td>
+            <td>{{ item.internalReference || "-" }}</td>
+            <td>{{ item.bankReference || "-" }}</td>
+            <td class="text-right">
+              {{
+                formatCurrency(
+                  item.amountMatched,
+                  item.internalCurrency || item.externalCurrency
+                )
+              }}
+            </td>
+            <td
+              class="text-right"
+              [ngClass]="getDifferenceClass(item.amountDifference)"
+            >
+              {{
+                item.amountDifference
+                  ? formatCurrency(
+                      item.amountDifference,
+                      item.internalCurrency || item.externalCurrency
+                    )
+                  : "-"
+              }}
+            </td>
+            <td class="text-center">{{ item.matchScore || "-" }}</td>
+            <td>
+              <button
+                class="btn-view"
+                (click)="viewDetails(item); $event.stopPropagation()"
+              >
+                👁️ Ver
+              </button>
+            </td>
+          </tr>
+        }
+        @if (paginatedItems.length === 0 && !loading) {
+          <tr>
+            <td colspan="9" class="empty-message">
+              Nenhum item reconciliado encontrado
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Paginação -->
+  @if (totalPages > 1) {
+    <div class="pagination">
+      <button
+        [disabled]="currentPage === 1"
+        (click)="changePage(currentPage - 1)"
+      >
+        ◀ Anterior
+      </button>
+      <span>Página {{ currentPage }} de {{ totalPages }}</span>
+      <button
+        [disabled]="currentPage === totalPages"
+        (click)="changePage(currentPage + 1)"
+      >
+        Próxima ▶
+      </button>
+    </div>
+  }
+
+  <!-- Modal de Detalhes -->
+  @if (selectedItem) {
+    <div class="modal" (click)="closeDetails()">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>Detalhes do Match #{{ selectedItem.matchId }}</h3>
+          <button class="close" (click)="closeDetails()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="detail-section">
+            <h4>Informações Gerais</h4>
+            <div class="detail-grid">
+              <div class="detail-row">
+                <span class="label">Tipo:</span>
+                <span class="value">
+                  <span
+                    class="badge"
+                    [ngClass]="getMatchTypeClass(selectedItem.matchType)"
+                  >
+                    {{ selectedItem.matchType }}
+                  </span>
+                </span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Subtipo:</span>
+                <span class="value">{{
+                  selectedItem.matchSubtype || "-"
+                }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Data:</span>
+                <span class="value">{{
+                  formatDate(selectedItem.reconciledAt)
+                }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Score:</span>
+                <span class="value">{{ selectedItem.matchScore || "-" }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Confiança:</span>
+                <span class="value">{{
+                  selectedItem.matchConfidence || "-"
+                }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Montante Match:</span>
+                <span class="value">{{
+                  formatCurrency(
+                    selectedItem.amountMatched,
+                    selectedItem.internalCurrency ||
+                      selectedItem.externalCurrency
+                  )
+                }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Diferença:</span>
+                <span
+                  class="value"
+                  [ngClass]="getDifferenceClass(selectedItem.amountDifference)"
+                >
+                  {{
+                    selectedItem.amountDifference
+                      ? formatCurrency(
+                          selectedItem.amountDifference,
+                          selectedItem.internalCurrency ||
+                            selectedItem.externalCurrency
+                        )
+                      : "-"
+                  }}
+                </span>
+              </div>
+              <div class="detail-row full-width">
+                <span class="label">Notas:</span>
+                <span class="value">{{ selectedItem.notes || "-" }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="split-view">
+            <!-- Transação Interna -->
+            @if (selectedItem.internalTransactionId) {
+              <div class="detail-section internal">
+                <h4>Transação Interna</h4>
+                <div class="detail-grid">
+                  <div class="detail-row">
+                    <span class="label">ID:</span>
+                    <span class="value">{{
+                      selectedItem.internalTransactionId
+                    }}</span>
+                  </div>
+                  <div class="detail-row">
+                    <span class="label">Referência:</span>
+                    <span class="value">{{
+                      selectedItem.internalReference || "-"
+                    }}</span>
+                  </div>
+                  <div class="detail-row">
+                    <span class="label">Montante:</span>
+                    <span class="value">{{
+                      formatCurrency(
+                        selectedItem.internalAmount,
+                        selectedItem.internalCurrency
+                      )
+                    }}</span>
+                  </div>
+                  <div class="detail-row">
+                    <span class="label">Moeda:</span>
+                    <span class="value">{{
+                      selectedItem.internalCurrency || "EUR"
+                    }}</span>
+                  </div>
+                  <div class="detail-row">
+                    <span class="label">Ficheiro:</span>
+                    <span class="value">{{
+                      selectedItem.internalFile || "-"
+                    }}</span>
+                  </div>
+                  <div class="detail-row full-width">
+                    <span class="label">Descrição:</span>
+                    <span class="value">{{
+                      selectedItem.internalDescription || "-"
+                    }}</span>
+                  </div>
+                </div>
+              </div>
+            }
+            <!-- Transação Externa -->
+            @if (selectedItem.externalEntryId) {
+              <div class="detail-section external">
+                <h4>Transação Externa</h4>
+                <div class="detail-grid">
+                  <div class="detail-row">
+                    <span class="label">ID:</span>
+                    <span class="value">{{
+                      selectedItem.externalEntryId
+                    }}</span>
+                  </div>
+                  <div class="detail-row">
+                    <span class="label">Referência Banco:</span>
+                    <span class="value">{{
+                      selectedItem.bankReference || "-"
+                    }}</span>
+                  </div>
+                  <div class="detail-row">
+                    <span class="label">Montante:</span>
+                    <span class="value">{{
+                      formatCurrency(
+                        selectedItem.externalAmount,
+                        selectedItem.externalCurrency
+                      )
+                    }}</span>
+                  </div>
+                  <div class="detail-row">
+                    <span class="label">Moeda:</span>
+                    <span class="value">{{
+                      selectedItem.externalCurrency || "EUR"
+                    }}</span>
+                  </div>
+                  <div class="detail-row">
+                    <span class="label">Ficheiro:</span>
+                    <span class="value">{{
+                      selectedItem.externalFile || "-"
+                    }}</span>
+                  </div>
+                  <div class="detail-row full-width">
+                    <span class="label">Descrição:</span>
+                    <span class="value">{{
+                      selectedItem.externalDescription || "-"
+                    }}</span>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-close" (click)="closeDetails()">Fechar</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

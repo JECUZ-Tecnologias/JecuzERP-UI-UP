@@ -1,0 +1,87 @@
+<div class="login-wrapper">
+  <div class="login-card">
+     <!-- Logotipo -->
+    <div class="login-logo">
+      <img src="img/erp-logo.png" alt="JECUZ ERP" />
+    </div>
+
+    <div class="header">
+      <h1>Bem-vindo</h1>
+      <p>Entre na sua conta</p>
+    </div>
+
+    @if (errorMessage) {
+      <div
+        class="alert alert-danger d-flex align-items-center small py-2 mb-3"
+        role="alert"
+      >
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <div>{{ errorMessage }}</div>
+      </div>
+    }
+
+    @if (successMessage) {
+      <div
+        class="alert alert-success d-flex align-items-center small py-2 mb-3"
+        role="alert"
+      >
+        <i class="bi bi-check-circle-fill me-2"></i>
+        <div>{{ successMessage }}</div>
+      </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="login()" class="login-form">
+      <div
+        class="input-group"
+        [class.invalid-field]="
+          form.get('userName')?.invalid && form.get('userName')?.touched
+        "
+      >
+        <i class="bi bi-person"></i>
+        <input
+          formControlName="userName"
+          type="text"
+          placeholder="E-mail ou usuário"
+          required
+        />
+      </div>
+      @if (form.get("userName")?.invalid && form.get("userName")?.touched) {
+        <div class="error-message">Usuário ou E-mail é obrigatório.</div>
+      }
+
+      <div
+        class="input-group"
+        [class.invalid-field]="
+          form.get('password')?.invalid && form.get('password')?.touched
+        "
+      >
+        <i class="bi bi-lock"></i>
+        <input
+          [type]="hide ? 'password' : 'text'"
+          formControlName="password"
+          placeholder="Senha"
+          required
+        />
+        <button
+          type="button"
+          class="toggle"
+          (click)="hide = !hide"
+          aria-label="Mostrar senha"
+        >
+          <i class="bi" [ngClass]="hide ? 'bi-eye-slash' : 'bi-eye'"></i>
+        </button>
+      </div>
+      @if (form.get("password")?.invalid && form.get("password")?.touched) {
+        <div class="error-message">Senha é obrigatória.</div>
+      }
+
+      <a class="forgot" (click)="goToForgotPassword()">Esqueceu a senha?</a>
+      <button type="submit" class="btn-login">Entrar</button>
+    </form>
+
+    <p class="account">
+      Não tem uma conta?
+      <a (click)="goToRegister()">Criar conta</a>
+    </p>
+  </div>
+</div>

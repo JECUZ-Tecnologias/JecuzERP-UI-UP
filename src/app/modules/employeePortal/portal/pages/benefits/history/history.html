@@ -1,0 +1,70 @@
+<div class="page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-cyan"><i class="fas fa-history"></i></div>
+      <div><h1>Histórico de Benefícios</h1><p>Todas as alterações aos seus benefícios</p></div>
+    </div>
+  </header>
+
+  <div class="chips-bar">
+    <button class="chip" [class.active]="activeFilter === 'all'" (click)="setFilter('all')">Todos <span class="chip-count">{{ history.length }}</span></button>
+    <button class="chip" [class.active]="activeFilter === 'enrolled'" (click)="setFilter('enrolled')"><i class="fas fa-plus-circle"></i> Adesões <span class="chip-count">{{ countByAction('enrolled') }}</span></button>
+    <button class="chip" [class.active]="activeFilter === 'modified'" (click)="setFilter('modified')"><i class="fas fa-pen"></i> Alterações <span class="chip-count">{{ countByAction('modified') }}</span></button>
+    <button class="chip" [class.active]="activeFilter === 'cancelled'" (click)="setFilter('cancelled')"><i class="fas fa-times-circle"></i> Cancelamentos <span class="chip-count">{{ countByAction('cancelled') }}</span></button>
+  </div>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar histórico...</p></div>
+
+  <div *ngIf="!loading" class="history-timeline">
+    <div *ngFor="let h of filtered" class="timeline-item">
+      <div class="timeline-marker" [style.background]="getActionColor(h.action)">
+        <i class="fas" [ngClass]="getActionIcon(h.action)"></i>
+      </div>
+
+      <div class="timeline-content">
+        <div class="timeline-header">
+          <div class="action-info">
+            <span class="action-badge" [style.color]="getActionColor(h.action)" [style.background]="getActionColor(h.action) + '15'">
+              {{ getActionLabel(h.action) }}
+            </span>
+            <h3>{{ h.benefitName }}</h3>
+          </div>
+          <span class="date-badge">
+            <i class="fas fa-calendar"></i> {{ formatDate(h.date) }}
+          </span>
+        </div>
+
+        <div class="change-info" *ngIf="h.previousValue || h.newValue">
+          <div class="change-row" *ngIf="h.previousValue">
+            <span class="change-label">Antes</span>
+            <span class="change-value old">{{ h.previousValue }}</span>
+          </div>
+          <i class="fas fa-arrow-right change-arrow"></i>
+          <div class="change-row" *ngIf="h.newValue">
+            <span class="change-label">Depois</span>
+            <span class="change-value new">{{ h.newValue }}</span>
+          </div>
+        </div>
+
+        <p class="reason" *ngIf="h.reason">
+          <i class="fas fa-comment-alt"></i> {{ h.reason }}
+        </p>
+
+        <div class="timeline-footer">
+          <span class="performer">
+            <i class="fas fa-user"></i> {{ h.performedBy }}
+          </span>
+          <span class="type-tag">
+            <i class="fas" [ngClass]="getTypeIcon(h.benefitType)"></i>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="filtered.length === 0" class="empty-state">
+      <i class="fas fa-history"></i>
+      <h3>Sem registos</h3>
+      <p>Não existem alterações nesta categoria.</p>
+    </div>
+  </div>
+</div>

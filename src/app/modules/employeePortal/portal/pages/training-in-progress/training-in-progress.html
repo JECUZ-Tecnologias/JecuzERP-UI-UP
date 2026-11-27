@@ -1,0 +1,77 @@
+<div class="page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-cyan"><i class="fas fa-spinner"></i></div>
+      <div><h1>Formações em Curso</h1><p>Formações atualmente a decorrer</p></div>
+    </div>
+    <a routerLink="/portal/training/catalog" class="btn-primary"><i class="fas fa-plus"></i> Nova Inscrição</a>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <ng-container *ngIf="!loading">
+    <!-- Resumo geral -->
+    <div class="overall-card" *ngIf="enrollments.length > 0">
+      <div class="overall-donut">
+        <svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="#e2e8f0" stroke-width="12"/>
+          <circle cx="60" cy="60" r="52" fill="none" [attr.stroke]="getProgressColor(overallProgress)" stroke-width="12"
+                  stroke-linecap="round" stroke-dasharray="326.7" [attr.stroke-dashoffset]="326.7 - (326.7 * overallProgress / 100)"
+                  transform="rotate(-90 60 60)"/>
+        </svg>
+        <div class="donut-inner">
+          <span class="donut-value">{{ overallProgress }}%</span>
+          <span class="donut-label">progresso geral</span>
+        </div>
+      </div>
+      <div class="overall-stats">
+        <div class="ostat"><span class="ostat-val">{{ enrollments.length }}</span><span class="ostat-lbl">Em curso</span></div>
+        <div class="ostat"><span class="ostat-val">{{ totalHours }}h</span><span class="ostat-lbl">Total de horas</span></div>
+        <div class="ostat"><span class="ostat-val">{{ remainingHours }}h</span><span class="ostat-lbl">Horas restantes</span></div>
+      </div>
+    </div>
+
+    <!-- Cartões das formações -->
+    <div class="course-cards-grid">
+      <div *ngFor="let e of enrollments" class="course-card status-{{ e.status }}">
+
+        <div class="card-image" [style.background-image]="'url(' + e.imageUrl + ')'">
+          <div class="image-overlay"></div>
+          <span class="status-pill on-image status-{{ e.status }}">{{ getStatusLabel(e.status) }}</span>
+          <div class="progress-circle" [style.--p]="e.progressPercent">
+            <span>{{ e.progressPercent }}%</span>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <h3>{{ e.courseTitle }}</h3>
+          <div class="card-meta">
+            <span class="tag cat-{{ e.category }}"><i class="fas" [ngClass]="getCategoryIcon(e.category)"></i> {{ getCategoryLabel(e.category) }}</span>
+            <span class="tag"><i class="fas fa-clock"></i> {{ e.durationHours }}h</span>
+            <span class="tag"><i class="fas fa-user-tie"></i> {{ e.instructor }}</span>
+          </div>
+
+          <div class="progress-section">
+            <div class="progress-bar">
+              <div class="progress-fill" [style.width.%]="e.progressPercent" [style.background]="getProgressColor(e.progressPercent)"></div>
+            </div>
+            <div class="progress-info">
+              <span class="started"><i class="fas fa-play-circle"></i> Iniciada em {{ formatDate(e.startedAt || e.enrolledAt) }}</span>
+              <span class="percent" [style.color]="getProgressColor(e.progressPercent)">{{ e.progressPercent }}%</span>
+            </div>
+          </div>
+
+          <button class="btn-continue"><i class="fas fa-play"></i> Continuar formação</button>
+        </div>
+
+      </div>
+
+      <div *ngIf="enrollments.length === 0" class="empty-state" style="grid-column: 1/-1;">
+        <i class="fas fa-book-open"></i>
+        <h3>Sem formações em curso</h3>
+        <p>Não tem formações ativas neste momento.</p>
+        <a routerLink="/portal/training/catalog" class="btn-primary" style="margin-top: 1rem;"><i class="fas fa-search"></i> Explorar catálogo</a>
+      </div>
+    </div>
+  </ng-container>
+</div>

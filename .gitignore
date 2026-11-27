@@ -1,0 +1,40 @@
+# ===== Node / Angular =====
+node_modules/
+dist/
+.angular/
+.cache/
+
+# ===== Ambiente =====
+.env
+.env.local
+src/environments/environment*.local.ts
+
+# ===== IDEs =====
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# ===== Sistema =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== Backups =====
+*.bak
+*.bak2
+*.bak3
+*.pilotbak
+*.ellipsis-bak
+*.bypass-bak
+
+# ===== Logs =====
+npm-debug.log*
+yarn-error.log*
+*.log
+
+# ===== Testes =====
+coverage/
+.nyc_output/

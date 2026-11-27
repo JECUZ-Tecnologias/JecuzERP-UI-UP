@@ -1,0 +1,16 @@
+.tracking-wide {
+  letter-spacing: 0.05rem;
+}
+
+// Garante que o textarea acompanhe proporcionalmente a altura da coluna da esquerda se o ecrã for largo
+@media (min-width: 768px) {
+  .flex-grow-1 {
+    display: flex;
+    flex-direction: column;
+    
+    textarea {
+      height: 100%;
+      min-height: 140px;
+    }
+  }
+}

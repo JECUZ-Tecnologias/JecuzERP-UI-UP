@@ -1,0 +1,110 @@
+<div class="page">
+  <div *ngIf="toast" class="toast" [class.toast-success]="toast.type === 'success'" [class.toast-error]="toast.type === 'error'">
+    <i class="fas" [ngClass]="toast.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'"></i>
+    <span>{{ toast.message }}</span>
+    <button class="toast-close" (click)="dismissToast()"><i class="fas fa-times"></i></button>
+  </div>
+
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-cyan"><i class="fas fa-calendar-plus"></i></div>
+      <div><h1>Solicitar Férias</h1><p>Submeta um novo pedido para aprovação</p></div>
+    </div>
+    <button class="btn-secondary" (click)="onCancel()"><i class="fas fa-arrow-left"></i> Voltar</button>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <div *ngIf="!loading" class="form-grid">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-container" novalidate>
+      <section class="form-section">
+        <h3 class="section-title"><i class="fas fa-calendar-alt"></i> Período</h3>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="startDate">Data de início *</label>
+            <input id="startDate" type="date" formControlName="startDate" [class.invalid]="isInvalid('startDate')">
+            <span class="error" *ngIf="isInvalid('startDate')">Data obrigatória.</span>
+          </div>
+          <div class="form-field">
+            <label for="endDate">Data de fim *</label>
+            <input id="endDate" type="date" formControlName="endDate" [class.invalid]="isInvalid('endDate') || hasFormError('endBeforeStart')">
+            <span class="error" *ngIf="isInvalid('endDate')">Data obrigatória.</span>
+          </div>
+        </div>
+        <div class="form-error" *ngIf="hasFormError('endBeforeStart')"><i class="fas fa-exclamation-triangle"></i> A data de fim deve ser posterior à de início.</div>
+        <div class="duration-preview" *ngIf="calculatedDays > 0">
+          <div class="preview-icon"><i class="fas fa-hourglass-half"></i></div>
+          <div><span class="preview-label">Duração</span><span class="preview-value">{{ calculatedDays }} {{ calculatedDays === 1 ? 'dia útil' : 'dias úteis' }}</span><span class="preview-note">Excluindo fins de semana</span></div>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h3 class="section-title"><i class="fas fa-comment-alt"></i> Motivo / Observações</h3>
+        <div class="form-field">
+          <textarea formControlName="reason" rows="4" placeholder="Descreva o motivo (mín. 15 caracteres)..." [class.invalid]="isInvalid('reason')" maxlength="500"></textarea>
+          <div class="field-footer">
+            <span class="error" *ngIf="isInvalid('reason')">Mínimo 15 caracteres.</span>
+            <span class="char-count" [class.warning]="getCharCount() > 450">{{ getCharCount() }}/500</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h3 class="section-title"><i class="fas fa-paperclip"></i> Comprovativo (opcional)</h3>
+        <div class="file-upload" [class.has-file]="uploadedFileName">
+          <input type="file" id="fileInput" (change)="onFileSelected($event)" accept=".pdf,.jpg,.jpeg,.png,.docx">
+          <label for="fileInput" class="file-label">
+            <i class="fas" [ngClass]="uploadedFileName ? 'fa-file-check' : 'fa-cloud-upload-alt'"></i>
+            <div class="file-text">
+              <strong>{{ uploadedFileName || 'Anexar comprovativo' }}</strong>
+              <small>{{ uploadedFileName ? 'Ficheiro pronto' : 'PDF, JPG, PNG, DOCX (máx. 5 MB)' }}</small>
+            </div>
+            <button *ngIf="uploadedFileName" type="button" class="remove-file" (click)="removeProof(); $event.preventDefault(); $event.stopPropagation()"><i class="fas fa-times"></i></button>
+          </label>
+        </div>
+      </section>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="onCancel()" [disabled]="submitting"><i class="fas fa-times"></i> Cancelar</button>
+        <button type="submit" class="btn-primary" [disabled]="submitting"><i class="fas" [ngClass]="submitting ? 'fa-spinner fa-spin' : 'fa-paper-plane'"></i> {{ submitting ? 'A enviar...' : 'Submeter Pedido' }}</button>
+      </div>
+    </form>
+
+    <aside class="sidebar">
+      <div class="sidebar-card balance-card" *ngIf="balance">
+        <div class="balance-header"><i class="fas fa-umbrella-beach"></i><h4>Saldo de Férias</h4></div>
+        <div class="balance-body">
+          <div class="balance-big"><span class="balance-value">{{ balance.available }}</span><span class="balance-unit">dias disponíveis</span></div>
+          <div class="balance-bar"><div class="balance-fill" [style.width.%]="getBalancePercent()"></div></div>
+          <div class="balance-legend">
+            <div class="legend-item"><span class="legend-dot total"></span><span>Total</span><span class="legend-value">{{ balance.total }}d</span></div>
+            <div class="legend-item"><span class="legend-dot used"></span><span>Usados</span><span class="legend-value">{{ balance.used }}d</span></div>
+            <div class="legend-item"><span class="legend-dot pending"></span><span>Pendentes</span><span class="legend-value">{{ balance.pending }}d</span></div>
+          </div>
+          <div class="balance-warning" *ngIf="calculatedDays > balance.available"><i class="fas fa-exclamation-triangle"></i> O pedido excede o saldo disponível.</div>
+        </div>
+      </div>
+
+      <div class="sidebar-card" *ngIf="periods.length">
+        <div class="sidebar-header"><i class="fas fa-calendar-check"></i><h4>Períodos de Marcação</h4></div>
+        <div class="periods-list">
+          <div *ngFor="let per of periods" class="period-item status-{{ per.status }}">
+            <div class="period-label">{{ per.label }}</div>
+            <div class="period-dates">{{ formatDate(per.startDate) }} → {{ formatDate(per.endDate) }}</div>
+            <span class="period-status">{{ getPeriodStatusLabel(per.status) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-card info-card">
+        <div class="info-header"><i class="fas fa-info-circle"></i><h4>Notas Importantes</h4></div>
+        <ul class="info-list">
+          <li>Submeta o pedido com <strong>15 dias de antecedência</strong>.</li>
+          <li>Aprovação pelo gestor em até <strong>3 dias úteis</strong>.</li>
+          <li>Períodos <strong>restritos</strong> podem ser recusados.</li>
+          <li>Consulte as férias da equipa antes de marcar.</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>

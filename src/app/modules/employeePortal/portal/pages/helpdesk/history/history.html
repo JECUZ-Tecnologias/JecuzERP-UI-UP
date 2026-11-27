@@ -1,0 +1,169 @@
+<div class="page">
+
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-cyan"><i class="fas fa-history"></i></div>
+      <div><h1>Histórico de Atendimentos</h1><p>Tickets resolvidos e fechados</p></div>
+    </div>
+    <a routerLink="/portal/helpdesk/new" class="btn-primary"><i class="fas fa-plus"></i> Novo Atendimento</a>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar histórico...</p></div>
+
+  <ng-container *ngIf="!loading">
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon i-green"><i class="fas fa-check-circle"></i></div>
+        <div><span class="stat-value">{{ countByStatus('resolved') }}</span><span class="stat-label">Resolvidos</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-blue"><i class="fas fa-check-double"></i></div>
+        <div><span class="stat-value">{{ countByStatus('closed') }}</span><span class="stat-label">Fechados</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-orange"><i class="fas fa-hourglass-half"></i></div>
+        <div><span class="stat-value">{{ avgResolutionDays }}d</span><span class="stat-label">Tempo médio</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-purple"><i class="fas fa-star"></i></div>
+        <div><span class="stat-value">{{ avgRating }}</span><span class="stat-label">Satisfação</span></div>
+      </div>
+    </div>
+
+    <!-- Controlos -->
+    <div class="controls-bar">
+      <div class="chips-bar">
+        <button class="chip" [class.active]="activeFilter === 'all'" (click)="setFilter('all')" type="button">Todos <span class="chip-count">{{ tickets.length }}</span></button>
+        <button class="chip" [class.active]="activeFilter === 'resolved'" (click)="setFilter('resolved')" type="button">Resolvidos <span class="chip-count">{{ countByStatus('resolved') }}</span></button>
+        <button class="chip" [class.active]="activeFilter === 'closed'" (click)="setFilter('closed')" type="button">Fechados <span class="chip-count">{{ countByStatus('closed') }}</span></button>
+        <button class="chip" [class.active]="activeFilter === 'cancelled'" (click)="setFilter('cancelled')" type="button">Cancelados <span class="chip-count">{{ countByStatus('cancelled') }}</span></button>
+      </div>
+      <div class="view-toggle">
+        <button [class.active]="viewMode === 'list'" (click)="setView('list')" type="button"><i class="fas fa-list"></i></button>
+        <button [class.active]="viewMode === 'grid'" (click)="setView('grid')" type="button"><i class="fas fa-th-large"></i></button>
+      </div>
+    </div>
+
+    <!-- LISTA -->
+    <div *ngIf="viewMode === 'list'" class="history-list">
+      <div class="list-header">
+        <span>Referência</span>
+        <span>Assunto</span>
+        <span>Categoria</span>
+        <span>Criado</span>
+        <span>Resolvido</span>
+        <span>Duração</span>
+        <span>Estado</span>
+      </div>
+
+      <div *ngFor="let t of filtered" class="list-row status-{{ t.status }}" (click)="openDetail(t)">
+        <span class="cell ref">{{ t.reference }}</span>
+        <span class="cell subject">{{ t.subject }}</span>
+        <span class="cell category"><i class="fas" [ngClass]="getCategoryIcon(t.category)"></i> {{ getCategoryLabel(t.category) }}</span>
+        <span class="cell date">{{ formatDate(t.createdAt) }}</span>
+        <span class="cell date">{{ formatDate(t.resolvedAt) }}</span>
+        <span class="cell duration">{{ getResolutionDays(t) }}d</span>
+        <span class="cell">
+          <span class="status-pill status-{{ t.status }}"><i class="fas" [ngClass]="getStatusIcon(t.status)"></i>{{ getStatusLabel(t.status) }}</span>
+        </span>
+      </div>
+
+      <div *ngIf="filtered.length === 0" class="empty-state">
+        <i class="fas fa-history"></i><h3>Sem registos</h3><p>Não existe histórico nesta categoria.</p>
+      </div>
+    </div>
+
+    <!-- GRELHA -->
+    <div *ngIf="viewMode === 'grid'" class="history-grid">
+      <div *ngFor="let t of filtered" class="history-card status-{{ t.status }}" (click)="openDetail(t)">
+        <div class="card-top">
+          <div class="card-icon cat-{{ t.category }}"><i class="fas" [ngClass]="getCategoryIcon(t.category)"></i></div>
+          <span class="status-pill status-{{ t.status }}"><i class="fas" [ngClass]="getStatusIcon(t.status)"></i>{{ getStatusLabel(t.status) }}</span>
+        </div>
+        <span class="card-ref">{{ t.reference }}</span>
+        <h3 class="card-title">{{ t.subject }}</h3>
+        <p class="card-desc">{{ t.description }}</p>
+
+        <div class="card-dates">
+          <span><i class="fas fa-calendar"></i> {{ formatDate(t.createdAt) }}</span>
+          <i class="fas fa-arrow-right"></i>
+          <span><i class="fas fa-check"></i> {{ formatDate(t.resolvedAt) }}</span>
+        </div>
+
+        <div class="card-footer">
+          <span class="duration-badge">{{ getResolutionDays(t) }} dias</span>
+          <span class="rating-mini" *ngIf="t.satisfactionRating">
+            <i class="fas fa-star" *ngFor="let s of [1,2,3,4,5]" [class.active]="s <= t.satisfactionRating!"></i>
+          </span>
+        </div>
+      </div>
+
+      <div *ngIf="filtered.length === 0" class="empty-state" style="grid-column: 1/-1;">
+        <i class="fas fa-history"></i><h3>Sem registos</h3><p>Não existe histórico nesta categoria.</p>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Detalhe -->
+  <div class="modal-overlay" *ngIf="selectedTicket" (click)="closeDetail()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="mh-left">
+          <span class="ticket-ref">{{ selectedTicket.reference }}</span>
+          <h2>{{ selectedTicket.subject }}</h2>
+          <div class="modal-badges">
+            <span class="status-pill status-{{ selectedTicket.status }}"><i class="fas" [ngClass]="getStatusIcon(selectedTicket.status)"></i>{{ getStatusLabel(selectedTicket.status) }}</span>
+            <span class="priority-pill {{ selectedTicket.priority }}">{{ getPriorityLabel(selectedTicket.priority) }}</span>
+          </div>
+        </div>
+        <button class="close-btn" (click)="closeDetail()" type="button"><i class="fas fa-times"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-meta">
+          <span><i class="fas fa-calendar-plus"></i> Criado {{ formatDate(selectedTicket.createdAt) }}</span>
+          <span><i class="fas fa-check-circle"></i> Resolvido {{ formatDate(selectedTicket.resolvedAt) }}</span>
+          <span class="duration"><i class="fas fa-clock"></i> {{ getResolutionDays(selectedTicket) }} dias</span>
+        </div>
+
+        <div class="conversation">
+          <h3><i class="fas fa-comments"></i> Histórico ({{ selectedTicket.messages.length }})</h3>
+          <div class="messages-list">
+            <div *ngFor="let m of selectedTicket.messages" class="message" [class.staff]="m.isStaff">
+              <div class="msg-avatar" [class.staff]="m.isStaff">
+                <i class="fas" [ngClass]="m.isStaff ? 'fa-user-tie' : 'fa-user'"></i>
+              </div>
+              <div class="msg-body">
+                <div class="msg-header">
+                  <strong>{{ m.author }}</strong>
+                  <span class="msg-role">{{ m.authorRole }}</span>
+                  <span class="msg-date">{{ formatDate(m.date) }}</span>
+                </div>
+                <p class="msg-text">{{ m.message }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Avaliação -->
+        <div class="rating-block">
+          <h4>Avaliação da resolução</h4>
+          <div class="stars-row">
+            <i *ngFor="let s of [1,2,3,4,5]" class="fas fa-star star"
+               [class.active]="s <= (selectedTicket.satisfactionRating || 0)"
+               (click)="rate(s)"
+               (mouseenter)="ratingHover = s"
+               (mouseleave)="ratingHover = 0"></i>
+          </div>
+          <p class="rating-hint" *ngIf="!selectedTicket.satisfactionRating">Clique para avaliar</p>
+          <p class="rating-hint" *ngIf="selectedTicket.satisfactionRating">Obrigado pela sua avaliação!</p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeDetail()" type="button">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>

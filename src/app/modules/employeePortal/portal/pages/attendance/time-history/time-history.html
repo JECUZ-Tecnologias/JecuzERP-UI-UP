@@ -1,0 +1,157 @@
+<div class="time-history-page">
+
+  <!-- Cabeçalho -->
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap icon-blue"><i class="fas fa-history"></i></div>
+      <div>
+        <h1>Histórico de Ponto</h1>
+        <p>Registos de entrada e saída por período</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Barra de controlos -->
+  <div class="controls-bar">
+    <div class="filter-group">
+      <label><i class="fas fa-calendar-alt"></i> Período</label>
+      <select [(ngModel)]="selectedMonth" (change)="onMonthChange()">
+        <option *ngFor="let m of months" [value]="m.value">{{ m.label }}</option>
+      </select>
+    </div>
+
+    <div class="status-chips">
+      <button class="chip" [class.active]="activeStatus === 'all'"       (click)="setStatus('all')">Todos</button>
+      <button class="chip" [class.active]="activeStatus === 'present'"   (click)="setStatus('present')">Presentes</button>
+      <button class="chip" [class.active]="activeStatus === 'late'"      (click)="setStatus('late')">Atrasos</button>
+      <button class="chip" [class.active]="activeStatus === 'absent'"    (click)="setStatus('absent')">Faltas</button>
+      <button class="chip" [class.active]="activeStatus === 'justified'" (click)="setStatus('justified')">Justificados</button>
+      <button class="chip" [class.active]="activeStatus === 'vacation'"  (click)="setStatus('vacation')">Férias</button>
+    </div>
+
+    <div class="view-toggle">
+      <button [class.active]="viewMode === 'list'" (click)="setView('list')" title="Lista">
+        <i class="fas fa-list"></i>
+      </button>
+      <button [class.active]="viewMode === 'grid'" (click)="setView('grid')" title="Grelha">
+        <i class="fas fa-th-large"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-strip" *ngIf="!loading">
+    <div class="stat-item">
+      <span class="stat-value">{{ filteredRecords.length }}</span>
+      <span class="stat-label">Registos</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value">{{ presentCount }}</span>
+      <span class="stat-label">Presenças</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value">{{ absentCount }}</span>
+      <span class="stat-label">Faltas</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value">{{ formatHours(totalWorkedHours) }}</span>
+      <span class="stat-label">Horas trabalhadas</span>
+    </div>
+    <div class="stat-item highlight">
+      <span class="stat-value">+{{ formatHours(totalOvertime) }}</span>
+      <span class="stat-label">Horas extra</span>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>A carregar registos...</p>
+  </div>
+
+  <ng-container *ngIf="!loading">
+
+    <!-- VISTA LISTA -->
+    <div *ngIf="viewMode === 'list'" class="records-list">
+      <div class="list-header">
+        <span>Data</span>
+        <span>Dia</span>
+        <span>Entrada</span>
+        <span>Saída</span>
+        <span>Horas</span>
+        <span>Extra</span>
+        <span>Estado</span>
+      </div>
+
+      <div *ngFor="let r of filteredRecords" class="list-row status-{{ r.status }}">
+        <span class="cell date">{{ formatDate(r.date) }}</span>
+        <span class="cell weekday">{{ formatWeekday(r.date) }}</span>
+        <span class="cell mono">{{ r.clockIn || '—' }}</span>
+        <span class="cell mono">{{ r.clockOut || '—' }}</span>
+        <span class="cell mono">{{ formatHours(r.workedHours) }}</span>
+        <span class="cell mono" [class.overtime]="r.overtime > 0">
+          {{ r.overtime > 0 ? '+' + formatHours(r.overtime) : '—' }}
+        </span>
+        <span class="cell">
+          <span class="status-pill status-{{ r.status }}">
+            <i class="fas" [ngClass]="getStatusIcon(r.status)"></i>
+            {{ getStatusLabel(r.status) }}
+          </span>
+        </span>
+      </div>
+
+      <div *ngIf="filteredRecords.length === 0" class="empty-state">
+        <i class="fas fa-inbox"></i>
+        <p>Sem registos para este período.</p>
+      </div>
+    </div>
+
+    <!-- VISTA GRELHA -->
+    <div *ngIf="viewMode === 'grid'" class="records-grid">
+      <div *ngFor="let r of filteredRecords" class="grid-card status-{{ r.status }}">
+        <div class="card-top">
+          <div class="date-badge">
+            <span class="day">{{ r.date.getDate() }}</span>
+            <span class="month">{{ r.date.toLocaleDateString('pt-PT', { month: 'short' }) }}</span>
+          </div>
+          <span class="status-pill status-{{ r.status }}">
+            <i class="fas" [ngClass]="getStatusIcon(r.status)"></i>
+            {{ getStatusLabel(r.status) }}
+          </span>
+        </div>
+
+        <div class="card-times">
+          <div class="time-block">
+            <span class="time-label"><i class="fas fa-sign-in-alt"></i> Entrada</span>
+            <span class="time-value">{{ r.clockIn || '—' }}</span>
+          </div>
+          <div class="time-block">
+            <span class="time-label"><i class="fas fa-sign-out-alt"></i> Saída</span>
+            <span class="time-value">{{ r.clockOut || '—' }}</span>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <div class="hours-block">
+            <span class="hours-label">Trabalhadas</span>
+            <span class="hours-value">{{ formatHours(r.workedHours) }}</span>
+          </div>
+          <div class="hours-block" *ngIf="r.overtime > 0">
+            <span class="hours-label">Extra</span>
+            <span class="hours-value overtime">+{{ formatHours(r.overtime) }}</span>
+          </div>
+        </div>
+
+        <div class="card-note" *ngIf="r.notes">
+          <i class="fas fa-info-circle"></i> {{ r.notes }}
+        </div>
+      </div>
+
+      <div *ngIf="filteredRecords.length === 0" class="empty-state">
+        <i class="fas fa-inbox"></i>
+        <p>Sem registos para este período.</p>
+      </div>
+    </div>
+
+  </ng-container>
+</div>

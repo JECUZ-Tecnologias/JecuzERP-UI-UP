@@ -1,0 +1,323 @@
+﻿@use "sass:color";
+
+// VariÃ¡veis
+$primary-color: #00a0d7;
+$secondary-color: #6c757d;
+$bg-color: #fff;
+$sidebar-bg: #fff;
+$text-color: #333;
+$text-muted: #6c757d;
+$border-color: #c0c1c2;
+$hover-bg: #e9ecef;
+$active-bg: #89CFF0;
+$active-color: #fff;
+
+$sidebar-width: 250px;
+$collapsed-width: 72px;
+$transition-speed: 0.3s;
+
+// Mixins
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+}
+
+@mixin transition($property: all) {
+  transition: $property $transition-speed ease;
+}
+
+// Estilos base
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  width: $sidebar-width;
+  height: 100vh;
+  background-color: $sidebar-bg;
+  border-right: 1px solid $border-color;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1000;
+  @include transition;
+  transform: translateX(0);
+
+  // CabeÃ§alho
+  .sidebar-header {
+    position: relative;
+    padding: 0.5rem 1rem;
+    height: 64px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between; // EspaÃ§o entre voltar, tÃ­tulo e botÃ£o
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: $primary-color;
+      text-decoration: none;
+      padding: 6px;
+      border-radius: 6px;
+      @include transition;
+      mat-icon {
+        font-size: 20px;
+        color: $primary-color;
+      }
+      &:hover {
+        background: $hover-bg;
+        mat-icon {
+          color: color.adjust($primary-color, $lightness: -10%);
+        }
+      }
+    }
+
+    .sidebar-title {
+      color: $primary-color;
+      font-weight: 700;
+      font-size: 1.25rem;
+      margin: 0;
+      flex: 1;
+      text-align: center;
+    }
+
+    .collapse-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 6px;
+      @include transition;
+      mat-icon {
+        color: $secondary-color;
+      }
+      &:hover {
+        background: $hover-bg;
+        mat-icon {
+          color: $primary-color;
+        }
+      }
+    }
+  }
+
+  // NavegaÃ§Ã£o principal
+  .sidebar-nav {
+    list-style: none;
+    padding: 0 0.75rem;
+    margin: 0;
+    flex: 1;
+    overflow-y: auto; // Scroll se necessÃ¡rio
+
+    li {
+      margin-bottom: 0.375rem;
+
+      .sidebar-link {
+        @include flex-center;
+        padding: 0.75rem 1rem;
+        color: $text-color;
+        text-decoration: none;
+        border-radius: 0.5rem;
+        @include transition;
+        gap: 0.75rem;
+
+        .material-icons {
+          font-size: 1.25rem;
+          width: 24px;
+          height: 24px;
+          @include flex-center;
+          justify-content: center;
+          color: $secondary-color;
+          @include transition;
+        }
+
+        .link-text {
+          font-weight: 500;
+          flex: 1;
+        }
+
+        &:hover {
+          background-color: $hover-bg;
+          color: $primary-color;
+          .material-icons {
+            color: $primary-color;
+          }
+        }
+
+        &.active {
+          background-color: $active-bg;
+          color: $active-color;
+          .material-icons {
+            color: $active-color;
+          }
+        }
+
+        // Link pai com submenu
+        &.parent {
+          cursor: pointer;
+          .expand-icon {
+            margin-left: auto;
+            font-size: 1.2rem;
+          }
+        }
+      }
+
+      // Submenu
+      .submenu {
+        list-style: none;
+        padding-left: 2.5rem;
+        margin: 0.25rem 0;
+        li {
+          margin-bottom: 0.25rem;
+          .child-link {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+            color: $text-muted;
+            &:hover {
+              color: $primary-color;
+            }
+            &.active {
+              background: rgba($primary-color, 0.1);
+              color: $primary-color;
+              box-shadow: none;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Separador
+  .sidebar-divider {
+    height: 1px;
+    background: $border-color;
+    margin: 0.5rem 0.75rem;
+    opacity: 0.6;
+  }
+
+  // Links inferiores (configuraÃ§Ãµes, perfil)
+  .sidebar-bottom {
+    list-style: none;
+    padding: 0.75rem;
+    margin: 0;
+    border-top: 1px solid $border-color;
+    background-color: #fff;
+
+    li {
+      margin-bottom: 0.25rem;
+      &:last-child { margin-bottom: 0; }
+
+      .sidebar-link {
+        @include flex-center;
+        padding: 0.625rem 0.75rem;
+        color: $text-muted;
+        text-decoration: none;
+        border-radius: 0.375rem;
+        @include transition;
+        gap: 0.625rem;
+
+        .material-icons {
+          font-size: 1.125rem;
+          width: 20px;
+          height: 20px;
+          @include flex-center;
+          justify-content: center;
+        }
+
+        .link-text {
+          font-weight: 400;
+          font-size: 0.875rem;
+        }
+
+        &:hover {
+          background-color: $hover-bg;
+          color: $primary-color;
+          .material-icons { color: $primary-color; }
+        }
+      }
+    }
+  }
+
+  // Estado recolhido
+  &.collapsed {
+    width: $collapsed-width;
+
+    .sidebar-header {
+      padding: 0.5rem 0.25rem;
+      justify-content: center;
+      .back-link { display: none; }
+      .sidebar-title { display: none; }
+      .collapse-btn {
+        margin: 0;
+        position: static; // Sem necessidade de posicionamento absoluto
+      }
+    }
+
+    .sidebar-nav {
+      padding: 0.5rem 0;
+    }
+
+    .link-text,
+    .expand-icon {
+      display: none;
+    }
+
+    .sidebar-link {
+      justify-content: center;
+      padding: 0.75rem 0;
+    }
+
+    .sidebar-bottom {
+      padding: 0.5rem 0;
+    }
+
+    .submenu {
+      display: none; // Em colapsado, submenus nÃ£o aparecem
+    }
+  }
+}
+
+// Efeito no conteÃºdo principal
+.main-content {
+  margin-left: $sidebar-width;
+  min-height: 100vh;
+  background: #f5f7f9;
+  @include transition;
+}
+
+.sidebar.collapsed + .main-content {
+  margin-left: $collapsed-width;
+}
+
+// ==================== RESPONSIVIDADE ====================
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+    &.mobile-open {
+      transform: translateX(0);
+    }
+    &.collapsed {
+      transform: translateX(-100%); // NÃ£o mostrar versÃ£o colapsada no mobile
+    }
+  }
+
+  .main-content {
+    margin-left: 0 !important;
+  }
+}
+
+// ==================== ANIMAÃ‡Ã•ES ====================
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.sidebar-nav li,
+.sidebar-bottom li {
+  animation: slideIn 0.3s ease forwards;
+  @for $i from 1 through 10 {
+    &:nth-child(#{$i}) {
+      animation-delay: #{$i * 0.05}s;
+    }
+  }
+}
+

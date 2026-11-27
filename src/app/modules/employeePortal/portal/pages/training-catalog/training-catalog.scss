@@ -1,0 +1,98 @@
+﻿:host { display: block; padding: 1.5rem; background: #f8fafc; min-height: 100%; font-family: 'Poppins', 'Segoe UI', sans-serif; }
+.page { max-width: 1200px; margin: 0 auto; }
+.page-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+.header-title { display: flex; align-items: center; gap: 1rem; }
+.header-title h1 { margin: 0; font-size: 1.5rem; font-weight: 700; color: #0f172a; }
+.header-title p { margin: 0.2rem 0 0; font-size: 0.85rem; color: #64748b; }
+.icon-wrap { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0; }
+.i-blue { background: #e0e7ff; color: #0b3ba3; } .i-green { background: #dcfce7; color: #16a34a; }
+.i-purple { background: #ede9fe; color: #7c3aed; } .i-cyan { background: #cffafe; color: #0891b2; }
+.i-orange { background: #ffedd5; color: #ea580c; } .i-pink { background: #fce7f3; color: #db2777; }
+.btn-primary { display: inline-flex; align-items: center; gap: 0.5rem; background: #0b3ba3; color: white; padding: 0.7rem 1.3rem; border-radius: 0.6rem; font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer; text-decoration: none; transition: all 0.2s; font-family: inherit; }
+.btn-primary:hover:not(:disabled) { background: #1d4ed8; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(11,59,163,0.25); }
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-secondary { display: inline-flex; align-items: center; gap: 0.5rem; background: white; color: #475569; padding: 0.7rem 1.3rem; border-radius: 0.6rem; font-weight: 600; font-size: 0.9rem; border: 1px solid #e2e8f0; cursor: pointer; text-decoration: none; transition: all 0.2s; font-family: inherit; }
+.btn-secondary:hover { background: #f1f5f9; border-color: #cbd5e1; }
+.loading-state { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 300px; color: #64748b; gap: 1rem; }
+.spinner { width: 42px; height: 42px; border: 4px solid #e2e8f0; border-top-color: #0b3ba3; border-radius: 50%; animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty-state { text-align: center; padding: 3rem 1rem; color: #94a3b8; }
+.empty-state i { font-size: 3rem; color: #cbd5e1; margin-bottom: 1rem; display: block; }
+.empty-state h3 { color: #334155; font-size: 1.1rem; margin: 0 0 0.5rem; }
+.empty-state p { font-size: 0.88rem; margin: 0; }
+.status-pill { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.18rem 0.55rem; border-radius: 999px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap; }
+.status-pill i { font-size: 0.6rem; }
+.status-pill.status-pending { background: #ffedd5; color: #ea580c; }
+.status-pill.status-in-progress { background: #dbeafe; color: #0b3ba3; }
+.status-pill.status-completed { background: #dcfce7; color: #16a34a; }
+.status-pill.status-enrolled { background: #e0e7ff; color: #7c3aed; }
+.status-pill.status-cancelled { background: #f1f5f9; color: #64748b; }
+@media (max-width: 480px) { :host { padding: 1rem 0.85rem; } .header-title h1 { font-size: 1.2rem; } }
+.toast { position: fixed; top: 80px; right: 20px; display: flex; align-items: center; gap: 0.7rem; padding: 0.9rem 1.1rem; border-radius: 0.7rem; box-shadow: 0 8px 24px rgba(0,0,0,0.15); font-size: 0.88rem; font-weight: 500; z-index: 9998; max-width: 400px; animation: slideIn 0.3s ease; }
+.toast i { font-size: 1.15rem; flex-shrink: 0; } .toast span { flex: 1; }
+.toast.toast-success { background: #dcfce7; color: #166534; border: 1px solid #86efac; } .toast.toast-success i { color: #16a34a; }
+.toast.toast-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; } .toast.toast-error i { color: #dc2626; }
+.toast-close { background: transparent; border: none; color: inherit; opacity: 0.6; cursor: pointer; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.toast-close:hover { opacity: 1; }
+
+@keyframes slideIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+
+.controls-bar { background: white; border-radius: 1rem; border: 1px solid #f1f5f9; padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
+.search-bar { display: flex; align-items: center; gap: 0.6rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 0.6rem; padding: 0.7rem 1rem; margin-bottom: 1rem; }
+.search-bar:focus-within { border-color: #0b3ba3; background: white; }
+.search-bar i { color: #94a3b8; }
+.search-bar input { flex: 1; border: none; outline: none; background: transparent; font-size: 0.9rem; color: #0f172a; font-family: inherit; }
+.filters-row { display: flex; flex-direction: column; gap: 0.85rem; }
+.filter-group { display: flex; flex-direction: column; gap: 0.4rem; }
+.filter-group label { font-size: 0.72rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.4px; }
+.filter-group label i { font-size: 0.68rem; }
+.chips { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.4rem 0.85rem; border-radius: 999px; border: 1px solid #e2e8f0; background: white; color: #475569; font-size: 0.78rem; font-weight: 500; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+.chip:hover { background: #f1f5f9; }
+.chip.active { background: #0b3ba3; color: white; border-color: #0b3ba3; }
+.chip i { font-size: 0.7rem; }
+.toggle-avail { align-self: flex-start; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; border-radius: 0.5rem; border: 1px solid #e2e8f0; background: white; color: #475569; font-size: 0.82rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+.toggle-avail:hover { background: #f1f5f9; }
+.toggle-avail.active { background: #dcfce7; color: #16a34a; border-color: #86efac; }
+
+.catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem; }
+.course-card { background: white; border-radius: 1rem; border: 1px solid #f1f5f9; box-shadow: 0 1px 3px rgba(0,0,0,0.03); overflow: hidden; display: flex; flex-direction: column; transition: all 0.2s; }
+.course-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,0.1); }
+.course-card.enrolled { border-color: #bfdbfe; }
+.course-image { position: relative; height: 160px; background-size: cover; background-position: center; background-color: #e2e8f0; }
+.image-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.55) 100%); }
+.image-badges { position: absolute; top: 0.75rem; left: 0.75rem; display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.badge-cat { display: inline-block; font-size: 0.65rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.3px; background: rgba(255,255,255,0.9); color: #0b3ba3; }
+.badge-mandatory { display: inline-flex; align-items: center; gap: 0.25rem; background: rgba(220,38,38,0.95); color: white; font-size: 0.62rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 999px; text-transform: uppercase; }
+.badge-level { position: absolute; bottom: 0.75rem; left: 0.75rem; background: rgba(255,255,255,0.9); color: #0f172a; font-size: 0.7rem; font-weight: 700; padding: 0.25rem 0.65rem; border-radius: 999px; }
+.rating { position: absolute; bottom: 0.75rem; right: 0.75rem; background: rgba(0,0,0,0.65); color: #fbbf24; font-size: 0.78rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 6px; display: inline-flex; align-items: center; gap: 0.3rem; }
+.rating i { font-size: 0.7rem; }
+
+.course-body { flex: 1; padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.65rem; }
+.course-title { margin: 0; font-size: 1.05rem; font-weight: 700; color: #0f172a; line-height: 1.3; }
+.course-desc { margin: 0; font-size: 0.82rem; color: #64748b; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.course-meta { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; }
+.meta-item { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.75rem; color: #64748b; }
+.meta-item i { font-size: 0.7rem; color: #94a3b8; }
+.course-dates { display: flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: #0f172a; font-weight: 500; background: #f8fafc; padding: 0.5rem 0.7rem; border-radius: 0.5rem; }
+.course-dates i { color: #94a3b8; font-size: 0.72rem; }
+.capacity { display: flex; flex-direction: column; gap: 0.35rem; }
+.capacity-bar { height: 5px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+.capacity-fill { height: 100%; background: linear-gradient(90deg, #16a34a, #22c55e); border-radius: 999px; transition: width 0.5s ease; }
+.capacity-fill.full { background: linear-gradient(90deg, #dc2626, #ef4444); }
+.capacity-text { font-size: 0.7rem; color: #94a3b8; font-weight: 500; }
+
+.course-footer { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 1rem 1.2rem; border-top: 1px solid #f8fafc; background: #fdfdfe; }
+.price-tag { font-size: 0.72rem; color: #16a34a; font-weight: 700; display: inline-flex; align-items: center; gap: 0.3rem; }
+.price-tag.mandatory { color: #dc2626; }
+.price-tag i { font-size: 0.7rem; }
+.btn-enroll { display: inline-flex; align-items: center; gap: 0.4rem; background: #0b3ba3; color: white; padding: 0.55rem 1.1rem; border-radius: 0.5rem; font-size: 0.82rem; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s; font-family: inherit; }
+.btn-enroll:hover:not(:disabled) { background: #1d4ed8; transform: translateY(-1px); }
+.btn-enroll:disabled { background: #cbd5e1; cursor: not-allowed; }
+.btn-enroll i { font-size: 0.75rem; }
+.enrolled-badge { display: inline-flex; align-items: center; gap: 0.35rem; background: #dcfce7; color: #16a34a; padding: 0.5rem 0.9rem; border-radius: 0.5rem; font-size: 0.78rem; font-weight: 700; }
+.enrolled-badge i { font-size: 0.72rem; }
+
+@media (max-width: 640px) { .catalog-grid { grid-template-columns: 1fr; } .course-footer { flex-direction: column; gap: 0.5rem; } .btn-enroll, .enrolled-badge { width: 100%; justify-content: center; } }
+
+.btn-enroll.disabled, .btn-enroll:disabled { background: #cbd5e1; color: #94a3b8; cursor: not-allowed; pointer-events: none; text-decoration: none; }

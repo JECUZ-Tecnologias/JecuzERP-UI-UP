@@ -1,0 +1,206 @@
+<div class="perfil-container">
+  <!-- Header -->
+  <div class="perfil-header">
+    <h1>Configurações</h1>
+  </div>
+
+  <!-- Alert de Confirmação -->
+  @if (showAlert) {
+    <div class="alert-overlay">
+      <div class="alert alert-success">
+        <div class="alert-content">
+          <div class="alert-message" [innerHTML]="alertMessage"></div>
+          <button class="alert-close" (click)="fecharAlerta()">
+            <span class="material-icons">close</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <div class="perfil-filtro">
+    <input
+      type="text"
+      placeholder="Pesquisar usuário ou perfil ..."
+      [(ngModel)]="searchQuery"
+    />
+  </div>
+
+  <!-- Card Principal -->
+  <div class="card-principal">
+    <div class="card-header">
+      <div class="header-content">
+        <div class="header-title">
+          <span class="material-icons">people</span>
+          <h2>Usuários e Perfis</h2>
+        </div>
+        <div class="header-stats">
+          <div class="stat-item">
+            <span class="stat-number">{{ totalAdmin }}</span>
+            <span class="stat-label">Admin</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">{{ totalOperador }}</span>
+            <span class="stat-label">Operador</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">{{ totalVisualizador }}</span>
+            <span class="stat-label">Visualizador</span>
+          </div>
+          <div class="stat-item total">
+            <span class="stat-number">{{ usuarios.length }}</span>
+            <span class="stat-label">Total</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <!-- Lista de Usuários -->
+      <div class="usuarios-lista">
+        @for (usuario of filteredUsuarios; track usuario) {
+          <div
+            class="usuario-item"
+            [class.editing]="usuarioEditando === usuario.id"
+          >
+            <!-- Informações do Usuário -->
+            <div class="usuario-info">
+              <div class="usuario-avatar">
+                {{ usuario.nome.charAt(0) }}
+              </div>
+              <div class="usuario-details">
+                <h4 class="usuario-nome">{{ usuario.nome }}</h4>
+                <p class="usuario-email">{{ usuario.email }}</p>
+              </div>
+              <!-- <div class="perfil-atual">
+              <span class="perfil-badge" [ngClass]="getPerfilClass(usuario.perfilAtual)">
+                {{ usuario.perfilAtual }}
+              </span>
+            </div> -->
+              <!-- Estado Vazio -->
+              @if (filteredUsuarios.length === 0) {
+                <div class="empty-state">
+                  <span class="material-icons">group_off</span>
+                  <h3>Nenhum usuário encontrado</h3>
+                  <p>Adicione usuários para começar a gerenciar os perfis</p>
+                </div>
+              }
+            </div>
+            <!-- Seletor de Perfil -->
+            <div class="perfil-selector">
+              <label class="selector-label">Perfil:</label>
+              <div class="perfil-options">
+                @for (perfil of perfis; track perfil) {
+                  <button
+                    class="perfil-option"
+                    [ngClass]="{
+                      'perfil-admin': perfil === 'Admin',
+                      'perfil-operador': perfil === 'Operador',
+                      'perfil-visualizador': perfil === 'Visualizador',
+                      selected: usuario.perfilSelecionado === perfil,
+                    }"
+                    (click)="selecionarPerfil(usuario, perfil)"
+                    [disabled]="usuarioEditando !== usuario.id"
+                  >
+                    {{ perfil }}
+                  </button>
+                }
+              </div>
+            </div>
+            <!-- Ações -->
+            <div class="usuario-actions">
+              <!-- Modo Visualização -->
+              @if (usuarioEditando !== usuario.id) {
+                <div class="action-buttons">
+                  <button
+                    class="btn-editar"
+                    (click)="editarUsuario(usuario.id)"
+                  >
+                    <span class="material-icons">edit</span>
+                    Alterar
+                  </button>
+                </div>
+              }
+              <!-- Modo Edição -->
+              @if (usuarioEditando === usuario.id) {
+                <div class="action-buttons editing">
+                  <button
+                    class="btn-cancelar"
+                    (click)="cancelarEdicao(usuario)"
+                  >
+                    <span class="material-icons">close</span>
+                    Cancelar
+                  </button>
+                  <button
+                    class="btn-salvar"
+                    (click)="salvarAlteracoes(usuario)"
+                    [disabled]="!hasChanges(usuario)"
+                  >
+                    <span class="material-icons">check</span>
+                    Salvar
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Estado Vazio -->
+      @if (usuarios.length === 0) {
+        <div class="empty-state">
+          <span class="material-icons">group_off</span>
+          <h3>Nenhum usuário encontrado</h3>
+          <p>Adicione usuários para começar a gerenciar os perfis</p>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Painel de Informações dos Perfis -->
+  <div class="info-panel">
+    <div class="info-card">
+      <h3>
+        <span class="material-icons">info</span>
+        Sobre os Perfis
+      </h3>
+
+      <div class="perfil-descricao">
+        <div class="desc-item">
+          <div class="desc-icon admin">
+            <span class="material-icons">admin_panel_settings</span>
+          </div>
+          <div class="desc-content">
+            <h4>Administrador</h4>
+            <p>
+              Acesso completo ao sistema, incluindo gestão de usuários e
+              configurações.
+            </p>
+          </div>
+        </div>
+
+        <div class="desc-item">
+          <div class="desc-icon operador">
+            <span class="material-icons">engineering</span>
+          </div>
+          <div class="desc-content">
+            <h4>Operador</h4>
+            <p>
+              Pode criar, editar e excluir conteúdos, mas não gerencia usuários.
+            </p>
+          </div>
+        </div>
+
+        <div class="desc-item">
+          <div class="desc-icon visualizador">
+            <span class="material-icons">visibility</span>
+          </div>
+          <div class="desc-content">
+            <h4>Visualizador</h4>
+            <p>Apenas visualização de dados, sem permissão para alterações.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

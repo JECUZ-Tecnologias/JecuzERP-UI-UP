@@ -1,0 +1,136 @@
+<div class="container-fluid py-3">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <button
+      routerLink="/hcm/configuracoes/status-ferias"
+      class="btn btn-light btn-sm border shadow-sm"
+    >
+      <i class="bi bi-arrow-left"></i> Voltar
+    </button>
+    <div>
+      <h5 class="fw-bold mb-0">
+        {{ isEditMode ? "Editar Status de Férias" : "Novo Status de Férias" }}
+      </h5>
+      <p class="text-muted small mb-0">
+        {{
+          isEditMode
+            ? "Atualize as informações do status de férias"
+            : "Registe as informações básicas do novo status de férias"
+        }}
+      </p>
+    </div>
+  </div>
+
+  @if (errorMessage) {
+    <div
+      class="alert alert-danger d-flex align-items-center small py-2"
+      role="alert"
+    >
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      <div>{{ errorMessage }}</div>
+    </div>
+  }
+
+  <div class="card shadow-sm border">
+    <div class="card-body p-4">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold text-secondary"
+              >Código <span class="text-danger">*</span></label
+            >
+            <input
+              type="text"
+              class="form-control form-control-sm text-uppercase fw-mono"
+              placeholder="Ex: VS-01"
+              formControlName="code"
+              [class.is-invalid]="isInvalid('code')"
+            />
+            @if (isInvalid("code")) {
+              <div class="invalid-feedback small">O código é obrigatório.</div>
+            }
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold text-secondary"
+              >Status <span class="text-danger">*</span></label
+            >
+            <select
+              class="form-select form-select-sm"
+              formControlName="statusId"
+              [class.is-invalid]="isInvalid('statusId')"
+            >
+              <option value="" disabled selected>Selecione o Estado...</option>
+              @for (st of statusList; track st.id) {
+                <option [value]="st.id">{{ st.name }}</option>
+              }
+            </select>
+            @if (isInvalid("statusId")) {
+              <div class="invalid-feedback small">
+                A seleção do status é obrigatória.
+              </div>
+            }
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold text-secondary"
+              >Empresa / Organização <span class="text-danger">*</span></label
+            >
+            <select
+              class="form-select form-select-sm"
+              formControlName="companyId"
+              [class.is-invalid]="isInvalid('companyId')"
+            >
+              <option value="" disabled selected>Selecione a Empresa...</option>
+              <option value="9007199254740991">Jecuz</option>
+            </select>
+            @if (isInvalid("companyId")) {
+              <div class="invalid-feedback small">
+                A seleção da empresa é obrigatória.
+              </div>
+            }
+          </div>
+
+          <div class="col-12">
+            <label class="form-label small fw-semibold text-secondary"
+              >Descrição</label
+            >
+            <textarea
+              class="form-control form-control-sm"
+              rows="3"
+              placeholder="Descreva detalhadamente o propósito deste status de férias..."
+              formControlName="description"
+            ></textarea>
+          </div>
+        </div>
+
+        <hr class="text-muted my-4" />
+
+        <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+          <button
+            type="button"
+            routerLink="/hcm/configuracoes/status-ferias"
+            class="btn btn-light btn-sm border"
+            [disabled]="isSubmitting"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary btn-sm d-flex align-items-center gap-2 shadow-sm"
+            [disabled]="isSubmitting"
+          >
+            @if (isSubmitting) {
+              <div class="spinner-border spinner-border-sm" role="status"></div>
+              A guardar...
+            } @else {
+              <i class="bi bi-check-lg"></i>
+              {{
+                isEditMode ? "Atualizar Alterações" : "Guardar Status de Férias"
+              }}
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,256 @@
+﻿:host {
+  display: block;
+  font-family: 'Poppins', sans-serif;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 40px;
+  background: #ffffff;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  gap: 20px;
+}
+
+.left-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-back-portal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: #f0f4ff;
+  color: #003a70;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s;
+  border: 1px solid #cbd5e1;
+  position: relative;
+  overflow: hidden;
+}
+.btn-back-portal i {
+  font-size: 1rem;
+  animation: pulsar-left 1.5s ease-in-out infinite;
+}
+.btn-back-portal:hover {
+  background-color: #003a70;
+  color: #ffffff;
+  border-color: #003a70;
+}
+
+@keyframes pulsar-left {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(-3px); }
+  100% { transform: translateX(0); }
+}
+
+.logo-nav {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.logo-img {
+  width: auto;
+  height: 40px;
+  max-width: 160px;
+  object-fit: contain;
+  display: block;
+}
+
+.desktop-nav {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.desktop-nav a {
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: #4a5568;
+  transition: color 0.2s, background-color 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+.desktop-nav a:hover { color: #00a2d1; }
+.desktop-nav a.active {
+  color: #003a70;
+  background-color: #f1f5f9;
+  font-weight: 600;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-contact-nav {
+  border: 1px solid #003a70;
+  color: #003a70;
+  padding: 6px 14px;
+  border-radius: 4px;
+  font-weight: 500;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.btn-contact-nav:hover {
+  background: #003a70;
+  color: #fff;
+}
+
+.user-menu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.user-photo {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #003a70;
+}
+.user-name {
+  font-weight: 500;
+  font-size: 0.85rem;
+  color: #1e293b;
+}
+
+.hamburger {
+  display: none;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: #003a70;
+  cursor: pointer;
+  padding: 5px;
+}
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  z-index: 2000;
+}
+
+.mobile-drawer {
+  position: fixed;
+  top: 0;
+  right: -280px;
+  width: 280px;
+  height: 100%;
+  background: #fff;
+  z-index: 2100;
+  transition: right 0.3s ease;
+  box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+  overflow-y: auto;
+}
+.mobile-drawer.open {
+  right: 0;
+}
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.drawer-logo {
+  height: 30px;
+  object-fit: contain;
+}
+.drawer-close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: #003a70;
+  cursor: pointer;
+}
+.drawer-nav {
+  list-style: none;
+  padding: 10px 0;
+  margin: 0;
+}
+.drawer-nav li a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  color: #4a5568;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: background-color 0.2s, color 0.2s;
+}
+.drawer-nav li a:hover,
+.drawer-nav li a.active {
+  background-color: #f1f5f9;
+  color: #003a70;
+}
+.drawer-divider {
+  height: 1px;
+  background: #e2e8f0;
+  margin: 10px 0;
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    padding: 8px 15px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .left-header {
+    order: 1;
+    width: auto;
+  }
+  .desktop-nav {
+    display: none;
+  }
+  .nav-actions {
+    order: 2;
+    margin-left: auto;
+  }
+  .btn-contact-nav {
+    display: none;
+  }
+  .user-menu .user-name {
+    display: none;
+  }
+  .hamburger {
+    display: block;
+  }
+  .logo-img {
+    height: 35px;
+  }
+}
+
+@media (min-width: 769px) {
+  .hamburger {
+    display: none !important;
+  }
+  .mobile-drawer, .overlay {
+    display: none !important;
+  }
+}

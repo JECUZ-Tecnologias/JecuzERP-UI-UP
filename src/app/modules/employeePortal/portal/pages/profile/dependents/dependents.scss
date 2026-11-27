@@ -1,0 +1,180 @@
+:host {
+  display: block;
+  padding: 1.5rem;
+  background-color: #f8fafc;
+  min-height: 100%;
+  font-family: 'Poppins', 'Segoe UI', sans-serif;
+}
+
+.profile-dependents-page { max-width: 1100px; margin: 0 auto; }
+
+.loading-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 300px; color: #64748b; gap: 1rem;
+  .spinner { width: 42px; height: 42px; border: 4px solid #e2e8f0; border-top-color: #0b3ba3; border-radius: 50%; animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+}
+
+.page-header {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;
+}
+
+.header-title {
+  display: flex; align-items: center; gap: 1rem;
+  h1 { margin: 0; font-size: 1.5rem; font-weight: 700; color: #0f172a; }
+  p { margin: 0.2rem 0 0; font-size: 0.85rem; color: #64748b; }
+}
+
+.icon-wrap {
+  width: 46px; height: 46px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.15rem; flex-shrink: 0;
+  &.icon-pink { background: #fce7f3; color: #db2777; }
+}
+
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: #0b3ba3; color: white; padding: 0.7rem 1.3rem;
+  border-radius: 0.6rem; font-weight: 600; font-size: 0.9rem;
+  border: none; cursor: pointer; text-decoration: none;
+  transition: all 0.2s;
+  font-family: inherit;
+  &:hover { background: #1d4ed8; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(11,59,163,0.25); }
+}
+
+.capacity-bar {
+  height: 6px; background: #e2e8f0; border-radius: 999px;
+  overflow: hidden; margin-bottom: 1.5rem;
+}
+.capacity-fill {
+  height: 100%; background: linear-gradient(90deg, #0b3ba3, #00a2d1);
+  border-radius: 999px; transition: width 0.5s ease;
+}
+
+.dependents-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.25rem;
+}
+
+.dependent-card {
+  background: white; border-radius: 1rem;
+  border: 1px solid #f1f5f9;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  padding: 1.25rem;
+  transition: all 0.2s;
+  cursor: pointer;
+
+  &:hover {
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    transform: translateY(-3px);
+    border-color: #e0e7ff;
+  }
+}
+
+.dep-header {
+  display: flex; align-items: center; gap: 1rem;
+  padding-bottom: 1rem; border-bottom: 1px solid #f1f5f9;
+  margin-bottom: 1rem;
+}
+
+.dep-avatar {
+  width: 56px; height: 56px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 1.1rem; color: white;
+  flex-shrink: 0; overflow: hidden; border: 3px solid white;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  &.male { background: linear-gradient(135deg, #0b3ba3, #1d4ed8); }
+  &.female { background: linear-gradient(135deg, #db2777, #f472b6); }
+  img { width: 100%; height: 100%; object-fit: cover; }
+}
+
+.dep-info {
+  flex: 1; min-width: 0;
+  h3 { margin: 0 0 0.25rem; font-size: 1rem; font-weight: 700; color: #0f172a; word-break: break-word; }
+  .relationship {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    font-size: 0.78rem; color: #64748b; font-weight: 500;
+    i { font-size: 0.75rem; color: #94a3b8; }
+  }
+}
+
+/* Botões de ação */
+.dep-actions {
+  display: flex; gap: 0.4rem; flex-shrink: 0;
+}
+.dep-btn {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: transparent; border: none; color: #cbd5e1;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; flex-shrink: 0;
+  i { font-size: 0.8rem; }
+
+  &.edit:hover { background: #e0e7ff; color: #0b3ba3; }
+  &.remove:hover { background: #fee2e2; color: #dc2626; }
+}
+
+.dep-details {
+  display: flex; flex-direction: column; gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.detail-row {
+  display: flex; align-items: flex-start; gap: 0.75rem;
+  i { color: #94a3b8; font-size: 0.9rem; width: 16px; margin-top: 0.2rem; flex-shrink: 0; }
+  div { display: flex; flex-direction: column; min-width: 0; }
+  .detail-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; font-weight: 600; }
+  .detail-value {
+    font-size: 0.88rem; color: #0f172a; font-weight: 500;
+    &.mono { font-family: 'Courier New', monospace; }
+  }
+}
+
+.dep-badges {
+  display: flex; flex-wrap: wrap; gap: 0.4rem;
+  padding-top: 1rem; border-top: 1px solid #f1f5f9;
+}
+.badge {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  font-size: 0.7rem; font-weight: 600;
+  padding: 0.3rem 0.7rem; border-radius: 999px;
+  i { font-size: 0.65rem; }
+  &.badge-fiscal { background: #eff6ff; color: #1e40af; }
+  &.badge-health { background: #fef2f2; color: #dc2626; }
+}
+
+.empty-state {
+  text-align: center; padding: 4rem 1rem;
+  background: white; border-radius: 1rem;
+  border: 2px dashed #e2e8f0; color: #94a3b8;
+  i { font-size: 3rem; color: #cbd5e1; margin-bottom: 1rem; }
+  h3 { color: #334155; font-size: 1.15rem; margin: 0 0 0.5rem; }
+  p { font-size: 0.9rem; margin: 0 0 1.5rem; }
+  .btn-primary { margin: 0 auto; }
+}
+
+.info-box {
+  display: flex; gap: 1rem; margin-top: 1.5rem;
+  background: #eff6ff; border: 1px solid #bfdbfe;
+  border-radius: 1rem; padding: 1.1rem 1.3rem;
+  i { color: #0b3ba3; font-size: 1.3rem; flex-shrink: 0; margin-top: 0.15rem; }
+  strong { display: block; font-size: 0.9rem; color: #1e3a8a; margin-bottom: 0.25rem; }
+  p { margin: 0; font-size: 0.83rem; color: #1e40af; line-height: 1.5; }
+}
+
+@media (max-width: 768px) {
+  :host { padding: 1.15rem; }
+  .page-header { flex-direction: column; align-items: stretch; }
+  .btn-primary { justify-content: center; }
+}
+@media (max-width: 640px) {
+  :host { padding: 1rem 0.85rem; }
+  .dependents-grid { grid-template-columns: 1fr; }
+  .header-title h1 { font-size: 1.25rem; }
+  .dep-avatar { width: 48px; height: 48px; }
+}
+@media (max-width: 480px) {
+  :host { padding: 0.85rem 0.7rem; }
+  .header-title h1 { font-size: 1.15rem; }
+  .icon-wrap { width: 40px; height: 40px; font-size: 1rem; }
+  .dependent-card { padding: 1rem; }
+}

@@ -1,0 +1,9 @@
+<!-- Gráfico — PASSA os dados via Inputs -->
+<div class="chart-area">
+  <app-pie-chart [labels]="chartLabels" [series]="chartSeries" [donut]="true"></app-pie-chart>
+  <app-bar-chart [categories]="deptLabels" [series]="deptSeries"></app-bar-chart>
+  <app-line-chart [categories]="hiresLabels" [series]="hiresSeries"></app-line-chart>
+</div>
+
+<app-processing-management-table></app-processing-management-table>
+

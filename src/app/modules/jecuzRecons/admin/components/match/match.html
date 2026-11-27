@@ -1,0 +1,356 @@
+<div class="match-container">
+  <h2 style="color: #00a0d7">Upload de Ficheiros para Reconciliação</h2>
+
+  <!-- Grid de Upload -->
+  <div class="upload-grid">
+    <!-- Card Ficheiro Bancário -->
+    <div
+      class="upload-card"
+      [class.has-file]="bankFile || bankContent"
+      [class.dragging]="draggingBank"
+      [class.uploading]="
+        uploading && uploadProgressBank > 0 && uploadProgressBank < 100
+      "
+      [class.success]="uploadSuccess && uploadResult"
+      (dragover)="onDragOver($event, 'bank')"
+      (dragleave)="onDragLeave($event, 'bank')"
+      (drop)="onDrop($event, 'bank')"
+    >
+      <div class="card-header">
+        <h3>Ficheiro Bancário</h3>
+        @if (uploadSuccess && uploadResult) {
+          <span class="status-badge">✓</span>
+        }
+      </div>
+
+      <div class="card-body">
+        <!-- Tabs para escolher entre Ficheiro Físico ou Lógico -->
+        <div class="input-tabs">
+          <button
+            class="tab-btn"
+            [class.active]="bankInputType === 'file'"
+            (click)="bankInputType = 'file'"
+          >
+            Ficheiro Físico
+          </button>
+          <button
+            class="tab-btn"
+            [class.active]="bankInputType === 'content'"
+            (click)="bankInputType = 'content'"
+          >
+            Conteúdo Lógico
+          </button>
+        </div>
+
+        <!-- Upload por Ficheiro Físico -->
+        @if (bankInputType === "file") {
+          <!-- Ficheiro Selecionado -->
+          @if (bankFile) {
+            <div class="file-preview">
+              <div class="file-details">
+                <div class="file-name">{{ bankFile.name }}</div>
+                <div class="file-size">{{ formatFileSize(bankFile.size) }}</div>
+              </div>
+              <button
+                class="remove-btn"
+                (click)="removeFile('bank')"
+                [disabled]="uploading"
+                title="Remover"
+              >
+                ×
+              </button>
+            </div>
+          }
+          <!-- Área de Seleção -->
+          @if (!bankFile) {
+            <div class="drop-area">
+              <div class="drop-message">
+                Arraste o ficheiro ou clique para selecionar
+              </div>
+              <div class="file-types">
+                Formatos aceites: CSV, XLSX, XML, MT940, MT942 , TXT , PDF
+              </div>
+              <input
+                type="file"
+                #bankInput
+                (change)="onFileSelected($event, 'bank')"
+                [accept]="bankAcceptedFormats"
+                [disabled]="uploading"
+                style="display: none"
+              />
+              <button
+                class="select-btn"
+                (click)="bankInput.click()"
+                [disabled]="uploading"
+              >
+                Selecionar Ficheiro
+              </button>
+            </div>
+          }
+        }
+
+        <!-- Upload por Conteúdo Lógico -->
+        @if (bankInputType === "content") {
+          <div class="content-area">
+            <textarea
+              class="content-textarea"
+              placeholder="Cole aqui o conteúdo do ficheiro (MT940, CAMT.053, CSV, etc.)"
+              [(ngModel)]="bankContent"
+              [disabled]="uploading"
+              rows="8"
+            ></textarea>
+            <div class="content-options">
+              <div class="form-group">
+                <label>Nome do Ficheiro (opcional):</label>
+                <input
+                  type="text"
+                  [(ngModel)]="bankContentFilename"
+                  placeholder="ex: extrato.mt940"
+                  [disabled]="uploading"
+                />
+              </div>
+              <div class="form-group">
+                <label>Formato (opcional):</label>
+                <select [(ngModel)]="bankContentFormat" [disabled]="uploading">
+                  <option value="">Detectar automaticamente</option>
+                  <option value="MT940">MT940</option>
+                  <option value="CAMT053">CAMT.053</option>
+                  <option value="CSV">CSV</option>
+                </select>
+              </div>
+            </div>
+            @if (bankContent) {
+              <button
+                class="clear-btn"
+                (click)="clearBankContent()"
+                [disabled]="uploading"
+              >
+                Limpar
+              </button>
+            }
+          </div>
+        }
+
+        <!-- Barra de Progresso -->
+        @if (uploadProgressBank > 0 && uploadProgressBank < 100) {
+          <div class="progress-container">
+            <div class="progress-bar">
+              <div
+                class="progress-fill"
+                [style.width.%]="uploadProgressBank"
+              ></div>
+            </div>
+            <span class="progress-text">{{ uploadProgressBank }}%</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Card Ficheiro Interno -->
+    <div
+      class="upload-card"
+      [class.has-file]="internalFile || internalContent"
+      [class.dragging]="draggingInternal"
+      [class.uploading]="
+        uploading && uploadProgressInternal > 0 && uploadProgressInternal < 100
+      "
+      [class.success]="uploadSuccess && uploadResult"
+      (dragover)="onDragOver($event, 'internal')"
+      (dragleave)="onDragLeave($event, 'internal')"
+      (drop)="onDrop($event, 'internal')"
+    >
+      <div class="card-header">
+        <h3>Ficheiro Interno</h3>
+        @if (uploadSuccess && uploadResult) {
+          <span class="status-badge">✓</span>
+        }
+      </div>
+
+      <div class="card-body">
+        <!-- Tabs para escolher entre Ficheiro Físico ou Lógico -->
+        <div class="input-tabs">
+          <button
+            class="tab-btn"
+            [class.active]="internalInputType === 'file'"
+            (click)="internalInputType = 'file'"
+          >
+            Ficheiro Físico
+          </button>
+          <button
+            class="tab-btn"
+            [class.active]="internalInputType === 'content'"
+            (click)="internalInputType = 'content'"
+          >
+            Conteúdo Lógico
+          </button>
+        </div>
+
+        <!-- Upload por Ficheiro Físico -->
+        @if (internalInputType === "file") {
+          <!-- Ficheiro Selecionado -->
+          @if (internalFile) {
+            <div class="file-preview">
+              <div class="file-details">
+                <div class="file-name">{{ internalFile.name }}</div>
+                <div class="file-size">
+                  {{ formatFileSize(internalFile.size) }}
+                </div>
+              </div>
+              <button
+                class="remove-btn"
+                (click)="removeFile('internal')"
+                [disabled]="uploading"
+                title="Remover"
+              >
+                ×
+              </button>
+            </div>
+          }
+          <!-- Área de Seleção -->
+          @if (!internalFile) {
+            <div class="drop-area">
+              <div class="drop-message">
+                Arraste o ficheiro ou clique para selecionar
+              </div>
+              <div class="file-types">Formatos aceites: CSV, XLS, XLSX</div>
+              <input
+                type="file"
+                #internalInput
+                (change)="onFileSelected($event, 'internal')"
+                [accept]="internalAcceptedFormats"
+                [disabled]="uploading"
+                style="display: none"
+              />
+              <button
+                class="select-btn"
+                (click)="internalInput.click()"
+                [disabled]="uploading"
+              >
+                Selecionar Ficheiro
+              </button>
+            </div>
+          }
+        }
+
+        <!-- Upload por Conteúdo Lógico -->
+        @if (internalInputType === "content") {
+          <div class="content-area">
+            <textarea
+              class="content-textarea"
+              placeholder="Cole aqui o conteúdo do ficheiro CSV (internal_reference,date,description,amount)"
+              [(ngModel)]="internalContent"
+              [disabled]="uploading"
+              rows="8"
+            ></textarea>
+            <div class="content-options">
+              <div class="form-group">
+                <label>Nome do Ficheiro (opcional):</label>
+                <input
+                  type="text"
+                  [(ngModel)]="internalContentFilename"
+                  placeholder="ex: transacoes.csv"
+                  [disabled]="uploading"
+                />
+              </div>
+            </div>
+            @if (internalContent) {
+              <button
+                class="clear-btn"
+                (click)="clearInternalContent()"
+                [disabled]="uploading"
+              >
+                Limpar
+              </button>
+            }
+          </div>
+        }
+
+        <!-- Barra de Progresso -->
+        @if (uploadProgressInternal > 0 && uploadProgressInternal < 100) {
+          <div class="progress-container">
+            <div class="progress-bar">
+              <div
+                class="progress-fill"
+                [style.width.%]="uploadProgressInternal"
+              ></div>
+            </div>
+            <span class="progress-text">{{ uploadProgressInternal }}%</span>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Ações -->
+  <div class="actions">
+    <button
+      class="btn primary"
+      (click)="uploadFiles()"
+      [disabled]="!canUpload()"
+    >
+      @if (!uploading) {
+        <span> Reconciliar Extratos </span>
+      }
+      @if (uploading) {
+        <span
+          >A enviar...
+          {{ (uploadProgressBank + uploadProgressInternal) / 2 }}%</span
+        >
+      }
+    </button>
+
+    <button class="btn secondary" (click)="clearAll()" [disabled]="uploading">
+      Limpar Tudo
+    </button>
+  </div>
+
+  <!-- Mensagens -->
+  @if (messages.length > 0) {
+    <div class="messages">
+      @for (msg of messages; track msg) {
+        <div
+          class="message"
+          [class.success]="msg.type === 'success'"
+          [class.error]="msg.type === 'error'"
+          [class.info]="msg.type === 'info'"
+        >
+          {{ msg.text }}
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Resultado do Upload -->
+  @if (uploadResult) {
+    <div class="upload-result">
+      <h4>Upload Concluído!</h4>
+      <div class="result-details">
+        <div class="result-item bank">
+          <strong>Ficheiro Bancário</strong>
+          <span>ID: {{ uploadResult.bankResponse.id }}</span>
+          <span>Nome: {{ uploadResult.bankResponse.filename }}</span>
+          @if (uploadResult.bankResponse.fileSize) {
+            <span
+              >Tamanho:
+              {{ formatFileSize(uploadResult.bankResponse.fileSize) }}</span
+            >
+          }
+        </div>
+        <div class="result-item internal">
+          <strong>Ficheiro Interno</strong>
+          <span>ID: {{ uploadResult.internalResponse.id }}</span>
+          <span>Nome: {{ uploadResult.internalResponse.filename }}</span>
+          @if (uploadResult.internalResponse.fileSize) {
+            <span
+              >Tamanho:
+              {{ formatFileSize(uploadResult.internalResponse.fileSize) }}</span
+            >
+          }
+        </div>
+      </div>
+      <p class="processing-note">
+        O servidor está processando os ficheiros automaticamente.
+      </p>
+    </div>
+  }
+</div>

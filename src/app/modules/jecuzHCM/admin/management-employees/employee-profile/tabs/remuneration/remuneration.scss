@@ -1,0 +1,46 @@
+@use 'variables' as *;
+@use 'sass:color' as color;
+
+// Sincroniza comportamento de foco dos controlos de inputs monetários
+.form-control {
+  transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+
+  &:focus {
+    border-color: $accent !important;
+    box-shadow: 0 0 0 0.25rem rgba($accent, 0.15) !important;
+  }
+}
+
+// Prefixos monetários de moeda local (AOA)
+.input-group-text {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+// Caixa de verificação e controlos de rádio customizados com a cor do tema
+.form-check-input {
+  cursor: pointer;
+
+  &:checked {
+    background-color: $accent !important;
+    border-color: $accent !important;
+  }
+
+  &:focus {
+    border-color: $accent;
+    box-shadow: 0 0 0 0.25rem rgba($accent, 0.15);
+  }
+}
+
+// Padronização do botão de submissão do formulário
+.btn-primary {
+  background-color: $accent !important;
+  border-color: $accent !important;
+  transition: all 0.2s ease-in-out;
+
+  &:hover:not(:disabled) {
+    background-color: color.adjust($accent, $lightness: -6%) !important;
+    border-color: color.adjust($accent, $lightness: -6%) !important;
+  }
+}

@@ -1,0 +1,96 @@
+<div class="page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-purple"><i class="fas fa-graduation-cap"></i></div>
+      <div><h1>Minhas Formações</h1><p>Todas as suas inscrições e formações</p></div>
+    </div>
+    <a routerLink="/portal/training/catalog" class="btn-primary"><i class="fas fa-plus"></i> Explorar Catálogo</a>
+  </header>
+
+  <!-- Stats resumo -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon i-total"><i class="fas fa-book"></i></div>
+      <div><span class="stat-label">Total inscrições</span><span class="stat-value">{{ enrollments.length }}</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon i-progress"><i class="fas fa-spinner"></i></div>
+      <div><span class="stat-label">Em curso</span><span class="stat-value">{{ countByStatus('in-progress') }}</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon i-done"><i class="fas fa-check-circle"></i></div>
+      <div><span class="stat-label">Concluídas</span><span class="stat-value">{{ countByStatus('completed') }}</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon i-hours"><i class="fas fa-clock"></i></div>
+      <div><span class="stat-label">Horas concluídas</span><span class="stat-value">{{ completedHours }}h</span></div>
+    </div>
+  </div>
+
+  <!-- Controlos -->
+  <div class="controls-bar">
+    <div class="status-chips">
+      <button class="chip" [class.active]="activeFilter === 'all'" (click)="setFilter('all')">Todas <span class="chip-count">{{ enrollments.length }}</span></button>
+      <button class="chip" [class.active]="activeFilter === 'enrolled'" (click)="setFilter('enrolled')">Inscritas <span class="chip-count">{{ countByStatus('enrolled') }}</span></button>
+      <button class="chip" [class.active]="activeFilter === 'in-progress'" (click)="setFilter('in-progress')">Em curso <span class="chip-count">{{ countByStatus('in-progress') }}</span></button>
+      <button class="chip" [class.active]="activeFilter === 'completed'" (click)="setFilter('completed')">Concluídas <span class="chip-count">{{ countByStatus('completed') }}</span></button>
+    </div>
+    <div class="view-toggle">
+      <button [class.active]="viewMode === 'list'" (click)="setView('list')"><i class="fas fa-list"></i></button>
+      <button [class.active]="viewMode === 'grid'" (click)="setView('grid')"><i class="fas fa-th-large"></i></button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <ng-container *ngIf="!loading">
+    <div *ngIf="viewMode === 'list'" class="t-list">
+      <div *ngFor="let e of filtered" class="t-row status-{{ e.status }}">
+        <div class="row-icon cat-{{ e.category }}"><i class="fas" [ngClass]="getCategoryIcon(e.category)"></i></div>
+        <div class="row-main">
+          <div class="row-title">
+            <span class="type-label">{{ e.courseTitle }}</span>
+            <span class="status-pill status-{{ e.status }}"><i class="fas" [ngClass]="getStatusIcon(e.status)"></i>{{ getStatusLabel(e.status) }}</span>
+          </div>
+          <div class="row-meta">
+            <span><i class="fas fa-tag"></i> {{ getCategoryLabel(e.category) }}</span>
+            <span><i class="fas fa-clock"></i> {{ e.durationHours }}h</span>
+            <span><i class="fas fa-user-tie"></i> {{ e.instructor }}</span>
+            <span><i class="fas fa-calendar"></i> {{ formatDate(e.enrolledAt) }}</span>
+          </div>
+          <div class="progress-bar-wrap" *ngIf="e.status !== 'completed' && e.status !== 'enrolled'">
+            <div class="progress-bar"><div class="progress-fill" [style.width.%]="e.progressPercent"></div></div>
+            <span class="progress-text">{{ e.progressPercent }}%</span>
+          </div>
+        </div>
+        <div class="row-grade" *ngIf="e.grade"><span class="grade-val">{{ e.grade }}</span><span class="grade-lbl">nota</span></div>
+      </div>
+      <div *ngIf="filtered.length === 0" class="empty-state"><i class="fas fa-book"></i><h3>Sem formações</h3><p>Nenhuma inscrição nesta categoria.</p></div>
+    </div>
+
+    <div *ngIf="viewMode === 'grid'" class="t-grid">
+      <div *ngFor="let e of filtered" class="t-card status-{{ e.status }}">
+        <div class="card-image" [style.background-image]="'url(' + e.imageUrl + ')'">
+          <div class="image-overlay"></div>
+          <span class="status-pill on-image status-{{ e.status }}"><i class="fas" [ngClass]="getStatusIcon(e.status)"></i>{{ getStatusLabel(e.status) }}</span>
+        </div>
+        <div class="card-body">
+          <h3>{{ e.courseTitle }}</h3>
+          <div class="card-meta">
+            <span class="tag cat-{{ e.category }}"><i class="fas" [ngClass]="getCategoryIcon(e.category)"></i> {{ getCategoryLabel(e.category) }}</span>
+            <span class="tag"><i class="fas fa-clock"></i> {{ e.durationHours }}h</span>
+          </div>
+          <div class="card-progress" *ngIf="e.status !== 'enrolled'">
+            <div class="progress-bar"><div class="progress-fill" [style.width.%]="e.progressPercent"></div></div>
+            <span class="progress-text">{{ e.progressPercent }}% concluído</span>
+          </div>
+          <div class="card-not-started" *ngIf="e.status === 'enrolled'">
+            <i class="fas fa-bookmark"></i> Ainda não iniciada
+          </div>
+          <div class="card-grade" *ngIf="e.grade"><i class="fas fa-award"></i> Nota: <strong>{{ e.grade }}</strong></div>
+        </div>
+      </div>
+      <div *ngIf="filtered.length === 0" class="empty-state" style="grid-column: 1/-1;"><i class="fas fa-book"></i><h3>Sem formações</h3><p>Nenhuma inscrição nesta categoria.</p></div>
+    </div>
+  </ng-container>
+</div>

@@ -1,0 +1,105 @@
+﻿<aside class="portal-sidebar" [class.collapsed]="collapsed" [class.mobile-open]="mobileOpen">
+  <!-- Botão de recolher (desktop) -->
+  <button class="toggle-btn" (click)="onToggleCollapse()" *ngIf="!mobileOpen" [title]="collapsed ? 'Expandir' : 'Recolher'">
+    <i class="bi" [ngClass]="collapsed ? 'bi-chevron-right' : 'bi-chevron-left'"></i>
+  </button>
+
+  <!-- Botão fechar (mobile) -->
+  <button class="close-btn" (click)="onCloseMobile()" *ngIf="mobileOpen" title="Fechar">
+    <i class="bi bi-x"></i>
+  </button>
+
+  <!-- Cabeçalho com Logo em duas linhas -->
+  <div class="sidebar-header">
+    <i class="bi bi-arrow-left logo-icon" (click)="goHome()" title="Voltar para Home"></i>
+    <div class="brand-text">
+      <span>Portal do</span>
+      <span>Colaborador</span>
+    </div>
+  </div>
+
+  <!-- Pesquisa -->
+  <div class="sidebar-search" *ngIf="!collapsed">
+    <i class="bi bi-search"></i>
+    <input type="text" placeholder="Pesquisar..." [(ngModel)]="searchTerm" (input)="onSearchChange()" />
+    <button *ngIf="searchTerm" class="search-clear" (click)="clearSearch()">
+      <i class="bi bi-x"></i>
+    </button>
+  </div>
+
+  <!-- Menu -->
+  <nav class="sidebar-menu">
+    <ng-container *ngFor="let section of menuSections">
+      <div class="menu-section" *ngIf="hasVisibleItems(section) && !collapsed">
+        {{ section.title }}
+      </div>
+
+      <ng-container *ngFor="let item of section.items">
+        <!-- Link simples -->
+        <a *ngIf="item.type === 'link' && isVisible(item)"
+           [routerLink]="item.route"
+           routerLinkActive="active-link"
+           [routerLinkActiveOptions]="{ exact: true }"
+           class="menu-item"
+           (click)="onCloseMobile()"
+           [title]="item.label">
+          <i class="bi {{ item.icon }}"></i>
+          <span *ngIf="!collapsed" class="menu-label">{{ item.label }}</span>
+          <span *ngIf="!collapsed && item.badge" class="badge">{{ item.badge }}</span>
+        </a>
+
+        <!-- Grupo com submenu -->
+        <ng-container *ngIf="item.type === 'group' && isVisible(item)">
+          <div class="menu-item parent"
+               (click)="toggleMenu(item.label)"
+               [class.open]="expandedMenus[item.label]"
+               [title]="item.label">
+            <i class="bi {{ item.icon }}"></i>
+            <span *ngIf="!collapsed" class="menu-label">{{ item.label }}</span>
+            <i *ngIf="!collapsed" class="bi arrow" [ngClass]="expandedMenus[item.label] ? 'bi-chevron-down' : 'bi-chevron-right'"></i>
+          </div>
+
+          <ul class="submenu" [class.open]="expandedMenus[item.label] && !collapsed">
+            <ng-container *ngFor="let child of item.children">
+              <li *ngIf="isVisible(child)">
+                <a [routerLink]="child.route"
+                   routerLinkActive="active-link"
+                   [routerLinkActiveOptions]="{ exact: true }"
+                   class="submenu-item"
+                   (click)="onCloseMobile()"
+                   [title]="child.label">
+                  <i class="bi {{ child.icon }}"></i>
+                  <span *ngIf="!collapsed" class="menu-label">{{ child.label }}</span>
+                  <span *ngIf="!collapsed && child.badge" class="badge">{{ child.badge }}</span>
+                </a>
+              </li>
+            </ng-container>
+          </ul>
+        </ng-container>
+      </ng-container>
+    </ng-container>
+  </nav>
+
+  <!-- Rodapé -->
+  <div class="sidebar-footer" *ngIf="!collapsed">
+    <div class="user-card" (click)="toggleUserMenu($event)">
+      <img [src]="user.avatar" alt="Avatar" class="avatar">
+      <div class="user-info">
+        <h4>{{ user.name }}</h4>
+        <span>{{ user.role }}</span>
+      </div>
+      <i class="bi chevron-up" [ngClass]="userMenuOpen ? 'bi-chevron-down' : 'bi-chevron-up'"></i>
+    </div>
+
+    <!-- Dropdown do utilizador -->
+    <div class="dropdown-menu" [class.show]="userMenuOpen">
+      <a href="#" (click)="$event.preventDefault()"><i class="bi bi-person"></i> Meu Perfil</a>
+      <a href="#" (click)="$event.preventDefault()"><i class="bi bi-sliders"></i> Preferências</a>
+      <a href="#" (click)="$event.preventDefault()"><i class="bi bi-gear"></i> Configurações</a>
+      <a href="#" class="signout" (click)="$event.preventDefault()"><i class="bi bi-box-arrow-right"></i> Sair</a>
+    </div>
+  </div>
+</aside>
+
+<!-- Overlay para mobile -->
+<div class="sidebar-backdrop visible" *ngIf="mobileOpen" (click)="onCloseMobile()"></div>

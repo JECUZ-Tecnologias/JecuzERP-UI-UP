@@ -1,0 +1,195 @@
+<div class="page">
+
+  <div *ngIf="toast" class="toast" [class.toast-success]="toast.type === 'success'" [class.toast-error]="toast.type === 'error'">
+    <i class="fas" [ngClass]="toast.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'"></i>
+    <span>{{ toast.message }}</span>
+  </div>
+
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-blue"><i class="fas fa-ticket-alt"></i></div>
+      <div><h1>Meus Atendimentos</h1><p>Acompanhe os seus tickets ativos</p></div>
+    </div>
+    <a routerLink="/portal/helpdesk/new" class="btn-primary"><i class="fas fa-plus"></i> Novo Atendimento</a>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <ng-container *ngIf="!loading">
+    <!-- Stats -->
+    <div class="stats-grid" *ngIf="summary">
+      <div class="stat-card">
+        <div class="stat-icon i-blue"><i class="fas fa-envelope-open"></i></div>
+        <div><span class="stat-value">{{ countByStatus('open') }}</span><span class="stat-label">Abertos</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-orange"><i class="fas fa-spinner"></i></div>
+        <div><span class="stat-value">{{ countByStatus('in-progress') }}</span><span class="stat-label">Em progresso</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-purple"><i class="fas fa-user-clock"></i></div>
+        <div><span class="stat-value">{{ countByStatus('waiting') }}</span><span class="stat-label">Aguarda você</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-green"><i class="fas fa-clock"></i></div>
+        <div><span class="stat-value">{{ summary.avgResolutionHours }}h</span><span class="stat-label">Tempo médio</span></div>
+      </div>
+    </div>
+
+    <!-- Controlos -->
+    <div class="controls-bar">
+      <div class="chips-bar">
+        <button class="chip" [class.active]="activeFilter === 'all'" (click)="setFilter('all')" type="button">Todos <span class="chip-count">{{ tickets.length }}</span></button>
+        <button class="chip" [class.active]="activeFilter === 'open'" (click)="setFilter('open')" type="button">Abertos <span class="chip-count">{{ countByStatus('open') }}</span></button>
+        <button class="chip" [class.active]="activeFilter === 'in-progress'" (click)="setFilter('in-progress')" type="button">Em progresso <span class="chip-count">{{ countByStatus('in-progress') }}</span></button>
+        <button class="chip" [class.active]="activeFilter === 'waiting'" (click)="setFilter('waiting')" type="button">Aguarda você <span class="chip-count">{{ countByStatus('waiting') }}</span></button>
+      </div>
+      <div class="view-toggle">
+        <button [class.active]="viewMode === 'grid'" (click)="setView('grid')" type="button"><i class="fas fa-th-large"></i></button>
+        <button [class.active]="viewMode === 'list'" (click)="setView('list')" type="button"><i class="fas fa-list"></i></button>
+      </div>
+    </div>
+
+    <!-- GRELHA -->
+    <div *ngIf="viewMode === 'grid'" class="tickets-grid">
+      <div *ngFor="let t of filtered" class="ticket-card status-{{ t.status }}" [class]="getSlaClass(t)" (click)="openDetail(t)">
+        <div class="ticket-top">
+          <div class="ticket-cat-icon cat-{{ t.category }}"><i class="fas" [ngClass]="getCategoryIcon(t.category)"></i></div>
+          <span class="status-pill status-{{ t.status }}"><i class="fas" [ngClass]="getStatusIcon(t.status)"></i>{{ getStatusLabel(t.status) }}</span>
+        </div>
+
+        <span class="ticket-ref">{{ t.reference }}</span>
+        <h3 class="ticket-subject">{{ t.subject }}</h3>
+        <p class="ticket-desc">{{ t.description }}</p>
+
+        <div class="ticket-tags">
+          <span class="cat-tag">{{ getCategoryLabel(t.category) }}</span>
+          <span class="priority-pill {{ t.priority }}">{{ getPriorityLabel(t.priority) }}</span>
+        </div>
+
+        <div class="ticket-info">
+          <span *ngIf="t.assignedTo"><i class="fas fa-user-tie"></i> {{ t.assignedTo }}</span>
+          <span><i class="fas fa-comments"></i> {{ t.messages.length }} mensagens</span>
+        </div>
+
+        <div class="ticket-footer">
+          <span class="date"><i class="fas fa-calendar"></i> {{ formatDate(t.createdAt) }}</span>
+          <div class="sla-badge" *ngIf="t.slaDeadline" [class]="getSlaClass(t)">
+            <i class="fas" [ngClass]="getSlaClass(t) === 'overdue' ? 'fa-exclamation-circle' : 'fa-clock'"></i>
+            <span *ngIf="getSlaClass(t) === 'overdue'">Atrasado</span>
+            <span *ngIf="getSlaClass(t) !== 'overdue'">{{ getHoursLeft(t.slaDeadline) }}h</span>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="filtered.length === 0" class="empty-state" style="grid-column: 1/-1;">
+        <i class="fas fa-ticket-alt"></i>
+        <h3>Sem tickets</h3>
+        <p>Não tem tickets nesta categoria.</p>
+        <a routerLink="/portal/helpdesk/new" class="btn-primary" style="margin-top:1rem;"><i class="fas fa-plus"></i> Abrir atendimento</a>
+      </div>
+    </div>
+
+    <!-- LISTA -->
+    <div *ngIf="viewMode === 'list'" class="tickets-list">
+      <div *ngFor="let t of filtered" class="ticket-row status-{{ t.status }}" (click)="openDetail(t)">
+        <div class="row-icon cat-{{ t.category }}"><i class="fas" [ngClass]="getCategoryIcon(t.category)"></i></div>
+        <div class="row-body">
+          <div class="row-title">
+            <span class="ref">{{ t.reference }}</span>
+            <h4>{{ t.subject }}</h4>
+            <span class="status-pill status-{{ t.status }}"><i class="fas" [ngClass]="getStatusIcon(t.status)"></i>{{ getStatusLabel(t.status) }}</span>
+            <span class="priority-pill {{ t.priority }}">{{ getPriorityLabel(t.priority) }}</span>
+          </div>
+          <div class="row-meta">
+            <span><i class="fas fa-tag"></i> {{ getCategoryLabel(t.category) }}</span>
+            <span><i class="fas fa-calendar"></i> {{ formatDate(t.createdAt) }}</span>
+            <span *ngIf="t.assignedTo"><i class="fas fa-user-tie"></i> {{ t.assignedTo }}</span>
+            <span><i class="fas fa-comments"></i> {{ t.messages.length }}</span>
+          </div>
+        </div>
+        <div class="row-sla" *ngIf="t.slaDeadline" [class]="getSlaClass(t)">
+          <i class="fas fa-clock"></i>
+          <span>{{ getHoursLeft(t.slaDeadline) }}h</span>
+        </div>
+      </div>
+
+      <div *ngIf="filtered.length === 0" class="empty-state">
+        <i class="fas fa-ticket-alt"></i>
+        <h3>Sem tickets</h3>
+        <p>Não tem tickets nesta categoria.</p>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Modal detalhe -->
+  <div class="modal-overlay" *ngIf="selectedTicket" (click)="closeDetail()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div class="mh-left">
+          <span class="ticket-ref">{{ selectedTicket.reference }}</span>
+          <h2>{{ selectedTicket.subject }}</h2>
+          <div class="modal-badges">
+            <span class="status-pill status-{{ selectedTicket.status }}"><i class="fas" [ngClass]="getStatusIcon(selectedTicket.status)"></i>{{ getStatusLabel(selectedTicket.status) }}</span>
+            <span class="priority-pill {{ selectedTicket.priority }}">{{ getPriorityLabel(selectedTicket.priority) }}</span>
+            <span class="cat-tag">{{ getCategoryLabel(selectedTicket.category) }}</span>
+          </div>
+        </div>
+        <button class="close-btn" (click)="closeDetail()" type="button"><i class="fas fa-times"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-meta">
+          <span *ngIf="selectedTicket.assignedTo"><i class="fas fa-user-tie"></i> {{ selectedTicket.assignedTo }}</span>
+          <span><i class="fas fa-calendar-plus"></i> {{ formatDateTime(selectedTicket.createdAt) }}</span>
+          <span *ngIf="selectedTicket.slaDeadline" [class.overdue]="getSlaClass(selectedTicket) === 'overdue'">
+            <i class="fas fa-clock"></i> SLA: {{ formatDateTime(selectedTicket.slaDeadline) }}
+          </span>
+        </div>
+
+        <!-- Conversa -->
+        <div class="conversation">
+          <h3><i class="fas fa-comments"></i> Conversa ({{ selectedTicket.messages.length }})</h3>
+          <div class="messages-list">
+            <div *ngFor="let m of selectedTicket.messages" class="message" [class.staff]="m.isStaff">
+              <div class="msg-avatar" [class.staff]="m.isStaff">
+                <i class="fas" [ngClass]="m.isStaff ? 'fa-user-tie' : 'fa-user'"></i>
+              </div>
+              <div class="msg-body">
+                <div class="msg-header">
+                  <strong>{{ m.author }}</strong>
+                  <span class="msg-role">{{ m.authorRole }}</span>
+                  <span class="msg-date">{{ formatDateTime(m.date) }}</span>
+                </div>
+                <p class="msg-text">{{ m.message }}</p>
+                <div class="msg-attachments" *ngIf="m.attachments && m.attachments.length > 0">
+                  <div *ngFor="let a of m.attachments" class="msg-attach">
+                    <i class="fas fa-paperclip"></i> {{ a.name }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Nova mensagem -->
+          <div class="new-message" *ngIf="selectedTicket.status !== 'closed' && selectedTicket.status !== 'resolved'">
+            <textarea [(ngModel)]="newMessage" rows="3" placeholder="Escreva a sua mensagem..." maxlength="1000"></textarea>
+            <div class="new-msg-actions">
+              <span class="char-count">{{ newMessage.length }}/1000</span>
+              <button class="btn-primary" [disabled]="!newMessage.trim()" (click)="sendMessage()" type="button">
+                <i class="fas fa-paper-plane"></i> Enviar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeDetail()" type="button">Fechar</button>
+        <button *ngIf="selectedTicket.status !== 'closed' && selectedTicket.status !== 'resolved'" class="btn-danger" (click)="closeTicket(selectedTicket)" type="button">
+          <i class="fas fa-check"></i> Fechar Ticket
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

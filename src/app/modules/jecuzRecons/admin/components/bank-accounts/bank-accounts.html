@@ -1,0 +1,35 @@
+@if (loading) {
+  <div>Carregando contas bancárias...</div>
+}
+@if (error) {
+  <div class="error">{{ error }}</div>
+}
+
+@if (!loading && !error && bankAccounts.length > 0) {
+  <table border="1">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Empresa</th>
+        <th>Banco</th>
+        <th>Número da Conta</th>
+        <th>Moeda</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (account of bankAccounts; track account) {
+        <tr>
+          <td>{{ account.id }}</td>
+          <td>{{ account.company_id }}</td>
+          <td>{{ account.bank_name }}</td>
+          <td>{{ account.account_number }}</td>
+          <td>{{ account.currency }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
+
+@if (!loading && bankAccounts.length === 0) {
+  <div>Nenhuma conta bancária encontrada.</div>
+}

@@ -1,0 +1,175 @@
+<div class="container-fluid py-3">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <button
+      routerLink="/hcm/configuracoes/itens-parametros-folha"
+      class="btn btn-light btn-sm border shadow-sm"
+    >
+      <i class="bi bi-arrow-left"></i> Voltar
+    </button>
+    <div>
+      <h5 class="fw-bold mb-0">
+        {{ isEditMode ? "Editar Item de Parâmetro" : "Novo Item de Parâmetro" }}
+      </h5>
+      <p class="text-muted small mb-0">
+        {{
+          isEditMode
+            ? "Atualize as informações do item de parâmetro"
+            : "Registe as informações básicas do novo item de parâmetro"
+        }}
+      </p>
+    </div>
+  </div>
+
+  @if (errorMessage) {
+    <div
+      class="alert alert-danger d-flex align-items-center small py-2"
+      role="alert"
+    >
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      <div>{{ errorMessage }}</div>
+    </div>
+  }
+
+  <div class="card shadow-sm border">
+    <div class="card-body p-4">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold text-secondary"
+              >Parâmetro de Salário <span class="text-danger">*</span></label
+            >
+            <select
+              class="form-select form-select-sm"
+              formControlName="payrollParamId"
+              [class.is-invalid]="isInvalid('payrollParamId')"
+            >
+              <option value="" disabled selected>
+                Selecione o Parâmetro...
+              </option>
+              @for (param of payrollParamList; track param.id) {
+                <option [value]="param.id">
+                  {{ param.name || param.code }}
+                </option>
+              }
+            </select>
+            @if (isInvalid("payrollParamId")) {
+              <div class="invalid-feedback small">
+                A seleção do parâmetro é obrigatória.
+              </div>
+            }
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold text-secondary"
+              >Taxa / Encargo <span class="text-danger">*</span></label
+            >
+            <select
+              class="form-select form-select-sm"
+              formControlName="taxChargeId"
+              [class.is-invalid]="isInvalid('taxChargeId')"
+            >
+              <option value="" disabled selected>
+                Selecione a Taxa / Encargo...
+              </option>
+              @for (tax of taxChargeList; track tax.id) {
+                <option [value]="tax.id">
+                  {{ tax.taxName || tax.taxCode }}
+                </option>
+              }
+            </select>
+            @if (isInvalid("taxChargeId")) {
+              <div class="invalid-feedback small">
+                A seleção da taxa/encargo é obrigatória.
+              </div>
+            }
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold text-secondary"
+              >Valor <span class="text-danger">*</span></label
+            >
+            <input
+              type="number"
+              step="0.01"
+              class="form-control form-control-sm"
+              placeholder="0.00"
+              formControlName="value"
+              [class.is-invalid]="isInvalid('value')"
+            />
+            @if (isInvalid("value")) {
+              <div class="invalid-feedback small">O valor é obrigatório.</div>
+            }
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold text-secondary"
+              >Valores Fixos? <span class="text-danger">*</span></label
+            >
+            <select
+              class="form-select form-select-sm"
+              formControlName="isFixedValues"
+              [class.is-invalid]="isInvalid('isFixedValues')"
+            >
+              <option [ngValue]="true">Sim</option>
+              <option [ngValue]="false">Não</option>
+            </select>
+            @if (isInvalid("isFixedValues")) {
+              <div class="invalid-feedback small">
+                Este campo é obrigatório.
+              </div>
+            }
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold text-secondary"
+              >Empresa / Organização <span class="text-danger">*</span></label
+            >
+            <select
+              class="form-select form-select-sm"
+              formControlName="companyId"
+              [class.is-invalid]="isInvalid('companyId')"
+            >
+              <option value="" disabled selected>Selecione a Empresa...</option>
+              <option value="1">Jecuz</option>
+            </select>
+            @if (isInvalid("companyId")) {
+              <div class="invalid-feedback small">
+                A seleção da empresa é obrigatória.
+              </div>
+            }
+          </div>
+        </div>
+
+        <hr class="text-muted my-4" />
+
+        <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+          <button
+            type="button"
+            routerLink="/hcm/configuracoes/itens-parametros-folha"
+            class="btn btn-light btn-sm border"
+            [disabled]="isSubmitting"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary btn-sm d-flex align-items-center gap-2 shadow-sm"
+            [disabled]="isSubmitting"
+          >
+            @if (isSubmitting) {
+              <div class="spinner-border spinner-border-sm" role="status"></div>
+              A guardar...
+            } @else {
+              <i class="bi bi-check-lg"></i>
+              {{
+                isEditMode
+                  ? "Atualizar Alterações"
+                  : "Guardar Item de Parâmetro"
+              }}
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

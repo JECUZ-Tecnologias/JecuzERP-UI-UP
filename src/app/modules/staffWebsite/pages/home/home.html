@@ -1,0 +1,115 @@
+﻿<div class="home-page">
+  <!-- Hero Slider -->
+  <section class="hero" [style.background]="slides[currentSlide].bg">
+    <div class="hero-content">
+      <div class="hero-text">
+        <h1 [innerHTML]="slides[currentSlide].title"></h1>
+        <p>{{ slides[currentSlide].subtitle }}</p>
+        <div class="hero-buttons">
+          <a href="#" class="btn-hero-white" [innerHTML]="slides[currentSlide].btn1"></a>
+          <a href="#" class="btn-hero-outline" [innerHTML]="slides[currentSlide].btn2"></a>
+        </div>
+      </div>
+      <div class="hero-logo">
+        <img src="/img/jecuz.png" alt="Jecuz Staff" class="hero-logo-img">
+      </div>
+    </div>
+
+    <div class="arrows">
+      <button class="arrow-btn" (click)="prevSlide()"><i class="fas fa-chevron-left"></i></button>
+      <button class="arrow-btn" (click)="nextSlide()"><i class="fas fa-chevron-right"></i></button>
+    </div>
+    <div class="dots">
+      <div *ngFor="let slide of slides; let i = index" 
+           class="dot" 
+           [class.active]="i === currentSlide"
+           (click)="setSlide(i)"></div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features">
+    <div class="features-header">
+      <div class="badge">BEM-VINDO AO SEU ESPAÇO</div>
+      <h2>Recursos para Colaboradores</h2>
+      <p>Aceda rapidamente às ferramentas e informações que precisa para o seu dia-a-dia</p>
+    </div>
+    
+    <div class="cards">
+      <div class="card">
+        <div class="card-bg-number">01</div>
+        <div class="card-icon"><i class="fas fa-user-tie"></i></div>
+        <h3>Meu Perfil</h3>
+        <p>Atualize os seus dados pessoais, contatos e informações profissionais de forma simples.</p>
+      </div>
+      <div class="card">
+        <div class="card-bg-number">02</div>
+        <div class="card-icon"><i class="fas fa-chart-line"></i></div>
+        <h3>Salários e Remuneração</h3>
+        <p>Consulte os seus recibos de vencimento, subsídios e benefícios de forma transparente.</p>
+        <div class="card-quote">Acesso rápido a toda a informação salarial.</div>
+      </div>
+      <div class="card">
+        <div class="card-bg-number">03</div>
+        <div class="card-icon"><i class="fas fa-calendar-alt"></i></div>
+        <h3>Férias e Ausências</h3>
+        <p>Solicite férias, acompanhe aprovações e consulte o seu saldo de dias disponíveis.</p>
+        <div class="card-quote">Gerencie as suas ausências com facilidade.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Links -->
+  <section class="quick-links">
+    <h2 class="section-title">Acesso Rápido</h2>
+    <div class="quick-links-grid">
+      <a *ngFor="let link of quickLinks" [routerLink]="link.route" class="quick-link-card">
+        <div class="quick-link-icon" [style.background-color]="link.color + '20'">
+          <i class="fas" [ngClass]="'fa-' + link.icon" [style.color]="link.color"></i>
+        </div>
+        <span class="quick-link-label">{{ link.label }}</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- News Section -->
+  <section class="news-section">
+    <h2 class="section-title">Últimas Notícias</h2>
+    <div class="news-grid">
+      <article *ngFor="let item of news" class="news-card">
+        <div class="news-category">{{ item.category }}</div>
+        <h3>{{ item.title }}</h3>
+        <p>{{ item.summary }}</p>
+        <small class="news-date">{{ formatDate(item.date) }}</small>
+      </article>
+    </div>
+  </section>
+
+  <!-- Announcements (Avisos Importantes) -->
+  <section class="announcements">
+    <h2 class="section-title">Avisos Importantes</h2>
+    <ul class="announcement-list">
+      <li *ngFor="let ann of announcements" class="announcement-item">
+        <i class="fas fa-exclamation-circle"></i>
+        <span>{{ ann.message }}</span>
+      </li>
+    </ul>
+  </section>
+
+  <!-- Events (Próximos Eventos) com ícones reais -->
+  <section class="events-section">
+    <h2 class="section-title">Próximos Eventos</h2>
+    <div class="events-list">
+      <div *ngFor="let event of upcomingEvents" class="event-item">
+        <div class="event-icon">
+          <i class="fas" [ngClass]="event.type === 'meeting' ? 'fa-users' : event.type === 'training' ? 'fa-book' : 'fa-hourglass-half'"></i>
+        </div>
+        <div class="event-info">
+          <h4>{{ event.title }}</h4>
+          <p>{{ event.location }}</p>
+          <small>{{ formatDate(event.date) }}</small>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

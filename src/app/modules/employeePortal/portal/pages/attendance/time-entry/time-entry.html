@@ -1,0 +1,69 @@
+<div class="ponto-page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap icon-blue"><i class="fas fa-clock"></i></div>
+      <div>
+        <h1>Ponto</h1>
+        <p>{{ formatDate(currentTime) }}</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Relógio grande -->
+  <div class="clock-card">
+    <div class="clock-display">{{ formatTime(currentTime) }}</div>
+    <div class="clock-subtitle">Hora atual</div>
+  </div>
+
+  <!-- Ações de registo -->
+  <div class="actions-grid" *ngIf="today">
+    <button class="action-btn action-in" (click)="clockIn()" [disabled]="!!today.clockIn">
+      <i class="fas fa-sign-in-alt"></i>
+      <span class="btn-label">Entrada</span>
+      <span class="btn-time">{{ today.clockIn || '—' }}</span>
+    </button>
+
+    <button class="action-btn action-break" (click)="intervalStart()" [disabled]="!today.clockIn || !!today.intervalStart">
+      <i class="fas fa-mug-hot"></i>
+      <span class="btn-label">Início Intervalo</span>
+      <span class="btn-time">{{ today.intervalStart || '—' }}</span>
+    </button>
+
+    <button class="action-btn action-break-end" (click)="intervalEnd()" [disabled]="!today.intervalStart || !!today.intervalEnd">
+      <i class="fas fa-play"></i>
+      <span class="btn-label">Fim Intervalo</span>
+      <span class="btn-time">{{ today.intervalEnd || '—' }}</span>
+    </button>
+
+    <button class="action-btn action-out" (click)="clockOut()" [disabled]="!today.clockIn || !!today.clockOut">
+      <i class="fas fa-sign-out-alt"></i>
+      <span class="btn-label">Saída</span>
+      <span class="btn-time">{{ today.clockOut || '—' }}</span>
+    </button>
+  </div>
+
+  <!-- Resumo do dia -->
+  <div class="summary-card" *ngIf="today">
+    <div class="summary-item">
+      <i class="fas fa-hourglass-half"></i>
+      <div>
+        <span class="label">Horas trabalhadas</span>
+        <span class="value">{{ formatMinutes(today.workedMinutes) }}</span>
+      </div>
+    </div>
+    <div class="summary-item">
+      <i class="fas fa-hourglass-start"></i>
+      <div>
+        <span class="label">Horas esperadas</span>
+        <span class="value">8h 00m</span>
+      </div>
+    </div>
+    <div class="summary-item highlight">
+      <i class="fas fa-balance-scale"></i>
+      <div>
+        <span class="label">Saldo hoje</span>
+        <span class="value">{{ today.workedMinutes >= 480 ? '+' : '' }}{{ formatMinutes(today.workedMinutes - 480) }}</span>
+      </div>
+    </div>
+  </div>
+</div>

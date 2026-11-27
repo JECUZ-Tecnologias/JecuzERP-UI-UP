@@ -1,0 +1,116 @@
+<div class="page">
+
+  <div *ngIf="toast" class="toast" [class.toast-success]="toast.type === 'success'" [class.toast-error]="toast.type === 'error'">
+    <i class="fas" [ngClass]="toast.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'"></i>
+    <span>{{ toast.message }}</span>
+  </div>
+
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>A carregar...</p>
+  </div>
+
+  <ng-container *ngIf="!loading">
+
+    <header class="page-header">
+      <div class="header-title">
+        <div class="icon-wrap" [ngClass]="isEdit ? 'i-purple' : 'i-blue'">
+          <i class="fas" [ngClass]="isEdit ? 'fa-pen' : 'fa-plus'"></i>
+        </div>
+        <div>
+          <h1>{{ isEdit ? 'Editar Objetivo' : 'Novo Objetivo' }}</h1>
+          <p>{{ isEdit ? 'Atualize os dados do objetivo de desenvolvimento' : 'Defina um novo objetivo para o seu plano' }}</p>
+        </div>
+      </div>
+      <button class="btn-secondary" (click)="onCancel()"><i class="fas fa-arrow-left"></i> Voltar</button>
+    </header>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-container" novalidate>
+
+      <section class="form-section">
+        <h3 class="section-title"><i class="fas fa-info-circle"></i> Informação do Objetivo</h3>
+
+        <div class="form-field">
+          <label for="title">Título *</label>
+          <input id="title" type="text" formControlName="title"
+                 placeholder="Ex.: Obter certificação Angular Avançado"
+                 [class.invalid]="isInvalid('title')" maxlength="120">
+          <span class="error" *ngIf="isInvalid('title')">
+            Mínimo 3 caracteres ({{ getCharCount('title') }}/120).
+          </span>
+        </div>
+
+        <div class="form-field">
+          <label for="description">Descrição *</label>
+          <textarea id="description" formControlName="description" rows="4"
+                    placeholder="Descreva o objetivo e os resultados esperados (mín. 20 caracteres)"
+                    [class.invalid]="isInvalid('description')" maxlength="500"></textarea>
+          <div class="field-footer">
+            <span class="error" *ngIf="isInvalid('description')">Mínimo 20 caracteres.</span>
+            <span class="char-count" [class.warning]="getCharCount('description') > 450">{{ getCharCount('description') }}/500</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h3 class="section-title"><i class="fas fa-sliders-h"></i> Classificação</h3>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="category">Categoria *</label>
+            <select id="category" formControlName="category" [class.invalid]="isInvalid('category')">
+              <option *ngFor="let c of categories" [value]="c.value">{{ c.label }}</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="targetDate">Data limite *</label>
+            <input id="targetDate" type="date" formControlName="targetDate" [class.invalid]="isInvalid('targetDate')">
+            <span class="error" *ngIf="isInvalid('targetDate')">Data obrigatória.</span>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Prioridade *</label>
+          <div class="priority-grid">
+            <label *ngFor="let p of priorities" class="priority-card"
+                   [class.selected]="form.get('priority')?.value === p.value"
+                   [style.--pc]="p.color">
+              <input type="radio" formControlName="priority" [value]="p.value">
+              <span class="priority-dot" [style.background]="p.color"></span>
+              <span>{{ p.label }}</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="form-section">
+        <h3 class="section-title"><i class="fas fa-graduation-cap"></i> Formação Associada</h3>
+        <p class="section-hint">
+          <i class="fas fa-info-circle"></i>
+          Pode associar este objetivo a uma formação específica do catálogo.
+        </p>
+
+        <div class="form-field">
+          <label for="trainingCourseId">Formação (opcional)</label>
+          <select id="trainingCourseId" formControlName="trainingCourseId">
+            <option [ngValue]="null">— Nenhuma —</option>
+            <option *ngFor="let c of courses" [ngValue]="c.id">{{ c.title }} ({{ c.durationHours }}h)</option>
+          </select>
+        </div>
+      </section>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="onCancel()" [disabled]="submitting">
+          <i class="fas fa-times"></i> Cancelar
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="submitting">
+          <i class="fas" [ngClass]="submitting ? 'fa-spinner fa-spin' : 'fa-save'"></i>
+          {{ submitting ? 'A guardar...' : (isEdit ? 'Guardar Alterações' : 'Adicionar Objetivo') }}
+        </button>
+      </div>
+
+    </form>
+
+  </ng-container>
+</div>

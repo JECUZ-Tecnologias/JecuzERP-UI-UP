@@ -1,0 +1,127 @@
+<div class="page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-blue"><i class="fas fa-file-invoice"></i></div>
+      <div><h1>Recibos de Vencimento</h1><p>Consulte e descarregue os seus recibos mensais</p></div>
+    </div>
+  </header>
+
+  <div class="year-selector">
+    <button *ngFor="let y of years" class="year-btn" [class.active]="selectedYear === y" (click)="setYear(y)">{{ y }}</button>
+  </div>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar recibos...</p></div>
+
+  <div *ngIf="!loading" class="payslips-grid">
+    <div *ngFor="let p of filtered" class="payslip-card" (click)="openPayslip(p)">
+      <div class="payslip-month">
+        <span class="month-name">{{ p.month }}</span>
+        <span class="year">{{ p.year }}</span>
+      </div>
+      <div class="payslip-values">
+        <div class="value-row">
+          <span class="val-label">Bruto</span>
+          <span class="val-num">{{ formatCurrency(p.grossSalary) }}</span>
+        </div>
+        <div class="value-row">
+          <span class="val-label">Deduções</span>
+          <span class="val-num negative">−{{ formatCurrency(p.totalDeductions) }}</span>
+        </div>
+        <div class="value-row total">
+          <span class="val-label">Líquido</span>
+          <span class="val-num highlight">{{ formatCurrency(p.netSalary) }}</span>
+        </div>
+      </div>
+      <div class="payslip-footer">
+        <span class="status-pill status-{{ p.status }}">
+          <i class="fas" [ngClass]="getStatusIcon(p.status)"></i>
+          {{ getStatusLabel(p.status) }}
+        </span>
+        <button class="btn-download" (click)="downloadPayslip(p); $event.stopPropagation()">
+          <i class="fas fa-download"></i>
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="filtered.length === 0" class="empty-state" style="grid-column: 1/-1;">
+      <i class="fas fa-file-invoice"></i>
+      <h3>Sem recibos em {{ selectedYear }}</h3>
+      <p>Não existem recibos disponíveis para este ano.</p>
+    </div>
+  </div>
+
+  <!-- Modal detalhe -->
+  <div class="modal-overlay" *ngIf="selectedPayslip" (click)="closePayslip()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2>Recibo {{ selectedPayslip.month }} {{ selectedPayslip.year }}</h2>
+          <p>Emitido em {{ formatDate(selectedPayslip.issueDate) }}</p>
+        </div>
+        <button class="close-btn" (click)="closePayslip()"><i class="fas fa-times"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Ganhos -->
+        <div class="receipt-section">
+          <h3><i class="fas fa-plus-circle"></i> Ganhos</h3>
+          <table class="receipt-table">
+            <thead>
+              <tr><th>Código</th><th>Descrição</th><th class="right">Valor</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let e of selectedPayslip.earnings">
+                <td class="mono">{{ e.code }}</td>
+                <td>{{ e.description }}</td>
+                <td class="right mono">{{ formatCurrency(e.amount) }}</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr class="total">
+                <td colspan="2">Total Bruto</td>
+                <td class="right mono">{{ formatCurrency(selectedPayslip.grossSalary) }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- Deduções -->
+        <div class="receipt-section">
+          <h3><i class="fas fa-minus-circle"></i> Deduções</h3>
+          <table class="receipt-table">
+            <thead>
+              <tr><th>Código</th><th>Descrição</th><th class="right">Taxa</th><th class="right">Valor</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let d of selectedPayslip.deductionsList">
+                <td class="mono">{{ d.code }}</td>
+                <td>{{ d.description }}</td>
+                <td class="right mono">{{ d.rate ? d.rate + '%' : '—' }}</td>
+                <td class="right mono negative">{{ formatCurrency(d.amount) }}</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr class="total">
+                <td colspan="3">Total Deduções</td>
+                <td class="right mono negative">−{{ formatCurrency(selectedPayslip.totalDeductions) }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- Total -->
+        <div class="net-summary">
+          <span class="ns-label">Valor líquido a receber</span>
+          <span class="ns-value">{{ formatCurrency(selectedPayslip.netSalary) }}</span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closePayslip()">Fechar</button>
+        <button class="btn-primary" (click)="downloadPayslip(selectedPayslip!)">
+          <i class="fas fa-download"></i> Descarregar PDF
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,177 @@
+<div class="container-fluid py-3">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <button
+      routerLink="/hcm/ferias"
+      class="btn btn-light btn-sm border shadow-sm"
+    >
+      <i class="bi bi-arrow-left"></i> Voltar
+    </button>
+    <div>
+      <h5 class="fw-bold mb-0">
+        {{ isEditMode ? "Editar Pedido de Férias" : "Novo Pedido de Férias" }}
+      </h5>
+      <p class="text-muted small mb-0">
+        {{
+          isEditMode
+            ? "Atualize as informações do pedido de férias"
+            : "Registe as informações básicas do novo pedido de férias"
+        }}
+      </p>
+    </div>
+  </div>
+
+  @if (errorMessage) {
+    <div
+      class="alert alert-danger d-flex align-items-center small py-2"
+      role="alert"
+    >
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      <div>{{ errorMessage }}</div>
+    </div>
+  }
+
+  <div class="card shadow-sm border">
+    <div class="card-body p-4">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold text-secondary"
+              >Data de Início <span class="text-danger">*</span></label
+            >
+            <input
+              type="date"
+              class="form-control form-control-sm"
+              formControlName="startDate"
+              [class.is-invalid]="isInvalid('startDate')"
+            />
+            @if (isInvalid("startDate")) {
+              <div class="invalid-feedback small">
+                A data de início é obrigatória.
+              </div>
+            }
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold text-secondary"
+              >Data de Término <span class="text-danger">*</span></label
+            >
+            <input
+              type="date"
+              class="form-control form-control-sm"
+              formControlName="endDate"
+              [class.is-invalid]="isInvalid('endDate')"
+            />
+            @if (isInvalid("endDate")) {
+              <div class="invalid-feedback small">
+                A data de término é obrigatória.
+              </div>
+            }
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold text-secondary"
+              >Dias Úteis <span class="text-danger">*</span></label
+            >
+            <input
+              type="number"
+              class="form-control form-control-sm"
+              placeholder="0"
+              formControlName="businessDays"
+              [class.is-invalid]="isInvalid('businessDays')"
+            />
+            @if (isInvalid("businessDays")) {
+              <div class="invalid-feedback small">
+                O número de dias úteis é obrigatório.
+              </div>
+            }
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold text-secondary"
+              >Estado de Férias <span class="text-danger">*</span></label
+            >
+            <select
+              class="form-select form-select-sm"
+              formControlName="vacationStatusId"
+              [class.is-invalid]="isInvalid('vacationStatusId')"
+            >
+              <option value="" disabled selected>Selecione o Estado...</option>
+              @for (st of vacationStatusList; track st.id) {
+                <option [value]="st.id">{{ st.description || st.code }}</option>
+              }
+            </select>
+            @if (isInvalid("vacationStatusId")) {
+              <div class="invalid-feedback small">
+                A seleção do estado é obrigatória.
+              </div>
+            }
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold text-secondary"
+              >Data do Pedido <span class="text-danger">*</span></label
+            >
+            <input
+              type="datetime-local"
+              class="form-control form-control-sm"
+              formControlName="requestDate"
+              [class.is-invalid]="isInvalid('requestDate')"
+            />
+            @if (isInvalid("requestDate")) {
+              <div class="invalid-feedback small">
+                A data do pedido é obrigatória.
+              </div>
+            }
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold text-secondary"
+              >Empresa / Organização <span class="text-danger">*</span></label
+            >
+            <select
+              class="form-select form-select-sm"
+              formControlName="companyId"
+              [class.is-invalid]="isInvalid('companyId')"
+            >
+              <option value="" disabled selected>Selecione a Empresa...</option>
+              <option value="1">Jecuz</option>
+            </select>
+            @if (isInvalid("companyId")) {
+              <div class="invalid-feedback small">
+                A seleção da empresa é obrigatória.
+              </div>
+            }
+          </div>
+        </div>
+
+        <hr class="text-muted my-4" />
+
+        <div class="d-flex justify-content-end gap-2">
+          <button
+            type="button"
+            routerLink="/hcm/ferias"
+            class="btn btn-light btn-sm border"
+            [disabled]="isSubmitting"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary btn-sm d-flex align-items-center gap-2 shadow-sm"
+            [disabled]="isSubmitting"
+          >
+            @if (isSubmitting) {
+              <div class="spinner-border spinner-border-sm" role="status"></div>
+              A guardar...
+            } @else {
+              <i class="bi bi-check-lg"></i>
+              {{
+                isEditMode ? "Atualizar Alterações" : "Guardar Pedido de Férias"
+              }}
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,163 @@
+@use 'sass:color';
+@use 'variables' as *;
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+/* ── Card Wrapper ─────────────────────────────────── */
+.table-card {
+  background: $bg-surface;
+  padding: 1.25rem;
+  border-radius: $card-radius;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba($bg-border, 0.4);
+  height: 100%;
+}
+
+/* ── Cabeçalho do card ────────────────────────────── */
+.table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+
+  h3 {
+    margin: 0;
+    font-weight: 600;
+    font-size: 1rem;
+    color: $text-primary;
+  }
+}
+
+/* ── Botão Filtrar ────────────────────────────────── */
+.btn-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: $accent;
+  border: 1px solid rgba($accent, 0.35);
+  background: transparent;
+  font-weight: 500;
+  font-size: 0.88rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba($accent, 0.08);
+  }
+
+  i {
+    font-size: 0.95rem;
+  }
+}
+
+/* ── Tabela ────────────────────────────────────────── */
+.employees-table {
+  border-spacing: 0;
+  border-collapse: collapse;
+  color: $text-primary;
+
+  th,
+  td {
+    padding: 12px 16px;
+    font-size: 0.9rem;
+    vertical-align: middle;
+  }
+
+  /* Cabeçalho */
+  thead tr {
+    background: rgba($bg-muted, 0.08);
+    backdrop-filter: blur(2px);
+  }
+
+  th {
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: $text-primary;
+    text-transform: capitalize;
+    letter-spacing: 0.3px;
+    border-bottom: 2px solid rgba($bg-border, 0.4);
+    white-space: nowrap;
+  }
+
+  /* Células do corpo */
+  td {
+    border-bottom: 1px solid rgba($bg-border, 0.25);
+    cursor: pointer;
+  }
+
+  /* Efeito hover nas linhas */
+  tbody tr {
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background: rgba($bg-muted, 0.06);
+    }
+
+    &:last-child td {
+      border-bottom: none;
+    }
+  }
+
+  /* Larguras das colunas */
+  .col-name  { width: 200px; min-width: 160px; white-space: nowrap; }
+  .col-role  { width: 160px; }
+  .col-dept  { width: 160px; }
+  .col-salary { width: 140px; font-weight: 500; }
+  .col-status { width: 130px; }
+}
+
+/* ── Badge de Estado ──────────────────────────────── */
+.status {
+  display: inline-block;
+  padding: 0.3rem 0.85rem;
+  border-radius: 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  text-transform: capitalize;
+  white-space: nowrap;
+
+  &.status-active {
+    background: rgba($success, 0.12);
+    color: $success;
+  }
+
+  &.status-leave {
+    background: rgba($warning, 0.15);
+    color: color.adjust($warning, $lightness: -15%);
+  }
+
+  &.status-inactive {
+    background: rgba($danger, 0.12);
+    color: $danger;
+  }
+}
+
+/* ── Texto truncado com reticências ───────────────── */
+.truncate-text {
+  display: inline-block;
+  max-width: 140px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+/* ── Responsividade ───────────────────────────────── */
+@media (max-width: 1024px) {
+  .employees-table {
+    .col-salary { display: none; }
+    .col-status { width: 110px; }
+    .col-name   { width: auto; white-space: normal; }
+  }
+}
+
+@media (max-width: 576px) {
+  .employees-table {
+    .col-dept { display: none; }
+  }
+}

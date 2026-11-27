@@ -1,0 +1,112 @@
+/* BACKDROP ESCURO */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  z-index: 900;
+}
+
+/* CONTAINER DO MODAL */
+.modal-container {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  
+  width: 430px;
+  padding: 1.8rem;
+
+  background: #ffffff;             /* ---> MODAL BRANCO */
+  border-radius: 14px;
+
+  z-index: 1000;
+  box-shadow: 
+    0 10px 35px rgba(0, 0, 0, 0.18),
+    0 2px 10px rgba(0, 0, 0, 0.12);
+
+  color: #333;                     /* --> texto escuro */
+}
+
+.modal-container h2 {
+  margin-bottom: 1rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #222;                     /* título bem visível */
+}
+
+/* GRUPOS DO FORM */
+.form-group {
+  margin-bottom: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+
+  label {
+    color: #444;
+    font-size: .9rem;
+    font-weight: 500;
+  }
+
+  input,
+  select,
+  textarea {
+    padding: .75rem;
+    border-radius: 8px;
+
+    background: #f7f7f7;           /* campo suave claro */
+    border: 1px solid #d9d9d9;
+    color: #333;
+    font-size: .9rem;
+    transition: 0.2s ease;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: #199bff;
+    background: #eef7ff;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(25, 155, 255, 0.15);
+  }
+}
+
+/* BOTÕES */
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: .5rem;
+
+  .cancel {
+    background: #e5e5e5;
+    color: #333;
+    padding: .6rem 1.2rem;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    cursor: pointer;
+    transition: .2s;
+
+    &:hover {
+      background: #d6d6d6;
+    }
+  }
+
+  .save {
+    background: #199bff;
+    color: #fff;
+    padding: .6rem 1.2rem;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: .2s;
+
+    &:hover {
+      background: #0d8de8;
+    }
+
+    &:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+  }
+}

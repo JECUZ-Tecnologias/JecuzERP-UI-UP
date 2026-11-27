@@ -1,0 +1,30 @@
+/* ============================================
+   Tabelas — truncagem de descrições longas
+   ============================================ */
+
+/* Célula que contém descrição: força um limite no <td> */
+.table-cell-desc {
+  max-width: 320px !important;
+  overflow: hidden;
+}
+
+/* Div interna: aplica o ellipsis (3 pontinhos) */
+.table-desc {
+  display: block;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  word-break: break-all;   /* impede "wwwww..." de estourar */
+}
+
+/* Em ecrãs médios */
+@media (max-width: 992px) {
+  .table-cell-desc { max-width: 220px !important; }
+  .table-desc      { max-width: 220px; }
+}
+
+@media (max-width: 576px) {
+  .table-cell-desc { max-width: 140px !important; }
+  .table-desc      { max-width: 140px; }
+}

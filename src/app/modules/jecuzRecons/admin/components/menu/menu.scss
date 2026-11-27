@@ -1,0 +1,67 @@
+@use 'sass:color';
+@use 'variables' as *;
+
+.header-toolbar {
+	background: transparent; /* manter o padrão do background do content */
+	border-bottom: 1px solid rgba(255,255,255,0.03);
+	padding: 0 1rem; /* controlar padding horizontal diretamente */
+	/* usar a mesma altura do mat-toolbar (desktop) para alinhamento exato */
+	height: 58.9px;
+	display: flex;
+	align-items: center;
+	box-sizing: border-box;
+	color: $text-primary;
+
+
+.title-block {
+display: flex;
+flex-direction: column;
+h1 { margin: 0; font-size: 1.1rem; font-weight: 600; }
+.sub { font-size: 0.8rem; color: $text-secondary; }
+}
+
+
+.spacer { flex: 1; }
+}
+
+ .badge {
+        position: absolute;
+        top: -4px;
+        right: -2px;
+        background: $accent;
+        color: white;
+        border-radius: 10px;
+        font-size: 0.6rem;
+        padding: 1px 5px;
+        font-weight: 600;
+      }
+
+/* Quando a sidebar está recolhida, reduzimos o padding do header para alinhar melhor */
+:host-context(.sidebar-collapsed) .header-toolbar {
+	padding-left: 0.75rem;
+}
+
+/* src/app/modules/jecuzRecons/admin/components/menu/menu.scss */
+.badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background: #00a0d7;
+  color: white;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+a[mat-icon-button] {
+  position: relative;
+}
+
+/* Garanta que o modal fique por cima de tudo */
+app-notification-modal {
+  z-index: 9999;
+}

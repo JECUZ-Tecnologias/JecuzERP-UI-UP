@@ -1,0 +1,81 @@
+<div class="container-fluid py-4 animate__animated animate__fadeIn">
+  <!-- Cabeçalho com título e botões de categoria -->
+  <div class="row mb-3 align-items-center">
+    <div class="col-md-7">
+      <h4 class="fw-bold text-secondary mb-1">Configurações do Sistema</h4>
+      <p class="text-muted small mb-0">
+        Gerencie as tabelas de apoio, estruturas organizacionais e parâmetros
+        globais do JERP HCM.
+      </p>
+    </div>
+
+    <div
+      class="col-md-5 d-flex flex-wrap justify-content-end gap-2 mt-3 mt-md-0"
+    >
+      <button
+        class="btn btn-outline-primary btn-sm"
+        [class.active]="selectedCategory === 'estrutura'"
+        (click)="toggleCategory('estrutura')"
+      >
+        <i class="bi bi-diagram-3 me-1"></i> Estrutura Organizacional
+      </button>
+      <button
+        class="btn btn-outline-primary btn-sm"
+        [class.active]="selectedCategory === 'folha-pagamento'"
+        (click)="toggleCategory('folha-pagamento')"
+      >
+        <i class="bi bi-wallet2 me-1"></i> Folha de pagamento
+      </button>
+      <button
+        class="btn btn-outline-primary btn-sm"
+        [class.active]="selectedCategory === 'assiduidade'"
+        (click)="toggleCategory('assiduidade')"
+      >
+        <i class="bi bi-file-earmark-bar-graph me-1"></i> Assiduidade
+      </button>
+      <button
+        class="btn btn-outline-primary btn-sm"
+        [class.active]="selectedCategory === 'encargos'"
+        (click)="toggleCategory('encargos')"
+      >
+        <i class="bi bi-cash-stack me-1"></i> Encargos
+      </button>
+      <button
+        class="btn btn-outline-secondary btn-sm"
+        [class.active]="selectedCategory === 'apoio'"
+        (click)="toggleCategory('apoio')"
+      >
+        <i class="bi bi-gear me-1"></i> Tabelas de Apoio
+      </button>
+    </div>
+  </div>
+
+  <!-- Barra de opções (pills) - Sempre visível quando uma categoria está ativa -->
+  @if (selectedCategory) {
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="d-flex flex-wrap gap-2">
+          @for (item of currentOptions; track item) {
+            <a
+              [routerLink]="item.route"
+              routerLinkActive="active"
+              class="btn btn-light btn-sm px-3 py-1 text-nowrap border"
+              (click)="onOptionSelected(item.route)"
+            >
+              <i [class]="'bi ' + item.icon + ' me-1'"></i> {{ item.label }}
+            </a>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Área de conteúdo -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm p-4 content-card">
+        <router-outlet></router-outlet>
+      </div>
+    </div>
+  </div>
+</div>

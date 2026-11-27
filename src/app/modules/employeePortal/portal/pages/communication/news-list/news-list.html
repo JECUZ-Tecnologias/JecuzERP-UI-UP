@@ -1,0 +1,123 @@
+<div class="page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-cyan"><i class="fas fa-newspaper"></i></div>
+      <div><h1>Notícias</h1><p>Últimas novidades da empresa e das equipas</p></div>
+    </div>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar notícias...</p></div>
+
+  <ng-container *ngIf="!loading">
+    <div class="toolbar">
+      <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Pesquisar notícias..." [(ngModel)]="searchTerm" (input)="onSearch()">
+      </div>
+    </div>
+
+    <div class="chips-bar">
+      <button *ngFor="let c of categories" class="chip" [class.active]="activeFilter === c.key" (click)="setFilter(c.key)" type="button">
+        <i class="fas" [ngClass]="c.icon"></i> {{ c.label }}
+        <span class="chip-count" *ngIf="c.key !== 'all'">{{ countByCategory(c.key) }}</span>
+        <span class="chip-count" *ngIf="c.key === 'all'">{{ news.length }}</span>
+      </button>
+    </div>
+
+    <!-- Featured -->
+    <div class="featured-card" *ngIf="featured && activeFilter === 'all' && !searchTerm" (click)="openArticle(featured)">
+      <div class="featured-image" [style.background-image]="'url(' + featured.imageUrl + ')'">
+        <div class="image-overlay"></div>
+        <span class="featured-badge">DESTAQUE</span>
+        <span class="category-tag" [style.background]="getCategoryColor(featured.category)">
+          {{ getCategoryLabel(featured.category) }}
+        </span>
+      </div>
+      <div class="featured-body">
+        <h2>{{ featured.title }}</h2>
+        <p>{{ featured.excerpt }}</p>
+        <div class="featured-meta">
+          <span><i class="fas fa-user"></i> {{ featured.author }}</span>
+          <span><i class="fas fa-calendar"></i> {{ formatDate(featured.publishedAt) }}</span>
+          <span><i class="fas fa-clock"></i> {{ featured.readTime }} min de leitura</span>
+          <span><i class="fas fa-eye"></i> {{ featured.views }} visualizações</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grid de notícias -->
+    <div class="news-grid">
+      <article *ngFor="let n of filtered" class="news-card" (click)="openArticle(n)">
+        <div class="news-image" [style.background-image]="'url(' + n.imageUrl + ')'">
+          <div class="image-overlay"></div>
+          <span class="category-tag small" [style.background]="getCategoryColor(n.category)">
+            {{ getCategoryLabel(n.category) }}
+          </span>
+        </div>
+        <div class="news-body">
+          <h3>{{ n.title }}</h3>
+          <p>{{ n.excerpt }}</p>
+          <div class="news-tags">
+            <span *ngFor="let t of n.tags.slice(0, 2)" class="tag">#{{ t }}</span>
+          </div>
+          <div class="news-footer">
+            <div class="news-meta">
+              <span><i class="fas fa-calendar"></i> {{ formatDate(n.publishedAt) }}</span>
+              <span><i class="fas fa-clock"></i> {{ n.readTime }} min</span>
+            </div>
+            <div class="news-actions">
+              <button class="like-btn" [class.liked]="n.isLiked" (click)="likeArticle(n, $event)" type="button">
+                <i class="fas fa-heart"></i> {{ n.likes }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div *ngIf="filtered.length === 0 && !featured" class="empty-state" style="grid-column: 1/-1;">
+        <i class="fas fa-newspaper"></i><h3>Sem notícias</h3><p>Nenhuma notícia nesta categoria.</p>
+      </div>
+      <div *ngIf="filtered.length === 0 && featured && (activeFilter !== 'all' || searchTerm)" class="empty-state" style="grid-column: 1/-1;">
+        <i class="fas fa-search"></i><h3>Sem resultados</h3><p>Ajuste os filtros para encontrar notícias.</p>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Modal de artigo -->
+  <div class="modal-overlay" *ngIf="selectedArticle" (click)="closeArticle()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header" [style.background-image]="'url(' + selectedArticle.imageUrl + ')'">
+        <div class="image-overlay"></div>
+        <button class="close-btn" (click)="closeArticle()" type="button"><i class="fas fa-times"></i></button>
+        <span class="modal-category" [style.background]="getCategoryColor(selectedArticle.category)">
+          {{ getCategoryLabel(selectedArticle.category) }}
+        </span>
+      </div>
+      <div class="modal-body">
+        <h1>{{ selectedArticle.title }}</h1>
+        <div class="modal-meta">
+          <span><i class="fas fa-user"></i> {{ selectedArticle.author }}</span>
+          <span><i class="fas fa-briefcase"></i> {{ selectedArticle.authorRole }}</span>
+          <span><i class="fas fa-calendar"></i> {{ formatDate(selectedArticle.publishedAt) }}</span>
+          <span><i class="fas fa-clock"></i> {{ selectedArticle.readTime }} min</span>
+        </div>
+
+        <p class="modal-excerpt">{{ selectedArticle.excerpt }}</p>
+        <div class="modal-content">
+          <p>{{ selectedArticle.content }}</p>
+        </div>
+
+        <div class="modal-tags">
+          <span *ngFor="let t of selectedArticle.tags" class="tag">#{{ t }}</span>
+        </div>
+
+        <div class="modal-footer">
+          <button class="like-btn large" [class.liked]="selectedArticle.isLiked" (click)="likeArticle(selectedArticle)" type="button">
+            <i class="fas fa-heart"></i> {{ selectedArticle.isLiked ? 'Já gostei' : 'Gosto' }} ({{ selectedArticle.likes }})
+          </button>
+          <span class="views"><i class="fas fa-eye"></i> {{ selectedArticle.views }} visualizações</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

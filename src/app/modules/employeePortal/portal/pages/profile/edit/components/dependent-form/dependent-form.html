@@ -1,0 +1,82 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-container" novalidate>
+
+  <div class="form-section">
+    <h3 class="section-title">
+      <i class="fas fa-user-plus"></i>
+      {{ isEdit ? 'Editar Dependente' : 'Adicionar Dependente' }}
+    </h3>
+
+    <div class="form-grid">
+      <div class="form-field span-2">
+        <label for="fullName">Nome completo *</label>
+        <input id="fullName" type="text" formControlName="fullName"
+               placeholder="Ex.: Ana Sofia Ferreira"
+               [class.invalid]="isInvalid('fullName')">
+        <span class="error" *ngIf="isInvalid('fullName')">Nome obrigatório (mín. 3 caracteres).</span>
+      </div>
+
+      <div class="form-field">
+        <label for="relationship">Parentesco *</label>
+        <select id="relationship" formControlName="relationship" [class.invalid]="isInvalid('relationship')">
+          <option *ngFor="let r of relationships" [value]="r.value">{{ r.label }}</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="gender">Género *</label>
+        <select id="gender" formControlName="gender" [class.invalid]="isInvalid('gender')">
+          <option value="male">Masculino</option>
+          <option value="female">Feminino</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="birthDate">Data de nascimento *</label>
+        <input id="birthDate" type="date" formControlName="birthDate"
+               [class.invalid]="isInvalid('birthDate')">
+        <span class="error" *ngIf="isInvalid('birthDate')">
+          <ng-container *ngIf="f['birthDate'].errors?.['futureDate']; else requiredDate">
+            Data não pode ser no futuro.
+          </ng-container>
+          <ng-template #requiredDate>Data obrigatória.</ng-template>
+        </span>
+      </div>
+
+      <div class="form-field">
+        <label for="nif">NIF *</label>
+        <input id="nif" type="text" formControlName="nif" placeholder="9 ou 10 dígitos"
+               maxlength="10" [class.invalid]="isInvalid('nif')">
+        <span class="error" *ngIf="isInvalid('nif')">NIF inválido (9 ou 10 dígitos).</span>
+      </div>
+
+      <div class="form-field span-2 toggle-group">
+        <label class="toggle-item">
+          <input type="checkbox" formControlName="fiscalDependent">
+          <span class="toggle-text">
+            <strong>Dependente fiscal</strong>
+            <small>Considerar para efeitos de cálculo de IRS</small>
+          </span>
+        </label>
+
+        <label class="toggle-item">
+          <input type="checkbox" formControlName="healthInsurance">
+          <span class="toggle-text">
+            <strong>Seguro de saúde</strong>
+            <small>Incluir no plano de saúde da empresa</small>
+          </span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="button" class="btn btn-secondary" (click)="onCancel()">
+      <i class="fas fa-times"></i> Cancelar
+    </button>
+    <button type="submit" class="btn btn-primary">
+      <i class="fas" [ngClass]="isEdit ? 'fa-save' : 'fa-plus'"></i>
+      {{ isEdit ? 'Guardar Alterações' : 'Adicionar Dependente' }}
+    </button>
+  </div>
+
+</form>

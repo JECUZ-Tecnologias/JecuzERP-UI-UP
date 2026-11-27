@@ -1,0 +1,231 @@
+<div class="card shadow-sm border-0 my-4">
+  <div class="card-header bg-white border-0 pt-4 pb-3 px-4">
+    <div class="row align-items-center g-3">
+      <div class="col-12 col-md-4">
+        <h4 class="fw-bold text-secondary mb-1">Gestão de Colaboradores</h4>
+      </div>
+
+      <div
+        class="col-12 col-md-8 d-flex flex-column flex-sm-row justify-content-md-end align-items-stretch align-items-sm-center gap-3"
+      >
+        <div class="input-group search-group">
+          <span
+            class="input-group-text bg-light border-end-0 border-light-subtle text-muted"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              fill="currentColor"
+              class="bi bi-search"
+              viewBox="0 0 16 16"
+            >
+              <path
+                d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"
+              />
+            </svg>
+          </span>
+          <input
+            type="text"
+            class="form-control bg-light border-start-0 border-light-subtle text-secondary py-2"
+            placeholder="Pesquisar por nome..."
+            (keyup)="applyFilter($event)"
+            [value]="filterValue"
+          />
+          @if (filterValue) {
+            <button
+              class="btn btn-light border border-start-0 border-light-subtle text-muted d-flex align-items-center"
+              type="button"
+              (click)="clearFilter()"
+            >
+              &times;
+            </button>
+          }
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-primary px-4 py-2 fw-semibold shadow-sm text-nowrap"
+          (click)="openForm()"
+        >
+          Cadastrar Colaborador
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-responsive px-2">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th scope="col" class="ps-4">Nome</th>
+          <th scope="col">Data de Nascimento</th>
+          <th scope="col">Instituição Acadêmica</th>
+          <th scope="col">Nível Académico</th>
+          <th scope="col">Estado</th>
+          <th scope="col" class="pe-4 text-end">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- CORRIGIDO: displayedEmployees em vez de pagedEmployees -->
+        @for (element of displayedEmployees; track element) {
+          <tr>
+            <td class="ps-4 py-3 fw-semibold text-dark">
+              {{ element.fullName }}
+            </td>
+            <td class="py-3">{{ formatDate(element.birthDate) }}</td>
+            <td class="py-3">
+              {{ getAcademicInstitution(element.academicInstitutionId ?? 0) }}
+            </td>
+            <td class="py-3">
+              {{ getAcademicLevel(element.academicLevelId ?? 0) }}
+            </td>
+            <td class="py-3">
+              <span
+                class="badge rounded-pill px-3 py-2"
+                [ngClass]="getStatusClass(element)"
+              >
+                {{ getEmployeeStatus(element) }}
+              </span>
+            </td>
+            <td class="pe-4 py-3 text-end">
+              <div class="d-flex justify-content-end gap-2">
+                <a
+                  class="btn btn-outline-secondary btn-action rounded-circle d-inline-flex align-items-center justify-content-center"
+                  [routerLink]="['/hcm/colaboradores/perfil', element.id]"
+                  style="width: 34px; height: 34px"
+                  title="Editar Perfil"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="14"
+                    height="14"
+                    fill="currentColor"
+                    class="bi bi-pencil-square"
+                    viewBox="0 0 16 16"
+                  >
+                    <path
+                      d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"
+                    />
+                    <path
+                      fill-rule="evenodd"
+                      d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5h6a.5.5 0 0 0 0-1h-6a1.5 1.5 0 0 0-1 1.5z"
+                    />
+                  </svg>
+                </a>
+                <button
+                  class="btn btn-outline-danger btn-action rounded-circle d-inline-flex align-items-center justify-content-center"
+                  type="button"
+                  (click)="requestDelete(element)"
+                  style="width: 34px; height: 34px"
+                  title="Eliminar Colaborador"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="14"
+                    height="14"
+                    fill="currentColor"
+                    class="bi bi-trash3-fill"
+                    viewBox="0 0 16 16"
+                  >
+                    <path
+                      d="M11 1.5v1h3.5a.5.5 0 0 1 0 1h-.538l-.853 10.66A2 2 0 0 1 11.115 16h-6.23a2 2 0 0 1-1.994-1.84L2.038 3.5H1.5a.5.5 0 0 1 0-1H5v-1A1.5 1.5 0 0 1 6.5 0h3A1.5 1.5 0 0 1 11 1.5m-5 0v1h4v-1a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5M4.5 5.029l.5 8.5a.5.5 0 1 0 .998-.06l-.5-8.5a.5.5 0 1 0-.998.06m6.53-.528a.5.5 0 0 0-.528.47l-.5 8.5a.5.5 0 0 0 .998.058l.5-8.5a.5.5 0 0 0-.47-.528M8 4.5a.5.5 0 0 0-.5.5v8.5a.5.5 0 0 0 1 0V5a.5.5 0 0 0-.5-.5"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+
+        <!-- CORRIGIDO: displayedEmployees em vez de pagedEmployees -->
+        @if (displayedEmployees.length === 0) {
+          <tr>
+            <td colspan="6" class="text-center py-5">
+              <div class="py-4">
+                <span class="fs-2 text-muted d-block mb-2">📂</span>
+                <p class="text-secondary fw-medium mb-0">
+                  Nenhum colaborador encontrado com os critérios de pesquisa.
+                </p>
+                <small class="text-muted"
+                  >Tente digitar outro nome ou limpe o filtro atual.</small
+                >
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (totalLength > 0) {
+    <div
+      class="card-footer bg-white py-3 px-4 d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3 border-top border-light-subtle"
+    >
+      <div class="text-muted small fw-medium">
+        A mostrar <b>{{ startIndex + 1 }}</b> a <b>{{ endIndex }}</b> de
+        <b>{{ totalLength }}</b> colaboradores
+      </div>
+      <div
+        class="d-flex align-items-center gap-4 flex-wrap justify-content-center"
+      >
+        <div class="d-flex align-items-center gap-2 small text-muted fw-medium">
+          <span>Linhas por página:</span>
+          <select
+            class="form-select form-select-sm border-light-subtle bg-light"
+            style="width: auto"
+            (change)="changePageSize($event)"
+          >
+            <option [value]="5">5</option>
+            <option [value]="7" selected>7</option>
+            <option [value]="10">10</option>
+            <option [value]="20">20</option>
+          </select>
+        </div>
+        <nav aria-label="Navegação de páginas">
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" [class.disabled]="currentPage === 1">
+              <button
+                class="page-link shadow-none"
+                type="button"
+                (click)="goToPage(1)"
+              >
+                &laquo;
+              </button>
+            </li>
+            <li class="page-item" [class.disabled]="currentPage === 1">
+              <button
+                class="page-link shadow-none"
+                type="button"
+                (click)="goToPage(currentPage - 1)"
+              >
+                &lsaquo;
+              </button>
+            </li>
+            <li class="page-item active">
+              <span class="page-link">{{ currentPage }}</span>
+            </li>
+            <li class="page-item" [class.disabled]="currentPage === totalPages">
+              <button
+                class="page-link shadow-none"
+                type="button"
+                (click)="goToPage(currentPage + 1)"
+              >
+                &rsaquo;
+              </button>
+            </li>
+            <li class="page-item" [class.disabled]="currentPage === totalPages">
+              <button
+                class="page-link shadow-none"
+                type="button"
+                (click)="goToPage(totalPages)"
+              >
+                &raquo;
+              </button>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  }
+</div>

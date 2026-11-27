@@ -1,0 +1,106 @@
+<div class="profile-dependents-page">
+
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>A carregar dependentes...</p>
+  </div>
+
+  <ng-container *ngIf="!loading && profile">
+
+    <header class="page-header">
+      <div class="header-title">
+        <div class="icon-wrap icon-pink">
+          <i class="fas fa-users"></i>
+        </div>
+        <div>
+          <h1>Dependentes</h1>
+          <p>{{ profile.dependents.length }} de {{ profile.maxAllowed }} dependentes registados</p>
+        </div>
+      </div>
+      <button class="btn-primary" (click)="addDependent()">
+        <i class="fas fa-plus"></i> Adicionar Dependente
+      </button>
+    </header>
+
+    <div class="capacity-bar">
+      <div class="capacity-fill" [style.width.%]="(profile.dependents.length / profile.maxAllowed) * 100"></div>
+    </div>
+
+    <div class="dependents-grid" *ngIf="profile.dependents.length > 0; else emptyState">
+      <div *ngFor="let dep of profile.dependents"
+           class="dependent-card"
+           (click)="editDependent(dep)">
+
+        <div class="dep-header">
+          <div class="dep-avatar" [class.male]="dep.gender === 'male'" [class.female]="dep.gender === 'female'">
+            <img *ngIf="dep.photoUrl" [src]="dep.photoUrl" [alt]="dep.fullName">
+            <span *ngIf="!dep.photoUrl">{{ getInitials(dep.fullName) }}</span>
+          </div>
+          <div class="dep-info">
+            <h3>{{ dep.fullName }}</h3>
+            <span class="relationship">
+              <i class="fas" [ngClass]="getRelationshipIcon(dep.relationship)"></i>
+              {{ getRelationshipLabel(dep.relationship) }}
+            </span>
+          </div>
+          <div class="dep-actions">
+            <button class="dep-btn edit" (click)="editDependent(dep); $event.stopPropagation()" aria-label="Editar">
+              <i class="fas fa-pen"></i>
+            </button>
+            <button class="dep-btn remove" (click)="removeDependent(dep, $event)" aria-label="Remover">
+              <i class="fas fa-trash-alt"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="dep-details">
+          <div class="detail-row">
+            <i class="fas fa-birthday-cake"></i>
+            <div>
+              <span class="detail-label">Nascimento</span>
+              <span class="detail-value">{{ formatDate(dep.birthDate) }} ({{ getAge(dep.birthDate) }} anos)</span>
+            </div>
+          </div>
+          <div class="detail-row">
+            <i class="fas fa-id-card"></i>
+            <div>
+              <span class="detail-label">NIF</span>
+              <span class="detail-value mono">{{ dep.nif }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dep-badges">
+          <span class="badge badge-fiscal" *ngIf="dep.fiscalDependent">
+            <i class="fas fa-file-invoice-dollar"></i> Dependente fiscal
+          </span>
+          <span class="badge badge-health" *ngIf="dep.healthInsurance">
+            <i class="fas fa-heartbeat"></i> Seguro de saúde
+          </span>
+        </div>
+
+      </div>
+    </div>
+
+    <ng-template #emptyState>
+      <div class="empty-state">
+        <i class="fas fa-users"></i>
+        <h3>Sem dependentes registados</h3>
+        <p>Pode adicionar até {{ profile.maxAllowed }} dependentes para efeitos fiscais e de benefícios.</p>
+        <button class="btn-primary" (click)="addDependent()">
+          <i class="fas fa-plus"></i> Adicionar o primeiro dependente
+        </button>
+      </div>
+    </ng-template>
+
+    <div class="info-box">
+      <i class="fas fa-info-circle"></i>
+      <div>
+        <strong>Nota sobre dependentes</strong>
+        <p>Os dependentes fiscais são considerados para cálculo de IRS. Atualize os dados sempre que houver alterações para garantir a correta retenção na fonte.</p>
+      </div>
+    </div>
+
+  </ng-container>
+
+</div>

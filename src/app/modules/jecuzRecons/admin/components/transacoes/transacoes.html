@@ -1,0 +1,139 @@
+<div class="transactions-root">
+  <div class="header">
+    <h2>Transações — Reconciliação</h2>
+
+    <div class="filters">
+      <select [(ngModel)]="filterStatus">
+        <option value="todos">Todos</option>
+        <option value="conciliado">Conciliados</option>
+        <option value="pendente">Pendentes</option>
+        <option value="discrepância">Discrepância</option>
+      </select>
+
+      <input placeholder="Pesquisar..." [(ngModel)]="searchQuery" />
+      <button class="btn primary" (click)="clearSelections()">
+        Limpar seleção
+      </button>
+    </div>
+  </div>
+
+  <div class="tables">
+    <!-- INTERNAS -->
+    <div class="table-container">
+      <h3>Interno</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Selecionar</th>
+            <th>ID</th>
+            <th>Data</th>
+            <th>Descrição</th>
+            <th>Referência</th>
+            <th>Valor</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (tx of filteredInternal; track tx) {
+            <tr [class.selected]="selectedInternal.includes(tx)">
+              <td>
+                @if (tx.status === "pendente") {
+                  <input
+                    type="checkbox"
+                    (change)="toggleInternal(tx)"
+                    [checked]="selectedInternal.includes(tx)"
+                  />
+                }
+              </td>
+              <td>{{ tx.id }}</td>
+              <td>{{ tx.transaction_date }}</td>
+              <td>{{ tx.description }}</td>
+              <td>{{ tx.internal_reference }}</td>
+              <td [class.negative]="tx.amount < 0">
+                {{ tx.amount | number: "1.2-2" }} AOA
+              </td>
+              <td [ngClass]="tx.status">{{ tx.status }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- BANCÁRIAS -->
+    <div class="table-container">
+      <h3>Bancário</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Selecionar</th>
+            <th>ID</th>
+            <th>Data</th>
+            <th>Descrição</th>
+            <th>Referência</th>
+            <th>Valor</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (tx of filteredBank; track tx) {
+            <tr [class.selected]="selectedBank.includes(tx)">
+              <td>
+                @if (tx.status === "pendente") {
+                  <input
+                    type="checkbox"
+                    (change)="toggleBank(tx)"
+                    [checked]="selectedBank.includes(tx)"
+                  />
+                }
+              </td>
+              <td>{{ tx.id }}</td>
+              <td>{{ tx.transaction_date }}</td>
+              <td>{{ tx.description }}</td>
+              <td>{{ tx.external_reference }}</td>
+              <td [class.negative]="tx.amount < 0">
+                {{ tx.amount | number: "1.2-2" }} {{ tx.currency }}
+              </td>
+              <td [ngClass]="tx.status">{{ tx.status }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="summary">
+    <div class="balances">
+      <div>
+        Saldo Interno:
+        <strong>{{ internalBalance | number: "1.2-2" }} AOA</strong>
+      </div>
+      <div>
+        Saldo Bancário: <strong>{{ bankBalance | number: "1.2-2" }} AOA</strong>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" (click)="reconcileSelected()">
+        Conciliar
+      </button>
+      <button class="btn ghost" (click)="showRejectReason = true">
+        Rejeitar
+      </button>
+    </div>
+  </div>
+
+  @if (showRejectReason) {
+    <div class="reject-reason-box">
+      <textarea
+        [(ngModel)]="rejectReason"
+        placeholder="Digite o motivo da rejeição..."
+      ></textarea>
+      <div class="reject-buttons">
+        <button class="btn primary" (click)="confirmReject()">Confirmar</button>
+        <button class="btn ghost" (click)="cancelReject()">Cancelar</button>
+      </div>
+    </div>
+  }
+</div>

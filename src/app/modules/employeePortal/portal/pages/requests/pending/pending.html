@@ -1,0 +1,87 @@
+<div class="page">
+  <div *ngIf="toast" class="toast" [class.toast-success]="toast.type === 'success'" [class.toast-error]="toast.type === 'error'">
+    <i class="fas" [ngClass]="toast.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'"></i>
+    <span>{{ toast.message }}</span>
+  </div>
+
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-orange"><i class="fas fa-hourglass-half"></i></div>
+      <div><h1>Pedidos Pendentes</h1><p>Aguardando aprovação · {{ requests.length }} pedidos</p></div>
+    </div>
+    <a routerLink="/portal/requests/new" class="btn-primary"><i class="fas fa-plus"></i> Novo Pedido</a>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <ng-container *ngIf="!loading">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon i-red"><i class="fas fa-exclamation-triangle"></i></div>
+        <div><span class="stat-value">{{ countByPriority('urgent') }}</span><span class="stat-label">Urgentes</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-orange"><i class="fas fa-arrow-up"></i></div>
+        <div><span class="stat-value">{{ countByPriority('high') }}</span><span class="stat-label">Prioridade alta</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-blue"><i class="fas fa-equals"></i></div>
+        <div><span class="stat-value">{{ countByPriority('medium') }}</span><span class="stat-label">Prioridade média</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-green"><i class="fas fa-arrow-down"></i></div>
+        <div><span class="stat-value">{{ countByPriority('low') }}</span><span class="stat-label">Prioridade baixa</span></div>
+      </div>
+    </div>
+
+    <div class="chips-bar">
+      <button class="chip" [class.active]="activePriority === 'all'" (click)="setPriority('all')">Todas <span class="chip-count">{{ requests.length }}</span></button>
+      <button class="chip" [class.active]="activePriority === 'urgent'" (click)="setPriority('urgent')">Urgentes <span class="chip-count">{{ countByPriority('urgent') }}</span></button>
+      <button class="chip" [class.active]="activePriority === 'high'" (click)="setPriority('high')">Alta <span class="chip-count">{{ countByPriority('high') }}</span></button>
+      <button class="chip" [class.active]="activePriority === 'medium'" (click)="setPriority('medium')">Média <span class="chip-count">{{ countByPriority('medium') }}</span></button>
+      <button class="chip" [class.active]="activePriority === 'low'" (click)="setPriority('low')">Baixa <span class="chip-count">{{ countByPriority('low') }}</span></button>
+    </div>
+
+    <div class="pending-list">
+      <div *ngFor="let r of filtered" class="pending-card priority-{{ r.priority }}" [class]="getUrgencyClass(r)">
+        <div class="urgency-bar"></div>
+
+        <div class="pending-icon type-{{ r.type }}"><i class="fas" [ngClass]="getTypeIcon(r.type)"></i></div>
+
+        <div class="pending-body">
+          <div class="pending-top">
+            <span class="pending-ref">{{ r.reference }}</span>
+            <span class="priority-pill {{ r.priority }}">{{ getPriorityLabel(r.priority) }}</span>
+          </div>
+          <h3>{{ r.title }}</h3>
+          <p class="pending-desc">{{ r.description }}</p>
+          <div class="pending-meta">
+            <span><i class="fas fa-tag"></i> {{ getTypeLabel(r.type) }}</span>
+            <span><i class="fas fa-user-tie"></i> {{ r.assignedTo || 'Aguarda atribuição' }}</span>
+            <span><i class="fas fa-calendar-plus"></i> Submetido há {{ getDaysSinceCreated(r.createdAt) }} dias</span>
+          </div>
+        </div>
+
+        <div class="pending-sla" *ngIf="r.dueDate">
+          <span class="sla-label">Prazo</span>
+          <span class="sla-days" [class.overdue]="getDaysLeft(r.dueDate) < 0" [class.critical]="getDaysLeft(r.dueDate) >= 0 && getDaysLeft(r.dueDate) <= 2">
+            <i class="fas" [ngClass]="getDaysLeft(r.dueDate) < 0 ? 'fa-exclamation-circle' : 'fa-clock'"></i>
+            <span *ngIf="getDaysLeft(r.dueDate) >= 0">{{ getDaysLeft(r.dueDate) }} dias</span>
+            <span *ngIf="getDaysLeft(r.dueDate) < 0">{{ -getDaysLeft(r.dueDate) }} dias atraso</span>
+          </span>
+          <span class="sla-date">{{ formatDate(r.dueDate) }}</span>
+        </div>
+
+        <div class="pending-actions">
+          <button class="btn-cancel-sm" (click)="cancelRequest(r)"><i class="fas fa-times"></i></button>
+        </div>
+      </div>
+
+      <div *ngIf="filtered.length === 0" class="empty-state">
+        <i class="fas fa-check-circle"></i>
+        <h3>Sem pedidos pendentes</h3>
+        <p>Não tem pedidos aguardando aprovação nesta categoria.</p>
+      </div>
+    </div>
+  </ng-container>
+</div>

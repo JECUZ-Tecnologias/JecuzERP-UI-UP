@@ -1,0 +1,196 @@
+<div class="container-fluid py-3">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <button
+      routerLink="/hcm/configuracoes/tabela-irt"
+      class="btn btn-light btn-sm border shadow-sm"
+    >
+      <i class="bi bi-arrow-left"></i> Voltar
+    </button>
+    <div>
+      <h5 class="fw-bold mb-0">
+        {{ isEditMode ? "Editar Escalão IRT" : "Novo Escalão IRT" }}
+      </h5>
+      <p class="text-muted small mb-0">
+        {{
+          isEditMode
+            ? "Atualize as informações do escalão de IRT"
+            : "Registe as informações básicas do novo escalão de IRT"
+        }}
+      </p>
+    </div>
+  </div>
+
+  @if (errorMessage) {
+    <div
+      class="alert alert-danger d-flex align-items-center small py-2"
+      role="alert"
+    >
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      <div>{{ errorMessage }}</div>
+    </div>
+  }
+
+  <div class="card shadow-sm border">
+    <div class="card-body p-4">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold text-secondary"
+              >Escalão <span class="text-danger">*</span></label
+            >
+            <input
+              type="text"
+              class="form-control form-control-sm text-uppercase fw-mono"
+              placeholder="Ex: ESCALÃO I"
+              formControlName="scale"
+              [class.is-invalid]="isInvalid('scale')"
+            />
+            @if (isInvalid("scale")) {
+              <div class="invalid-feedback small">O escalão é obrigatório.</div>
+            }
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold text-secondary"
+              >De (Início) <span class="text-danger">*</span></label
+            >
+            <input
+              type="number"
+              step="0.01"
+              class="form-control form-control-sm"
+              placeholder="0.00"
+              formControlName="beginFrom"
+              [class.is-invalid]="isInvalid('beginFrom')"
+            />
+            @if (isInvalid("beginFrom")) {
+              <div class="invalid-feedback small">
+                O valor inicial é obrigatório.
+              </div>
+            }
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold text-secondary"
+              >Até (Fim) <span class="text-danger">*</span></label
+            >
+            <input
+              type="number"
+              step="0.01"
+              class="form-control form-control-sm"
+              placeholder="0.00"
+              formControlName="endTo"
+              [class.is-invalid]="isInvalid('endTo')"
+            />
+            @if (isInvalid("endTo")) {
+              <div class="invalid-feedback small">
+                O valor final é obrigatório.
+              </div>
+            }
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold text-secondary"
+              >Parcela Fixa <span class="text-danger">*</span></label
+            >
+            <input
+              type="number"
+              step="0.01"
+              class="form-control form-control-sm"
+              placeholder="0.00"
+              formControlName="fixedInstallment"
+              [class.is-invalid]="isInvalid('fixedInstallment')"
+            />
+            @if (isInvalid("fixedInstallment")) {
+              <div class="invalid-feedback small">
+                A parcela fixa é obrigatória.
+              </div>
+            }
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold text-secondary"
+              >Taxa Percentual (%) <span class="text-danger">*</span></label
+            >
+            <input
+              type="number"
+              step="0.01"
+              class="form-control form-control-sm"
+              placeholder="0.00"
+              formControlName="percentageRate"
+              [class.is-invalid]="isInvalid('percentageRate')"
+            />
+            @if (isInvalid("percentageRate")) {
+              <div class="invalid-feedback small">
+                A taxa percentual é obrigatória.
+              </div>
+            }
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold text-secondary"
+              >Excesso de <span class="text-danger">*</span></label
+            >
+            <input
+              type="number"
+              step="0.01"
+              class="form-control form-control-sm"
+              placeholder="0.00"
+              formControlName="excessOf"
+              [class.is-invalid]="isInvalid('excessOf')"
+            />
+            @if (isInvalid("excessOf")) {
+              <div class="invalid-feedback small">
+                O campo excesso de é obrigatório.
+              </div>
+            }
+          </div>
+
+          <div class="col-md-12">
+            <label class="form-label small fw-semibold text-secondary"
+              >País <span class="text-danger">*</span></label
+            >
+            <select
+              class="form-select form-select-sm"
+              formControlName="countryId"
+              [class.is-invalid]="isInvalid('countryId')"
+            >
+              <option value="" disabled selected>Selecione o País...</option>
+              <option value="9007199254740991">Angola</option>
+            </select>
+            @if (isInvalid("countryId")) {
+              <div class="invalid-feedback small">
+                A seleção do país é obrigatória.
+              </div>
+            }
+          </div>
+        </div>
+
+        <hr class="text-muted my-4" />
+
+        <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+          <button
+            type="button"
+            routerLink="/hcm/configuracoes/tabela-irt"
+            class="btn btn-light btn-sm border"
+            [disabled]="isSubmitting"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary btn-sm d-flex align-items-center gap-2 shadow-sm"
+            [disabled]="isSubmitting"
+          >
+            @if (isSubmitting) {
+              <div class="spinner-border spinner-border-sm" role="status"></div>
+              A guardar...
+            } @else {
+              <i class="bi bi-check-lg"></i>
+              {{ isEditMode ? "Atualizar Alterações" : "Guardar Escalão IRT" }}
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

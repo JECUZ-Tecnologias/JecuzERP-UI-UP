@@ -1,0 +1,67 @@
+<div class="page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-blue"><i class="fas fa-calendar-alt"></i></div>
+      <div><h1>Calendário de Férias</h1><p>Visualize as suas férias, da equipa e feriados</p></div>
+    </div>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <ng-container *ngIf="!loading">
+    <div class="calendar-card">
+      <div class="calendar-header">
+        <button class="nav-btn" (click)="prevMonth()"><i class="fas fa-chevron-left"></i></button>
+        <div class="month-label">{{ monthLabel }}</div>
+        <button class="nav-btn" (click)="nextMonth()"><i class="fas fa-chevron-right"></i></button>
+        <button class="today-btn" (click)="today()">Hoje</button>
+      </div>
+
+      <div class="legend">
+        <div class="legend-item"><span class="legend-dot own"></span> Minhas férias</div>
+        <div class="legend-item"><span class="legend-dot team"></span> Equipa</div>
+        <div class="legend-item"><span class="legend-dot holiday"></span> Feriado</div>
+      </div>
+
+      <div class="weekdays">
+        <div *ngFor="let w of weekDays" class="weekday">{{ w }}</div>
+      </div>
+
+      <div class="calendar-grid">
+        <div *ngFor="let d of days"
+             class="day-cell"
+             [class.other-month]="!d.isCurrentMonth"
+             [class.today]="d.isToday"
+             [class.weekend]="d.isWeekend"
+             [class.holiday]="d.holiday"
+             [class.my-vacation]="d.isMyVacation"
+             [class.team-vacation]="d.isTeamVacation">
+          <span class="day-num">{{ d.day }}</span>
+          <div class="day-indicators" *ngIf="d.isCurrentMonth">
+            <span class="ind-dot own" *ngIf="d.isMyVacation"></span>
+            <span class="ind-dot team" *ngIf="d.isTeamVacation"></span>
+            <span class="ind-dot holiday" *ngIf="d.holiday"></span>
+          </div>
+          <div class="day-tooltip" *ngIf="d.holiday">{{ d.holiday.name }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feriados do mês -->
+    <div class="holidays-card" *ngIf="holidays.length">
+      <h3><i class="fas fa-star"></i> Feriados Próximos</h3>
+      <div class="holidays-list">
+        <div *ngFor="let h of holidays" class="holiday-item">
+          <div class="holiday-date">
+            <span class="hd-day">{{ h.date.getDate() }}</span>
+            <span class="hd-month">{{ h.date.toLocaleDateString('pt-PT', { month: 'short' }) }}</span>
+          </div>
+          <div class="holiday-info">
+            <span class="holiday-name">{{ h.name }}</span>
+            <span class="holiday-type">{{ getHolidayTypeLabel(h.type) }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

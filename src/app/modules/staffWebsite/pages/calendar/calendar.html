@@ -1,0 +1,15 @@
+﻿<div class="calendar-page">
+  <h1 class="page-title">Calendário de Eventos</h1>
+  <div class="calendar-container">
+    <h2>{{ monthLabel }}</h2>
+    <div class="calendar-grid">
+      <div class="calendar-header" *ngFor="let day of ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb']">{{ day }}</div>
+      <div *ngFor="let dayInfo of calendarDays" class="calendar-cell" [class.has-event]="dayInfo.hasEvent">
+        <span class="day-number" *ngIf="dayInfo.day > 0">{{ dayInfo.day }}</span>
+        <div *ngIf="dayInfo.hasEvent && dayInfo.day > 0" class="event-indicator">
+          <span class="event-title">{{ dayInfo.eventTitle }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

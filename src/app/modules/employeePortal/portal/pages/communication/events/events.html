@@ -1,0 +1,157 @@
+<div class="page">
+
+  <div *ngIf="toast" class="toast" [class.toast-success]="toast.type === 'success'">
+    <i class="fas fa-check-circle"></i>
+    <span>{{ toast.message }}</span>
+  </div>
+
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-orange"><i class="fas fa-calendar-check"></i></div>
+      <div><h1>Eventos</h1><p>Reuniões, formações e celebrações da empresa</p></div>
+    </div>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar eventos...</p></div>
+
+  <ng-container *ngIf="!loading">
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon i-blue"><i class="fas fa-calendar-day"></i></div>
+        <div><span class="stat-value">{{ upcomingCount }}</span><span class="stat-label">Próximos</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-green"><i class="fas fa-check-circle"></i></div>
+        <div><span class="stat-value">{{ registeredCount }}</span><span class="stat-label">Inscritos</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-orange"><i class="fas fa-history"></i></div>
+        <div><span class="stat-value">{{ pastCount }}</span><span class="stat-label">Passados</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon i-purple"><i class="fas fa-calendar-alt"></i></div>
+        <div><span class="stat-value">{{ events.length }}</span><span class="stat-label">Total</span></div>
+      </div>
+    </div>
+
+    <!-- Tabs + Search -->
+    <div class="toolbar-row">
+      <div class="time-tabs">
+        <button [class.active]="activeFilter === 'upcoming'" (click)="setTimeFilter('upcoming')" type="button">
+          <i class="fas fa-clock"></i> Próximos
+        </button>
+        <button [class.active]="activeFilter === 'past'" (click)="setTimeFilter('past')" type="button">
+          <i class="fas fa-history"></i> Passados
+        </button>
+        <button [class.active]="activeFilter === 'all'" (click)="setTimeFilter('all')" type="button">
+          <i class="fas fa-calendar"></i> Todos
+        </button>
+      </div>
+      <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Pesquisar eventos..." [(ngModel)]="searchTerm" (input)="onSearch()">
+      </div>
+    </div>
+
+    <!-- Type filter -->
+    <div class="chips-bar">
+      <button *ngFor="let t of types" class="chip" [class.active]="typeFilter === t.key" (click)="setTypeFilter(t.key)" type="button">
+        <i class="fas" [ngClass]="t.icon"></i> {{ t.label }}
+        <span class="chip-count" *ngIf="t.key !== 'all'">{{ countByType(t.key) }}</span>
+      </button>
+    </div>
+
+    <!-- Lista de eventos -->
+    <div class="events-list">
+      <div *ngFor="let e of filtered" class="event-card type-{{ e.type }}" [class.past]="e.status === 'past'">
+        <!-- Data do evento -->
+        <div class="event-date-block">
+          <div class="date-day">{{ e.startDate | date:'dd' }}</div>
+          <div class="date-month">{{ getMonthAbbr(e.startDate) }}</div>
+          <div class="date-year">{{ e.startDate | date:'yyyy' }}</div>
+          <div class="date-status" *ngIf="e.status === 'upcoming'">
+            <span *ngIf="getDaysUntil(e.startDate) === 0">Hoje</span>
+            <span *ngIf="getDaysUntil(e.startDate) === 1">Amanhã</span>
+            <span *ngIf="getDaysUntil(e.startDate) > 1">Em {{ getDaysUntil(e.startDate) }} dias</span>
+          </div>
+          <div class="date-status past" *ngIf="e.status === 'past'">Concluído</div>
+        </div>
+
+        <!-- Imagem do evento -->
+        <div class="event-image" [style.background-image]="'url(' + (e.imageUrl || '') + ')'">
+          <div class="image-overlay"></div>
+          <span class="event-type-badge" [style.background]="getTypeColor(e.type)">
+            <i class="fas" [ngClass]="getTypeIcon(e.type)"></i> {{ getTypeLabel(e.type) }}
+          </span>
+        </div>
+
+        <!-- Body -->
+        <div class="event-body">
+          <h3 class="event-title">{{ e.title }}</h3>
+          <p class="event-desc">{{ e.description }}</p>
+
+          <div class="event-info-grid">
+            <div class="info-item">
+              <i class="fas fa-clock"></i>
+              <div>
+                <span class="info-label">Quando</span>
+                <span class="info-value">{{ formatDateRange(e.startDate, e.endDate) }}</span>
+              </div>
+            </div>
+            <div class="info-item">
+              <i class="fas fa-map-marker-alt"></i>
+              <div>
+                <span class="info-label">Local</span>
+                <span class="info-value">{{ e.location }}</span>
+              </div>
+            </div>
+            <div class="info-item">
+              <i class="fas fa-user-tie"></i>
+              <div>
+                <span class="info-label">Organizado por</span>
+                <span class="info-value">{{ e.organizer }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ocupação -->
+          <div class="occupancy" *ngIf="e.maxAttendees">
+            <div class="occ-header">
+              <span class="occ-label">Inscritos</span>
+              <span class="occ-value" [style.color]="getOccupancyColor(e)">{{ e.attendeesCount }} / {{ e.maxAttendees }}</span>
+            </div>
+            <div class="occ-bar">
+              <div class="occ-fill" [style.width.%]="getOccupancyPercent(e)" [style.background]="getOccupancyColor(e)"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ações -->
+        <div class="event-actions">
+          <span class="registered-badge" *ngIf="e.isRegistered">
+            <i class="fas fa-check-circle"></i> Inscrito
+          </span>
+          <button class="btn-register"
+                  *ngIf="!e.isRegistered && e.status === 'upcoming'"
+                  (click)="register(e)"
+                  type="button">
+            <i class="fas fa-plus"></i> Inscrever
+          </button>
+          <button class="btn-unregister"
+                  *ngIf="e.isRegistered && e.status === 'upcoming'"
+                  (click)="unregister(e)"
+                  type="button">
+            <i class="fas fa-times"></i> Cancelar
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="filtered.length === 0" class="empty-state">
+        <i class="fas fa-calendar-check"></i>
+        <h3>Sem eventos</h3>
+        <p>Não existem eventos nesta categoria.</p>
+      </div>
+    </div>
+  </ng-container>
+</div>

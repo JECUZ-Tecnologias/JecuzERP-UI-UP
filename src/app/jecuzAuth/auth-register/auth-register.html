@@ -1,0 +1,587 @@
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-9 col-xl-8">
+      <!-- Cabeçalho -->
+      <div class="d-flex align-items-center justify-content-between mb-4">
+        <div class="d-flex align-items-center gap-3">
+          <button
+            routerLink="/auth/login"
+            class="btn btn-light btn-sm border shadow-sm"
+          >
+            <i class="bi bi-arrow-left"></i> Voltar ao Login
+          </button>
+          <div>
+            <h5 class="fw-bold mb-0">Novo Registo de Organização</h5>
+            <p class="text-muted small mb-0">
+              Passo {{ currentStep }} de 3 - Preencha as informações necessárias
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Indicador Visual de Passos -->
+      <div
+        class="row bs-wizard border-bottom pb-3 mb-4"
+        style="border-bottom: 1px solid #dee2e6"
+      >
+        <div
+          class="col-4 text-center bs-wizard-step"
+          [class.active]="currentStep === 1"
+          [class.complete]="currentStep > 1"
+        >
+          <div class="text-xs fw-bold text-uppercase text-secondary mb-1">
+            Passo 1
+          </div>
+          <div class="progress" style="height: 4px">
+            <div
+              class="progress-bar"
+              [style.width.%]="currentStep >= 1 ? 100 : 0"
+            ></div>
+          </div>
+          <span
+            class="badge rounded-pill mt-2"
+            [class.bg-primary]="currentStep >= 1"
+            [class.bg-secondary]="currentStep < 1"
+            >1. Utilizador</span
+          >
+        </div>
+        <div
+          class="col-4 text-center bs-wizard-step"
+          [class.active]="currentStep === 2"
+          [class.complete]="currentStep > 2"
+        >
+          <div class="text-xs fw-bold text-uppercase text-secondary mb-1">
+            Passo 2
+          </div>
+          <div class="progress" style="height: 4px">
+            <div
+              class="progress-bar"
+              [style.width.%]="currentStep >= 2 ? 100 : 0"
+            ></div>
+          </div>
+          <span
+            class="badge rounded-pill mt-2"
+            [class.bg-primary]="currentStep >= 2"
+            [class.bg-secondary]="currentStep < 2"
+            >2. Empresa</span
+          >
+        </div>
+        <div
+          class="col-4 text-center bs-wizard-step"
+          [class.active]="currentStep === 3"
+        >
+          <div class="text-xs fw-bold text-uppercase text-secondary mb-1">
+            Passo 3
+          </div>
+          <div class="progress" style="height: 4px">
+            <div
+              class="progress-bar"
+              [style.width.%]="currentStep >= 3 ? 100 : 0"
+            ></div>
+          </div>
+          <span
+            class="badge rounded-pill mt-2"
+            [class.bg-primary]="currentStep >= 3"
+            [class.bg-secondary]="currentStep < 3"
+            >3. Endereço</span
+          >
+        </div>
+      </div>
+
+      @if (errorMessage) {
+        <div
+          class="alert alert-danger d-flex align-items-center small py-2"
+          role="alert"
+        >
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>
+          <div>{{ errorMessage }}</div>
+        </div>
+      }
+
+      @if (successMessage) {
+        <div
+          class="alert alert-success d-flex align-items-center small py-2"
+          role="alert"
+        >
+          <i class="bi bi-check-circle-fill me-2"></i>
+          <div>{{ successMessage }}</div>
+        </div>
+      }
+
+      <div class="card shadow-sm border">
+        <div class="card-body p-4">
+          <form [formGroup]="form" (ngSubmit)="onSubmit()">
+            <!-- ETAPA 1: Dados do Utilizador -->
+            @if (currentStep === 1) {
+              <div>
+                <h6 class="fw-bold text-primary mb-3">
+                  <i class="bi bi-person-fill me-1"></i> Dados do Administrador
+                  / Utilizador
+                </h6>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-secondary"
+                      >Nome <span class="text-danger">*</span></label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="Primeiro nome"
+                      formControlName="firstName"
+                      [class.is-invalid]="isInvalid('firstName')"
+                    />
+                    @if (isInvalid("firstName")) {
+                      <div class="invalid-feedback small">
+                        O nome é obrigatório.
+                      </div>
+                    }
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-secondary"
+                      >Apelido <span class="text-danger">*</span></label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="Último nome"
+                      formControlName="lastName"
+                      [class.is-invalid]="isInvalid('lastName')"
+                    />
+                    @if (isInvalid("lastName")) {
+                      <div class="invalid-feedback small">
+                        O apelido é obrigatório.
+                      </div>
+                    }
+                  </div>
+
+                  <div class="col-12">
+                    <label class="form-label small fw-semibold text-secondary"
+                      >E-mail <span class="text-danger">*</span></label
+                    >
+                    <input
+                      type="email"
+                      class="form-control form-control-sm"
+                      placeholder="exemplo@dominio.com"
+                      formControlName="email"
+                      [class.is-invalid]="isInvalid('email')"
+                    />
+                    @if (isInvalid("email")) {
+                      <div class="invalid-feedback small">
+                        Insira um e-mail válido.
+                      </div>
+                    }
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-secondary"
+                      >Nome de Utilizador (Username)
+                      <span class="text-danger">*</span></label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="Ex: 20FjFJwbvwa"
+                      formControlName="userName"
+                      [class.is-invalid]="isInvalid('userName')"
+                    />
+                    @if (isInvalid("userName")) {
+                      <div class="invalid-feedback small">
+                        O username é obrigatório (mín. 4 caracteres).
+                      </div>
+                    }
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-secondary"
+                      >Palavra-passe (Password)
+                      <span class="text-danger">*</span></label
+                    >
+                    <div class="input-group input-group-sm">
+                      <input
+                        [type]="showPassword ? 'text' : 'password'"
+                        class="form-control form-control-sm"
+                        placeholder="Mínimo de 8 caracteres"
+                        formControlName="password"
+                        [class.is-invalid]="isInvalid('password')"
+                      />
+                      <button
+                        type="button"
+                        class="btn btn-outline-secondary border shadow-none"
+                        (click)="togglePasswordVisibility()"
+                        tabindex="-1"
+                      >
+                        <i
+                          class="bi"
+                          [class.bi-eye-fill]="!showPassword"
+                          [class.bi-eye-slash-fill]="showPassword"
+                        ></i>
+                      </button>
+                    </div>
+                    @if (isInvalid("password")) {
+                      <div class="invalid-feedback small d-block">
+                        A password é obrigatória (mín. 8 caracteres).
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+
+            <!-- ETAPA 2: Dados da Empresa -->
+            @if (currentStep === 2) {
+              <div>
+                <h6 class="fw-bold text-primary mb-3">
+                  <i class="bi bi-building-fill me-1"></i> Dados da Empresa /
+                  Organização
+                </h6>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-secondary"
+                      >Nome da Empresa <span class="text-danger">*</span></label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="Ex: Jecuz"
+                      formControlName="companyName"
+                      [class.is-invalid]="isInvalid('companyName')"
+                    />
+                    @if (isInvalid("companyName")) {
+                      <div class="invalid-feedback small">
+                        O nome da empresa é obrigatório.
+                      </div>
+                    }
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-secondary"
+                      >Sigla / Acrónimo
+                      <span class="text-danger">*</span></label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="Ex: JZ"
+                      formControlName="companyAcronym"
+                      [class.is-invalid]="isInvalid('companyAcronym')"
+                    />
+                    @if (isInvalid("companyAcronym")) {
+                      <div class="invalid-feedback small">
+                        O acrónimo é obrigatório.
+                      </div>
+                    }
+                  </div>
+
+                  <div class="col-12">
+                    <label class="form-label small fw-semibold text-secondary"
+                      >Nome Completo da Empresa
+                      <span class="text-danger">*</span></label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="Ex: Jecuz Lda"
+                      formControlName="companyFullName"
+                      [class.is-invalid]="isInvalid('companyFullName')"
+                    />
+                    @if (isInvalid("companyFullName")) {
+                      <div class="invalid-feedback small">
+                        O nome completo é obrigatório.
+                      </div>
+                    }
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-secondary"
+                      >NIF (Tax ID) <span class="text-danger">*</span></label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="Número de Identificação Fiscal"
+                      formControlName="taxIdNumber"
+                      [class.is-invalid]="isInvalid('taxIdNumber')"
+                    />
+                    @if (isInvalid("taxIdNumber")) {
+                      <div class="invalid-feedback small">
+                        O NIF é obrigatório.
+                      </div>
+                    }
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-secondary"
+                      >Telemóvel (Mobile)
+                      <span class="text-danger">*</span></label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="+244..."
+                      formControlName="mobileNumber"
+                      [class.is-invalid]="isInvalid('mobileNumber')"
+                    />
+                    @if (isInvalid("mobileNumber")) {
+                      <div class="invalid-feedback small">
+                        O telemóvel é obrigatório.
+                      </div>
+                    }
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-secondary"
+                      >Telefone Fixo</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="Opcional"
+                      formControlName="phoneNumber"
+                    />
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-secondary"
+                      >Website</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="https://..."
+                      formControlName="website"
+                    />
+                  </div>
+                </div>
+              </div>
+            }
+
+            <!-- ETAPA 3: Endereço e Localização -->
+            @if (currentStep === 3) {
+              <div>
+                <h6 class="fw-bold text-primary mb-3">
+                  <i class="bi bi-geo-alt-fill me-1"></i> Endereço e Localização
+                </h6>
+                <div class="row g-3">
+                  <div class="col-md-9">
+                    <label class="form-label small fw-semibold text-secondary"
+                      >Morada (Address Line)
+                      <span class="text-danger">*</span></label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="Rua, Avenida..."
+                      formControlName="addressLine"
+                      [class.is-invalid]="isInvalid('addressLine')"
+                    />
+                    @if (isInvalid("addressLine")) {
+                      <div class="invalid-feedback small">
+                        A morada é obrigatória.
+                      </div>
+                    }
+                  </div>
+
+                  <div class="col-md-3">
+                    <label class="form-label small fw-semibold text-secondary"
+                      >Número <span class="text-danger">*</span></label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="Nº"
+                      formControlName="addressNumber"
+                      [class.is-invalid]="isInvalid('addressNumber')"
+                    />
+                    @if (isInvalid("addressNumber")) {
+                      <div class="invalid-feedback small">
+                        O número é obrigatório.
+                      </div>
+                    }
+                  </div>
+
+                  <div class="col-12">
+                    <label class="form-label small fw-semibold text-secondary"
+                      >Complemento</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="Andar, Bloco..."
+                      formControlName="addressComplement"
+                    />
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-secondary"
+                      >Bairro / Zona <span class="text-danger">*</span></label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="Bairro"
+                      formControlName="neighborhood"
+                      [class.is-invalid]="isInvalid('neighborhood')"
+                    />
+                    @if (isInvalid("neighborhood")) {
+                      <div class="invalid-feedback small">
+                        O bairro é obrigatório.
+                      </div>
+                    }
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-secondary"
+                      >Cidade <span class="text-danger">*</span></label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="Cidade"
+                      formControlName="city"
+                      [class.is-invalid]="isInvalid('city')"
+                    />
+                    @if (isInvalid("city")) {
+                      <div class="invalid-feedback small">
+                        A cidade é obrigatória.
+                      </div>
+                    }
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-secondary"
+                      >Província / Estado
+                      <span class="text-danger">*</span></label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="Província"
+                      formControlName="state"
+                      [class.is-invalid]="isInvalid('state')"
+                    />
+                    @if (isInvalid("state")) {
+                      <div class="invalid-feedback small">
+                        A província é obrigatória.
+                      </div>
+                    }
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-secondary"
+                      >País <span class="text-danger">*</span></label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="País"
+                      formControlName="country"
+                      [class.is-invalid]="isInvalid('country')"
+                    />
+                    @if (isInvalid("country")) {
+                      <div class="invalid-feedback small">
+                        O país é obrigatório.
+                      </div>
+                    }
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-secondary"
+                      >Código Postal <span class="text-danger">*</span></label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="Postal Code"
+                      formControlName="postalCode"
+                      [class.is-invalid]="isInvalid('postalCode')"
+                    />
+                    @if (isInvalid("postalCode")) {
+                      <div class="invalid-feedback small">
+                        O código postal é obrigatório.
+                      </div>
+                    }
+                  </div>
+
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-secondary"
+                      >Código do País (Country Code)
+                      <span class="text-danger">*</span></label
+                    >
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      placeholder="Ex: AO"
+                      formControlName="countryCode"
+                      [class.is-invalid]="isInvalid('countryCode')"
+                    />
+                    @if (isInvalid("countryCode")) {
+                      <div class="invalid-feedback small">
+                        O código do país é obrigatório.
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+
+            <hr class="text-muted my-4" />
+
+            <!-- Botões de Navegação -->
+            <div class="d-flex justify-content-between">
+              @if (currentStep > 1) {
+                <button
+                  type="button"
+                  class="btn btn-light btn-sm border"
+                  (click)="prevStep()"
+                  [disabled]="isSubmitting"
+                >
+                  <i class="bi bi-arrow-left"></i> Anterior
+                </button>
+              } @else {
+                <div></div>
+              }
+
+              <div class="d-flex gap-2">
+                @if (currentStep < 3) {
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm px-4 d-flex align-items-center gap-1 shadow-sm"
+                    (click)="nextStep()"
+                  >
+                    Seguinte <i class="bi bi-arrow-right"></i>
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    routerLink="/auth/login"
+                    class="btn btn-light btn-sm border"
+                    [disabled]="isSubmitting"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    class="btn btn-primary btn-sm px-4 d-flex align-items-center gap-2 shadow-sm"
+                    [disabled]="isSubmitting"
+                  >
+                    @if (isSubmitting) {
+                      <div
+                        class="spinner-border spinner-border-sm"
+                        role="status"
+                      ></div>
+                      A registar...
+                    } @else {
+                      <i class="bi bi-check-lg"></i>
+                      Efetuar Registo
+                    }
+                  </button>
+                }
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

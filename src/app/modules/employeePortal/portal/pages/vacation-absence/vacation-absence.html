@@ -1,0 +1,70 @@
+<div class="page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-pink"><i class="fas fa-file-medical-alt"></i></div>
+      <div><h1>Licenças</h1><p>Histórico de licenças e ausências justificadas</p></div>
+    </div>
+    <a routerLink="/portal/attendance/request-absence" class="btn-primary"><i class="fas fa-plus"></i> Nova Licença</a>
+  </header>
+
+  <!-- Stats cards por tipo -->
+  <div class="type-stats">
+    <div *ngFor="let t of leaveTypes" class="type-stat" [style.--t-color]="t.color" [class.active]="activeFilter === t.key" (click)="setFilter(t.key)">
+      <div class="ts-icon"><i class="fas" [ngClass]="t.icon"></i></div>
+      <div class="ts-info">
+        <span class="ts-count">{{ countByType(t.key) }}</span>
+        <span class="ts-label">{{ t.label }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls-bar">
+    <div class="status-chips">
+      <button class="chip" [class.active]="activeFilter === 'all'" (click)="setFilter('all')">Todas <span class="chip-count">{{ leaves.length }}</span></button>
+      <span class="total-days"><i class="fas fa-calendar"></i> {{ getTotalDays() }} dias no total</span>
+    </div>
+    <div class="view-toggle">
+      <button [class.active]="viewMode === 'list'" (click)="setView('list')"><i class="fas fa-list"></i></button>
+      <button [class.active]="viewMode === 'grid'" (click)="setView('grid')"><i class="fas fa-th-large"></i></button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <ng-container *ngIf="!loading">
+    <div *ngIf="viewMode === 'list'" class="l-list">
+      <div *ngFor="let l of filtered" class="l-row status-{{ l.status }}">
+        <div class="row-icon type-{{ l.type }}"><i class="fas" [ngClass]="getTypeIcon(l.type)"></i></div>
+        <div class="row-main">
+          <div class="row-title">
+            <span class="type-label">{{ getTypeLabel(l.type) }}</span>
+            <span class="status-pill status-{{ l.status }}"><i class="fas" [ngClass]="getStatusIcon(l.status)"></i>{{ getStatusLabel(l.status) }}</span>
+          </div>
+          <div class="row-meta">
+            <span><i class="fas fa-calendar"></i> {{ formatDate(l.startDate) }} → {{ formatDate(l.endDate) }}</span>
+            <span *ngIf="l.approvedBy"><i class="fas fa-user-check"></i> {{ l.approvedBy }}</span>
+            <span *ngIf="l.reason" class="inline-reason"><i class="fas fa-comment"></i> {{ l.reason }}</span>
+          </div>
+        </div>
+        <div class="row-days"><span class="days-value">{{ l.days }}</span><span class="days-label">{{ l.days === 1 ? 'dia' : 'dias' }}</span></div>
+      </div>
+      <div *ngIf="filtered.length === 0" class="empty-state"><i class="fas fa-file-medical-alt"></i><h3>Sem licenças</h3><p>Nenhuma licença nesta categoria.</p></div>
+    </div>
+
+    <div *ngIf="viewMode === 'grid'" class="l-grid">
+      <div *ngFor="let l of filtered" class="l-card status-{{ l.status }}">
+        <div class="card-top">
+          <div class="type-icon type-{{ l.type }}"><i class="fas" [ngClass]="getTypeIcon(l.type)"></i></div>
+          <span class="status-pill status-{{ l.status }}"><i class="fas" [ngClass]="getStatusIcon(l.status)"></i>{{ getStatusLabel(l.status) }}</span>
+        </div>
+        <div class="card-title">{{ getTypeLabel(l.type) }}</div>
+        <div class="card-dates"><i class="fas fa-calendar-alt"></i> <span>{{ formatDate(l.startDate) }}</span> <i class="fas fa-arrow-right"></i> <span>{{ formatDate(l.endDate) }}</span></div>
+        <div class="card-footer">
+          <div class="days-big"><span class="days-value">{{ l.days }}</span><span class="days-label">{{ l.days === 1 ? 'dia' : 'dias' }}</span></div>
+          <span class="approved-by" *ngIf="l.approvedBy"><i class="fas fa-user-check"></i> {{ l.approvedBy }}</span>
+        </div>
+      </div>
+      <div *ngIf="filtered.length === 0" class="empty-state"><i class="fas fa-file-medical-alt"></i><h3>Sem licenças</h3><p>Nenhuma licença nesta categoria.</p></div>
+    </div>
+  </ng-container>
+</div>

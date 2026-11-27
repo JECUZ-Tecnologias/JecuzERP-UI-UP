@@ -1,0 +1,49 @@
+﻿<header class="navbar">
+    <div class="left-header">
+        <a routerLink="/home" class="btn-back-portal" aria-label="Voltar ao Portal">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <div class="logo-nav" routerLink="/staff-website">
+            <img src="/img/jecuz.png" alt="Jecuz Staff" class="logo-img">
+        </div>
+    </div>
+
+    <ul class="nav-links desktop-nav">
+        <li><a routerLink="/staff-website/home" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><i class="fas fa-home"></i> Início</a></li>
+        <li><a routerLink="/staff-website/news" routerLinkActive="active"><i class="far fa-newspaper"></i> Notícias</a></li>
+        <li><a routerLink="/staff-website/events" routerLinkActive="active"><i class="far fa-calendar-alt"></i> Eventos</a></li>
+        <li><a routerLink="/staff-website/calendar" routerLinkActive="active"><i class="far fa-calendar-check"></i> Calendário</a></li>
+        <li><a routerLink="/staff-website/useful-links" routerLinkActive="active"><i class="fas fa-link"></i> Links Úteis</a></li>
+    </ul>
+
+    <div class="nav-actions">
+        <a routerLink="/staff-website/contact" class="btn-contact-nav"><i class="far fa-envelope"></i> RH</a>
+        <div class="user-menu">
+            <img [src]="userPhoto" alt="Foto do utilizador" class="user-photo">
+            <span class="user-name">{{ userName }}</span>
+        </div>
+        <button class="hamburger" (click)="toggleMenu()" aria-label="Abrir menu">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+</header>
+
+<div class="overlay" *ngIf="isMenuOpen" (click)="closeMenu()"></div>
+<div class="mobile-drawer" [class.open]="isMenuOpen">
+    <div class="drawer-header">
+        <img src="/img/jecuz.png" alt="Jecuz Staff" class="drawer-logo">
+        <button class="drawer-close" (click)="closeMenu()" aria-label="Fechar menu">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+    <ul class="drawer-nav">
+        <li><a routerLink="/staff-website/home" (click)="closeMenu()" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}"><i class="fas fa-home"></i> Início</a></li>
+        <li><a routerLink="/staff-website/news" (click)="closeMenu()" routerLinkActive="active"><i class="far fa-newspaper"></i> Notícias</a></li>
+        <li><a routerLink="/staff-website/events" (click)="closeMenu()" routerLinkActive="active"><i class="far fa-calendar-alt"></i> Eventos</a></li>
+        <li><a routerLink="/staff-website/calendar" (click)="closeMenu()" routerLinkActive="active"><i class="far fa-calendar-check"></i> Calendário</a></li>
+        <li><a routerLink="/staff-website/useful-links" (click)="closeMenu()" routerLinkActive="active"><i class="fas fa-link"></i> Links Úteis</a></li>
+        <li class="drawer-divider"></li>
+        <li><a routerLink="/home" (click)="closeMenu()"><i class="fas fa-arrow-left"></i> Voltar ao Portal</a></li>
+        <li><a routerLink="/staff-website/contact" (click)="closeMenu()"><i class="far fa-envelope"></i> RH</a></li>
+    </ul>
+</div>

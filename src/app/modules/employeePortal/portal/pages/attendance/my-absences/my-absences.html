@@ -1,0 +1,136 @@
+<div class="absences-page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap icon-cyan"><i class="fas fa-calendar-times"></i></div>
+      <div>
+        <h1>Ausências</h1>
+        <p>Histórico de ausências e pedidos</p>
+      </div>
+    </div>
+    <a routerLink="/portal/attendance/request-absence" class="btn-primary">
+      <i class="fas fa-plus"></i> Pedir Ausência
+    </a>
+  </header>
+
+  <!-- Controlos -->
+  <div class="controls-bar">
+    <div class="status-chips">
+      <button class="chip" [class.active]="activeFilter === 'all'"       (click)="setFilter('all')">
+        Todas <span class="chip-count">{{ absences.length }}</span>
+      </button>
+      <button class="chip" [class.active]="activeFilter === 'pending'"   (click)="setFilter('pending')">
+        Pendentes <span class="chip-count">{{ countByStatus('pending') }}</span>
+      </button>
+      <button class="chip" [class.active]="activeFilter === 'approved'"  (click)="setFilter('approved')">
+        Aprovadas <span class="chip-count">{{ countByStatus('approved') }}</span>
+      </button>
+      <button class="chip" [class.active]="activeFilter === 'rejected'"  (click)="setFilter('rejected')">
+        Rejeitadas <span class="chip-count">{{ countByStatus('rejected') }}</span>
+      </button>
+    </div>
+
+    <div class="view-toggle">
+      <button [class.active]="viewMode === 'list'" (click)="setView('list')" title="Lista">
+        <i class="fas fa-list"></i>
+      </button>
+      <button [class.active]="viewMode === 'grid'" (click)="setView('grid')" title="Grelha">
+        <i class="fas fa-th-large"></i>
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>A carregar ausências...</p>
+  </div>
+
+  <ng-container *ngIf="!loading">
+
+    <!-- VISTA LISTA (fina) -->
+    <div *ngIf="viewMode === 'list'" class="absences-list">
+      <div *ngFor="let a of filtered" class="list-row status-{{ a.status }}">
+
+        <div class="row-icon type-{{ a.type }}">
+          <i class="fas" [ngClass]="getTypeIcon(a.type)"></i>
+        </div>
+
+        <div class="row-main">
+          <div class="row-title">
+            <span class="type-label">{{ getTypeLabel(a.type) }}</span>
+            <span class="status-pill status-{{ a.status }}">
+              <i class="fas" [ngClass]="getStatusIcon(a.status)"></i>
+              {{ getStatusLabel(a.status) }}
+            </span>
+          </div>
+          <div class="row-meta">
+            <span><i class="fas fa-calendar"></i> {{ formatDate(a.startDate) }} → {{ formatDate(a.endDate) }}</span>
+            <span><i class="fas fa-paper-plane"></i> {{ formatDate(a.requestedAt) }}</span>
+            <span *ngIf="a.approvedBy"><i class="fas fa-user-check"></i> {{ a.approvedBy }}</span>
+          </div>
+        </div>
+
+        <div class="row-days">
+          <span class="days-value">{{ a.days }}</span>
+          <span class="days-label">{{ a.days === 1 ? 'dia' : 'dias' }}</span>
+        </div>
+
+      </div>
+
+      <div *ngIf="filtered.length === 0" class="empty-state">
+        <i class="fas fa-calendar"></i>
+        <h3>Sem ausências</h3>
+        <p>Não existem ausências nesta categoria.</p>
+      </div>
+    </div>
+
+    <!-- VISTA GRELHA -->
+    <div *ngIf="viewMode === 'grid'" class="absences-grid">
+      <div *ngFor="let a of filtered" class="grid-card status-{{ a.status }}">
+
+        <div class="card-top">
+          <div class="type-icon type-{{ a.type }}">
+            <i class="fas" [ngClass]="getTypeIcon(a.type)"></i>
+          </div>
+          <span class="status-pill status-{{ a.status }}">
+            <i class="fas" [ngClass]="getStatusIcon(a.status)"></i>
+            {{ getStatusLabel(a.status) }}
+          </span>
+        </div>
+
+        <div class="card-title">{{ getTypeLabel(a.type) }}</div>
+
+        <div class="card-dates">
+          <div class="date-range">
+            <i class="fas fa-calendar-alt"></i>
+            <span>{{ formatDate(a.startDate) }}</span>
+            <i class="fas fa-arrow-right arrow"></i>
+            <span>{{ formatDate(a.endDate) }}</span>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <div class="days-big">
+            <span class="days-value">{{ a.days }}</span>
+            <span class="days-label">{{ a.days === 1 ? 'dia' : 'dias' }}</span>
+          </div>
+          <div class="requested-info">
+            <span class="requested-label">Pedido em</span>
+            <span class="requested-date">{{ formatDate(a.requestedAt) }}</span>
+          </div>
+        </div>
+
+        <div class="card-reason" *ngIf="a.reason">
+          <i class="fas fa-quote-left"></i> {{ a.reason }}
+        </div>
+
+      </div>
+
+      <div *ngIf="filtered.length === 0" class="empty-state">
+        <i class="fas fa-calendar"></i>
+        <h3>Sem ausências</h3>
+        <p>Não existem ausências nesta categoria.</p>
+      </div>
+    </div>
+
+  </ng-container>
+</div>

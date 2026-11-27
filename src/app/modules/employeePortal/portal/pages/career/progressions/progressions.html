@@ -1,0 +1,58 @@
+<div class="page">
+  <header class="page-header">
+    <div class="header-title">
+      <div class="icon-wrap i-blue"><i class="fas fa-arrow-right"></i></div>
+      <div><h1>Progressões</h1><p>Progressões de carreira e ajustes salariais ao longo do tempo</p></div>
+    </div>
+  </header>
+
+  <div *ngIf="loading" class="loading-state"><div class="spinner"></div><p>A carregar...</p></div>
+
+  <div *ngIf="!loading" class="progressions-list">
+    <div *ngFor="let p of progressions" class="prog-item" [style.--color]="getTypeColor(p.type)">
+      <div class="prog-date-col">
+        <div class="prog-date">
+          <span class="day">{{ p.effectiveDate.getDate() }}</span>
+          <span class="month">{{ p.effectiveDate.toLocaleDateString('pt-PT', { month: 'short' }) }}</span>
+          <span class="year">{{ p.effectiveDate.getFullYear() }}</span>
+        </div>
+      </div>
+
+      <div class="prog-content">
+        <div class="prog-header">
+          <div>
+            <span class="prog-type-badge" [style.color]="getTypeColor(p.type)" [style.background]="getTypeColor(p.type) + '15'">
+              {{ getTypeLabel(p.type) }}
+            </span>
+            <h3>{{ p.toPosition }}</h3>
+          </div>
+          <span class="status-pill status-{{ p.status }}">{{ p.status === 'approved' ? 'Aprovada' : p.status }}</span>
+        </div>
+
+        <div class="level-change">
+          <span class="level-from">{{ p.fromLevel }}</span>
+          <i class="fas fa-arrow-right"></i>
+          <span class="level-to">{{ p.toLevel }}</span>
+        </div>
+
+        <p class="prog-justification" *ngIf="p.justification">{{ p.justification }}</p>
+
+        <div class="prog-meta">
+          <span class="meta-salary">
+            <i class="fas fa-money-bill"></i>
+            <span class="sal-old">{{ formatSalary(p.fromSalary) }}</span>
+            <i class="fas fa-arrow-right"></i>
+            <strong class="sal-new">{{ formatSalary(p.toSalary) }}</strong>
+            <span class="raise">+{{ getRaise(p.fromSalary, p.toSalary) }}%</span>
+          </span>
+          <span><i class="fas fa-user-check"></i> {{ p.approvedBy }}</span>
+          <span><i class="fas fa-calendar-check"></i> {{ formatDate(p.effectiveDate) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="progressions.length === 0" class="empty-state">
+      <i class="fas fa-arrow-right"></i><h3>Sem progressões</h3><p>Não existem registos de progressão de carreira.</p>
+    </div>
+  </div>
+</div>

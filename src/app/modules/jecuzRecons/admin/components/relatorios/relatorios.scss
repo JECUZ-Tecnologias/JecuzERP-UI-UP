@@ -1,0 +1,225 @@
+$primary-color: #00a0d7;
+$secondary-color: #6c757d;
+$success-color: #198754;
+$warning-color: #ffc107;
+$info-color: #0dcaf0;
+$light-bg: #f8f9fa;
+$border-color: #dee2e6;
+$radius: 0.5rem;
+$spacing: 1rem;
+
+.container {
+  padding: 1rem;
+
+  h2 {
+    font-weight: 600;
+    margin-bottom: 2rem;
+    color: $primary-color;
+    font-family: 'Segoe UI', Tahoma, Geneva, arial, sans-serif;
+    font-size:1.5rem;
+
+  }
+
+  // Barra de filtros
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing;
+    margin-bottom: 2rem;
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 200px;
+
+      label {
+        margin-bottom: 0.25rem;
+        font-weight: 500;
+        color: $secondary-color;
+      }
+
+      input,
+      select {
+        padding: 0.5rem;
+        border: 1px solid $border-color;
+        border-radius: $radius;
+        font-size: 0.9rem;
+        transition: border-color 0.2s;
+
+        &:focus {
+          outline: none;
+          border-color: $primary-color;
+        }
+      }
+    }
+
+    .text-end {
+      display: flex;
+      justify-content: flex-end;
+      width: 100%;
+
+      button {
+        padding: 0.5rem 1.5rem;
+        background-color: $primary-color;
+        color: #fff;
+        border: none;
+        border-radius: $radius;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.2s;
+
+        i {
+          margin-right: 0.5rem;
+        }
+
+        &:hover {
+          background-color: #00a0d759 ;
+        }
+      }
+    }
+  }
+
+  // Tabs
+  .nav-tabs {
+    display: flex;
+    border-bottom: 2px solid $border-color;
+    margin-bottom: 1rem;
+
+    .nav-item {
+      margin-right: $spacing;
+
+      button {
+        background: none;
+        border: none;
+        padding: 0.5rem 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        transition: color 0.2s, border-bottom 0.2s;
+
+        &.active {
+          color: $primary-color;
+          border-bottom: 3px solid $primary-color;
+        }
+
+        &:hover:not(.active) {
+          color: $primary-color;
+        }
+      }
+    }
+  }
+
+  // Conteúdo das abas
+  .zoom-out {
+    animation: zoomOut 0.2s ease-in-out;
+  }
+
+  @keyframes zoomOut {
+    from {
+      transform: scale(0.95);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  // Tabelas
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: $spacing;
+
+    th,
+    td {
+      padding: 0.75rem;
+      border: 1px solid $border-color;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    th {
+      background-color:  #00A0D759;
+      color: #000000;
+      font-weight: 600;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: $light-bg;
+    }
+
+    .badge {
+      padding: 0.25rem 0.5rem;
+      border-radius: $radius;
+      font-size: 0.75rem;
+      font-weight: 500;
+
+      &.bg-warning {
+        background-color: $warning-color;
+        color: #212529;
+      }
+      &.bg-success {
+        background-color: $success-color;
+        color: #fff;
+      }
+      &.bg-info {
+        background-color: $info-color;
+        color: #212529;
+      }
+    }
+  }
+
+  // Cards de reconciliacao
+  .card {
+    border: 1px solid $border-color;
+    border-radius: $radius;
+    padding: 1rem;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      margin-bottom: 0.5rem;
+
+      .col-md-4 {
+        flex: 1 1 33%;
+        margin-bottom: 0.5rem;
+
+        strong {
+          font-weight: 500;
+          color: $secondary-color;
+        }
+      }
+
+      border-bottom: 1px solid $border-color;
+      padding-bottom: 0.5rem;
+    }
+
+    .text-end {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+
+      button {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.4rem 1rem;
+        font-size: 0.85rem;
+        border-radius: $radius;
+        border: 1px solid $primary-color;
+        background: transparent;
+        color: $primary-color;
+        cursor: pointer;
+        transition: all 0.2s;
+
+        &:hover {
+          background-color: $primary-color;
+          color: #fff;
+        }
+      }
+    }
+  }
+}

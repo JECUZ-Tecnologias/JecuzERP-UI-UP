@@ -1,0 +1,8 @@
+﻿<div class="page-container">
+  <h1 class="page-title">Links Úteis</h1>
+  <div class="links-grid">
+    <a *ngFor="let link of links" [href]="link.route" class="link-item">
+      {{ link.label }}
+    </a>
+  </div>
+</div>
