@@ -1,10 +1,27 @@
-﻿import { Component, OnInit, OnDestroy } from '@angular/core';
+﻿import { Component, OnInit, OnDestroy, AfterViewInit, ElementRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { NotificationsService } from '../../../core/services/notifications.service';
 import { NotificationItem, NotificationCategory } from '../../../core/models/notifications.model';
+
+type FilterKey = 'all' | 'unread' | 'urgent' | NotificationCategory;
+
+interface NotificationGroup {
+  label: string;
+  items: NotificationItem[];
+}
+
+// Cada categoria usa uma classe de cor da paleta (ver notifications.scss)
+const CATEGORY_META: Record<string, { label: string; icon: string; cls: string }> = {
+  hr: { label: 'RH', icon: 'fa-user-tie', cls: 'cat-hr' },
+  payroll: { label: 'Salários', icon: 'fa-money-bill-wave', cls: 'cat-payroll' },
+  training: { label: 'Formação', icon: 'fa-graduation-cap', cls: 'cat-training' },
+  document: { label: 'Documentos', icon: 'fa-file-alt', cls: 'cat-document' },
+  system: { label: 'Sistema', icon: 'fa-cog', cls: 'cat-system' },
+  general: { label: 'Geral', icon: 'fa-info-circle', cls: 'cat-general' }
+};
 
 @Component({
   selector: 'app-notifications',
@@ -13,17 +30,26 @@ import { NotificationItem, NotificationCategory } from '../../../core/models/not
   templateUrl: './notifications.html',
   styleUrls: ['./notifications.scss']
 })
-export class Notifications implements OnInit, OnDestroy {
+export class Notifications implements OnInit, AfterViewInit, OnDestroy {
 
   notifications: NotificationItem[] = [];
   filtered: NotificationItem[] = [];
-  activeFilter: 'all' | 'unread' | NotificationCategory = 'all';
+  groups: NotificationGroup[] = [];
+
+  activeFilter: FilterKey = 'all';
   searchTerm = '';
+  loading = true;
+
+  // Paginação ("Mostrar mais")
+  readonly pageSize = 10;
+  visibleCount = this.pageSize;
+
   private sub?: Subscription;
 
-  filters: { key: 'all' | 'unread' | NotificationCategory; label: string; icon: string }[] = [
+  filters: { key: FilterKey; label: string; icon: string }[] = [
     { key: 'all', label: 'Todas', icon: 'fa-list' },
     { key: 'unread', label: 'Não lidas', icon: 'fa-envelope' },
+    { key: 'urgent', label: 'Urgentes', icon: 'fa-exclamation-circle' },
     { key: 'hr', label: 'RH', icon: 'fa-user-tie' },
     { key: 'payroll', label: 'Salários', icon: 'fa-money-bill-wave' },
     { key: 'training', label: 'Formação', icon: 'fa-graduation-cap' },
@@ -32,42 +58,177 @@ export class Notifications implements OnInit, OnDestroy {
     { key: 'general', label: 'Geral', icon: 'fa-info-circle' }
   ];
 
-  constructor(private notificationsService: NotificationsService) { }
+  constructor(
+    private notificationsService: NotificationsService,
+    private host: ElementRef<HTMLElement>
+  ) { }
+
+  ngAfterViewInit(): void {
+    this.removeShellGutters();
+  }
+
+  // Mede o padding do contentor do layout e anula-o (fundo a 100% da largura e altura)
+  @HostListener('window:resize')
+  removeShellGutters(): void {
+    const host = this.host.nativeElement;
+    const sides: [string, string][] = [
+      ['top', '--pad-t'],
+      ['right', '--pad-r'],
+      ['bottom', '--pad-b'],
+      ['left', '--pad-l']
+    ];
+
+    for (const [side, prop] of sides) {
+      let el = host.parentElement;
+      let value = 0;
+      while (el && el !== document.body) {
+        const v = parseFloat(getComputedStyle(el).getPropertyValue(`padding-${side}`)) || 0;
+        if (v > 0) {
+          value = v;
+          break;
+        }
+        el = el.parentElement;
+      }
+      host.style.setProperty(prop, `${value}px`);
+    }
+  }
 
   ngOnInit(): void {
     this.sub = this.notificationsService.getNotifications().subscribe(list => {
       this.notifications = list;
+      this.loading = false;
       this.applyFilters();
     });
   }
 
   ngOnDestroy(): void { this.sub?.unsubscribe(); }
 
-  setFilter(filter: 'all' | 'unread' | NotificationCategory): void {
+  // ===================================================================
+  // Filtros e pesquisa
+  // ===================================================================
+  setFilter(filter: FilterKey): void {
     this.activeFilter = filter;
+    this.visibleCount = this.pageSize;
     this.applyFilters();
   }
 
-  onSearch(): void { this.applyFilters(); }
+  onSearch(): void {
+    this.visibleCount = this.pageSize;
+    this.applyFilters();
+  }
+
+  clearSearch(): void {
+    this.searchTerm = '';
+    this.onSearch();
+  }
+
+  resetFilters(): void {
+    this.searchTerm = '';
+    this.activeFilter = 'all';
+    this.visibleCount = this.pageSize;
+    this.applyFilters();
+  }
+
+  get hasActiveFilters(): boolean {
+    return this.activeFilter !== 'all' || this.searchTerm.trim().length > 0;
+  }
 
   applyFilters(): void {
     let list = [...this.notifications];
+
     if (this.activeFilter === 'unread') list = list.filter(n => !n.read);
+    else if (this.activeFilter === 'urgent') list = list.filter(n => n.priority === 'high');
     else if (this.activeFilter !== 'all') list = list.filter(n => n.category === this.activeFilter);
-    if (this.searchTerm.trim()) {
-      const term = this.searchTerm.toLowerCase();
-      list = list.filter(n => n.title.toLowerCase().includes(term) || n.message.toLowerCase().includes(term));
+
+    const term = this.normalize(this.searchTerm.trim());
+    if (term) {
+      list = list.filter(n =>
+        this.normalize(n.title).includes(term) ||
+        this.normalize(n.message).includes(term) ||
+        this.normalize(this.getCategoryLabel(n.category)).includes(term)
+      );
     }
+
     list.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
     this.filtered = list;
+    this.buildGroups();
   }
 
+  // Ignora maiúsculas e acentos na pesquisa
+  private normalize(value: string): string {
+    return (value || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  }
+
+  // ===================================================================
+  // Agrupamento por data
+  // ===================================================================
+  get hasMore(): boolean { return this.filtered.length > this.visibleCount; }
+
+  get remaining(): number { return Math.max(0, this.filtered.length - this.visibleCount); }
+
+  showMore(): void {
+    this.visibleCount += this.pageSize;
+    this.buildGroups();
+  }
+
+  private buildGroups(): void {
+    const visible = this.filtered.slice(0, this.visibleCount);
+    const map = new Map<string, NotificationItem[]>();
+
+    for (const n of visible) {
+      const label = this.getGroupLabel(n.date);
+      if (!map.has(label)) map.set(label, []);
+      map.get(label)!.push(n);
+    }
+
+    this.groups = Array.from(map, ([label, items]) => ({ label, items }));
+  }
+
+  private getGroupLabel(date: Date | string): string {
+    const d = new Date(date);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const day = new Date(d);
+    day.setHours(0, 0, 0, 0);
+
+    const diff = Math.round((today.getTime() - day.getTime()) / 86400000);
+    if (diff <= 0) return 'Hoje';
+    if (diff === 1) return 'Ontem';
+    if (diff < 7) return 'Esta semana';
+    if (diff < 30) return 'Este mês';
+    return 'Anteriores';
+  }
+
+  // ===================================================================
+  // Contadores / resumo
+  // ===================================================================
   get unreadCount(): number { return this.notifications.filter(n => !n.read).length; }
+
+  get urgentCount(): number {
+    return this.notifications.filter(n => n.priority === 'high' && !n.read).length;
+  }
+
+  get todayCount(): number {
+    return this.notifications.filter(n => this.getGroupLabel(n.date) === 'Hoje').length;
+  }
 
   countByCategory(cat: NotificationCategory): number {
     return this.notifications.filter(n => n.category === cat).length;
   }
 
+  // Contador a mostrar em cada chip de filtro
+  filterCount(key: FilterKey): number | null {
+    switch (key) {
+      case 'all': return this.notifications.length;
+      case 'unread': return this.unreadCount;
+      case 'urgent': return this.notifications.filter(n => n.priority === 'high').length;
+      default: return this.countByCategory(key as NotificationCategory);
+    }
+  }
+
+  // ===================================================================
+  // Ações
+  // ===================================================================
   markAsRead(n: NotificationItem): void {
     if (!n.read) this.notificationsService.markAsRead(n.id);
   }
@@ -85,26 +246,21 @@ export class Notifications implements OnInit, OnDestroy {
     }
   }
 
+  trackById(_: number, n: NotificationItem): string | number { return n.id; }
+
+  // ===================================================================
+  // Apresentação
+  // ===================================================================
   getCategoryIcon(cat: NotificationCategory): string {
-    switch (cat) {
-      case 'hr': return 'fa-user-tie';
-      case 'payroll': return 'fa-money-bill-wave';
-      case 'training': return 'fa-graduation-cap';
-      case 'document': return 'fa-file-alt';
-      case 'system': return 'fa-cog';
-      default: return 'fa-info-circle';
-    }
+    return (CATEGORY_META[cat] ?? CATEGORY_META['general']).icon;
   }
 
-  getCategoryColor(cat: NotificationCategory): string {
-    switch (cat) {
-      case 'hr': return '#0b3ba3';
-      case 'payroll': return '#16a34a';
-      case 'training': return '#7c3aed';
-      case 'document': return '#0891b2';
-      case 'system': return '#64748b';
-      default: return '#f59e0b';
-    }
+  getCategoryLabel(cat: NotificationCategory): string {
+    return (CATEGORY_META[cat] ?? CATEGORY_META['general']).label;
+  }
+
+  getCategoryClass(cat: NotificationCategory): string {
+    return (CATEGORY_META[cat] ?? CATEGORY_META['general']).cls;
   }
 
   formatRelative(date: Date): string {
@@ -119,5 +275,16 @@ export class Notifications implements OnInit, OnDestroy {
     if (days === 1) return 'ontem';
     if (days < 7) return `há ${days} dias`;
     return new Date(date).toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  // Data completa para o tooltip (ex.: "26 de novembro de 2026, 09:15")
+  formatFull(date: Date): string {
+    return new Date(date).toLocaleString('pt-PT', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
   }
 }

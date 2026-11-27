@@ -1,63 +1,190 @@
 ﻿<div class="notifications-page">
+
+  <!-- ============ Cabeçalho ============ -->
   <header class="page-header">
-    <div class="header-title">
-      <h1>Notificações</h1>
-      <span class="badge-unread" *ngIf="unreadCount > 0">{{ unreadCount }} não lidas</span>
+    <div class="titles">
+      <div class="title-row">
+        <h1>Notificações</h1>
+        @if (unreadCount > 0) {
+          <span class="badge-unread">{{ unreadCount }} {{ unreadCount === 1 ? 'não lida' : 'não lidas' }}</span>
+        }
+      </div>
+      <p>Acompanhe os avisos de RH, salários, formações, documentos e do sistema.</p>
     </div>
+
     <div class="header-actions">
-      <button class="btn-action" (click)="markAllAsRead()" [disabled]="unreadCount === 0">
+      <button type="button" class="btn-secondary" (click)="markAllAsRead()" [disabled]="unreadCount === 0">
         <i class="fas fa-check-double"></i> Marcar todas como lidas
       </button>
-      <button class="btn-action danger" (click)="clearAll()" [disabled]="notifications.length === 0">
+      <button type="button" class="btn-secondary danger" (click)="clearAll()" [disabled]="notifications.length === 0">
         <i class="fas fa-trash-alt"></i> Limpar tudo
       </button>
     </div>
   </header>
 
-  <div class="search-bar">
-    <i class="fas fa-search"></i>
-    <input type="text" placeholder="Pesquisar notificações..." [(ngModel)]="searchTerm" (input)="onSearch()">
-  </div>
-
-  <div class="filters">
-    <button *ngFor="let f of filters" class="filter-chip" [class.active]="activeFilter === f.key" (click)="setFilter(f.key)">
-      <i class="fas" [ngClass]="f.icon"></i>
-      {{ f.label }}
-      <span class="chip-count" *ngIf="f.key !== 'all' && f.key !== 'unread'">{{ countByCategory(f.key) }}</span>
-      <span class="chip-count" *ngIf="f.key === 'unread' && unreadCount > 0">{{ unreadCount }}</span>
-    </button>
-  </div>
-
-  <div class="notifications-list" *ngIf="filtered.length > 0; else emptyState">
-    <article *ngFor="let n of filtered" class="notification-card" [class.unread]="!n.read" [class.priority-high]="n.priority === 'high'" (click)="markAsRead(n)">
-      <div class="notif-icon" [style.background-color]="getCategoryColor(n.category) + '15'">
-        <i class="fas" [ngClass]="getCategoryIcon(n.category)" [style.color]="getCategoryColor(n.category)"></i>
-      </div>
-      <div class="notif-body">
-        <div class="notif-header">
-          <h3>{{ n.title }}</h3>
-          <span class="notif-time">{{ formatRelative(n.date) }}</span>
-        </div>
-        <p class="notif-message">{{ n.message }}</p>
-        <div class="notif-footer">
-          <span class="notif-tag" [style.color]="getCategoryColor(n.category)" [style.background-color]="getCategoryColor(n.category) + '15'">{{ n.category | uppercase }}</span>
-          <a *ngIf="n.actionUrl" [routerLink]="n.actionUrl" class="notif-action" (click)="$event.stopPropagation()">
-            {{ n.actionLabel || 'Ver' }} <i class="fas fa-arrow-right"></i>
-          </a>
-        </div>
-      </div>
-      <button class="notif-delete" (click)="delete(n, $event)" aria-label="Eliminar">
-        <i class="fas fa-times"></i>
-      </button>
-      <span class="unread-dot" *ngIf="!n.read"></span>
-    </article>
-  </div>
-
-  <ng-template #emptyState>
-    <div class="empty-state">
-      <i class="fas fa-bell-slash"></i>
-      <h3>Sem notificações</h3>
-      <p>Não existem notificações para mostrar neste momento.</p>
+  @if (loading) {
+    <!-- ============ A carregar ============ -->
+    <div class="state-box" role="status">
+      <div class="spinner"></div>
+      <p>A carregar notificações...</p>
     </div>
-  </ng-template>
+  } @else {
+
+    <!-- ============ Resumo ============ -->
+    <section class="stats-row" aria-label="Resumo das notificações">
+      <button type="button" class="stat-card" [class.active]="activeFilter === 'all'" (click)="setFilter('all')">
+        <span class="stat-icon"><i class="fas fa-bell"></i></span>
+        <div>
+          <span class="stat-value">{{ notifications.length }}</span>
+          <span class="stat-label">Total</span>
+        </div>
+      </button>
+      <button type="button" class="stat-card" [class.active]="activeFilter === 'unread'" (click)="setFilter('unread')">
+        <span class="stat-icon"><i class="fas fa-envelope"></i></span>
+        <div>
+          <span class="stat-value">{{ unreadCount }}</span>
+          <span class="stat-label">Por ler</span>
+        </div>
+      </button>
+      <button type="button" class="stat-card urgent" [class.active]="activeFilter === 'urgent'" (click)="setFilter('urgent')">
+        <span class="stat-icon"><i class="fas fa-exclamation-circle"></i></span>
+        <div>
+          <span class="stat-value">{{ urgentCount }}</span>
+          <span class="stat-label">Urgentes por ler</span>
+        </div>
+      </button>
+      <div class="stat-card static">
+        <span class="stat-icon"><i class="fas fa-calendar-day"></i></span>
+        <div>
+          <span class="stat-value">{{ todayCount }}</span>
+          <span class="stat-label">Recebidas hoje</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Pesquisa e filtros ============ -->
+    <section class="toolbar card">
+      <label class="search-bar">
+        <i class="fas fa-search"></i>
+        <input
+          type="text"
+          placeholder="Pesquisar por título, mensagem ou categoria..."
+          aria-label="Pesquisar notificações"
+          [(ngModel)]="searchTerm"
+          (input)="onSearch()"
+        >
+        @if (searchTerm) {
+          <button type="button" class="search-clear" aria-label="Limpar pesquisa" (click)="clearSearch()">
+            <i class="fas fa-times"></i>
+          </button>
+        }
+      </label>
+
+      <div class="filters" role="tablist" aria-label="Filtrar notificações">
+        @for (f of filters; track f.key) {
+          <button
+            type="button"
+            role="tab"
+            class="filter-chip"
+            [class.active]="activeFilter === f.key"
+            [attr.aria-selected]="activeFilter === f.key"
+            (click)="setFilter(f.key)"
+          >
+            <i class="fas" [ngClass]="f.icon"></i>
+            {{ f.label }}
+            <span class="chip-count">{{ filterCount(f.key) }}</span>
+          </button>
+        }
+      </div>
+    </section>
+
+    <!-- ============ Lista agrupada por data ============ -->
+    @if (filtered.length > 0) {
+      <div class="notifications-list">
+        @for (group of groups; track group.label) {
+          <section class="group" [attr.aria-label]="group.label">
+            <h2 class="group-title">
+              {{ group.label }}
+              <span class="group-count">{{ group.items.length }}</span>
+            </h2>
+
+            @for (n of group.items; track trackById($index, n)) {
+              <article
+                class="notification-card"
+                [ngClass]="getCategoryClass(n.category)"
+                [class.unread]="!n.read"
+                [class.priority-high]="n.priority === 'high'"
+                tabindex="0"
+                (click)="markAsRead(n)"
+                (keydown.enter)="markAsRead(n)"
+              >
+                <div class="notif-icon">
+                  <i class="fas" [ngClass]="getCategoryIcon(n.category)"></i>
+                </div>
+
+                <div class="notif-body">
+                  <div class="notif-header">
+                    <h3>{{ n.title }}</h3>
+                    <time class="notif-time" [attr.datetime]="n.date" [title]="formatFull(n.date)">{{ formatRelative(n.date) }}</time>
+                  </div>
+
+                  <p class="notif-message">{{ n.message }}</p>
+
+                  <div class="notif-footer">
+                    <div class="notif-tags">
+                      <span class="notif-tag">
+                        <i class="fas" [ngClass]="getCategoryIcon(n.category)"></i>
+                        {{ getCategoryLabel(n.category) }}
+                      </span>
+                      @if (n.priority === 'high') {
+                        <span class="notif-tag urgent"><i class="fas fa-exclamation-circle"></i> Urgente</span>
+                      }
+                      @if (!n.read) {
+                        <span class="notif-tag new">Nova</span>
+                      }
+                    </div>
+
+                    @if (n.actionUrl) {
+                      <a [routerLink]="n.actionUrl" class="notif-action" (click)="$event.stopPropagation(); markAsRead(n)">
+                        {{ n.actionLabel || 'Ver' }} <i class="fas fa-arrow-right"></i>
+                      </a>
+                    }
+                  </div>
+                </div>
+
+                <button type="button" class="notif-delete" (click)="delete(n, $event)" aria-label="Eliminar notificação">
+                  <i class="fas fa-times"></i>
+                </button>
+              </article>
+            }
+          </section>
+        }
+
+        @if (hasMore) {
+          <button type="button" class="btn-more" (click)="showMore()">
+            <i class="fas fa-chevron-down"></i>
+            Mostrar mais ({{ remaining }})
+          </button>
+        }
+      </div>
+    } @else {
+      <!-- ============ Estado vazio ============ -->
+      <div class="state-box">
+        <span class="state-icon"><i class="fas" [ngClass]="notifications.length === 0 ? 'fa-bell-slash' : 'fa-search'"></i></span>
+        @if (notifications.length === 0) {
+          <h3>Sem notificações</h3>
+          <p>Não existem notificações para mostrar neste momento.</p>
+        } @else {
+          <h3>Nenhum resultado</h3>
+          <p>Não encontrámos notificações com os filtros escolhidos.</p>
+          @if (hasActiveFilters) {
+            <button type="button" class="btn-primary" (click)="resetFilters()">
+              <i class="fas fa-undo"></i> Limpar filtros
+            </button>
+          }
+        }
+      </div>
+    }
+  }
+
 </div>
