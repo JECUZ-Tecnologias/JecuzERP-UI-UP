@@ -30,9 +30,15 @@
   /* Fundo a 100% da largura e da altura, sem margens nem bordas */
   display: block;
   box-sizing: border-box;
-  width: 100%;
+  /* Anula o padding do layout (valores medidos pelo componente) para o fundo
+     ocupar 100% da largura e da altura, sem faixas vazias nas laterais */
+  --pad-t: 0px;
+  --pad-r: 0px;
+  --pad-b: 0px;
+  --pad-l: 0px;
+  width: auto;
   min-height: calc(100vh - var(--shell-header-height));
-  margin: 0;
+  margin: calc(-1 * var(--pad-t)) calc(-1 * var(--pad-r)) calc(-1 * var(--pad-b)) calc(-1 * var(--pad-l));
   padding: 0;
   border: 0;
   background: var(--bg-page);

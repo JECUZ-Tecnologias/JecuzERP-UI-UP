@@ -355,6 +355,7 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
+    this.removeShellGutters();
     setTimeout(() => {
       this.createSalaryLineChart();
       this.createPerformanceGauge();
@@ -368,6 +369,32 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
     this.salaryChart?.destroy();
     this.gaugeChart?.destroy();
     this.attendanceChart?.destroy();
+  }
+
+  // Mede o padding do contentor do layout e anula-o (fundo a 100% da largura e altura)
+  @HostListener('window:resize')
+  removeShellGutters(): void {
+    const host = this.host.nativeElement;
+    const sides: [string, string][] = [
+      ['top', '--pad-t'],
+      ['right', '--pad-r'],
+      ['bottom', '--pad-b'],
+      ['left', '--pad-l'],
+    ];
+
+    for (const [side, prop] of sides) {
+      let el = host.parentElement;
+      let value = 0;
+      while (el && el !== document.body) {
+        const v = parseFloat(getComputedStyle(el).getPropertyValue(`padding-${side}`)) || 0;
+        if (v > 0) {
+          value = v;
+          break;
+        }
+        el = el.parentElement;
+      }
+      host.style.setProperty(prop, `${value}px`);
+    }
   }
 
   // Fecha a lista de pesquisa ao clicar fora
