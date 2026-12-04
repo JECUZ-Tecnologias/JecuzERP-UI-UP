@@ -32,10 +32,10 @@ export class ProfilePersonal implements OnInit, AfterViewInit, OnDestroy {
 
   // Atalhos para as restantes páginas do perfil
   readonly profileLinks = [
-    { label: 'Dados Profissionais', route: '/portal/profile/professional', icon: 'fa-briefcase' },
-    { label: 'Dados Bancários', route: '/portal/profile/bank', icon: 'fa-university' },
-    { label: 'Dependentes', route: '/portal/profile/dependents', icon: 'fa-users' },
-    { label: 'Documentos', route: '/portal/documents/personal', icon: 'fa-folder-open' }
+    { label: 'Dados Profissionais', route: '/portal/profile/professional', icon: 'bi-briefcase' },
+    { label: 'Dados Bancários', route: '/portal/profile/bank', icon: 'bi-bank' },
+    { label: 'Dependentes', route: '/portal/profile/dependents', icon: 'bi-people' },
+    { label: 'Documentos', route: '/portal/documents/personal', icon: 'bi-folder2-open' }
   ];
 
   constructor(
@@ -158,10 +158,10 @@ export class ProfilePersonal implements OnInit, AfterViewInit, OnDestroy {
   // ===================================================================
   getContactIcon(type: string): string {
     switch (type) {
-      case 'phone': return 'fa-phone';
-      case 'mobile': return 'fa-mobile-alt';
-      case 'email': return 'fa-envelope';
-      default: return 'fa-address-book';
+      case 'phone': return 'bi-telephone';
+      case 'mobile': return 'bi-phone';
+      case 'email': return 'bi-envelope';
+      default: return 'bi-journal-bookmark';
     }
   }
 

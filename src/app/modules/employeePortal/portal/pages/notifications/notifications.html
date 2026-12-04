@@ -14,10 +14,10 @@
 
     <div class="header-actions">
       <button type="button" class="btn-secondary" (click)="markAllAsRead()" [disabled]="unreadCount === 0">
-        <i class="fas fa-check-double"></i> Marcar todas como lidas
+        <i class="bi bi-check2-all"></i> Marcar todas como lidas
       </button>
       <button type="button" class="btn-secondary danger" (click)="clearAll()" [disabled]="notifications.length === 0">
-        <i class="fas fa-trash-alt"></i> Limpar tudo
+        <i class="bi bi-trash3"></i> Limpar tudo
       </button>
     </div>
   </header>
@@ -33,28 +33,28 @@
     <!-- ============ Resumo ============ -->
     <section class="stats-row" aria-label="Resumo das notificações">
       <button type="button" class="stat-card" [class.active]="activeFilter === 'all'" (click)="setFilter('all')">
-        <span class="stat-icon"><i class="fas fa-bell"></i></span>
+        <span class="stat-icon"><i class="bi bi-bell"></i></span>
         <div>
           <span class="stat-value">{{ notifications.length }}</span>
           <span class="stat-label">Total</span>
         </div>
       </button>
       <button type="button" class="stat-card" [class.active]="activeFilter === 'unread'" (click)="setFilter('unread')">
-        <span class="stat-icon"><i class="fas fa-envelope"></i></span>
+        <span class="stat-icon"><i class="bi bi-envelope"></i></span>
         <div>
           <span class="stat-value">{{ unreadCount }}</span>
           <span class="stat-label">Por ler</span>
         </div>
       </button>
       <button type="button" class="stat-card urgent" [class.active]="activeFilter === 'urgent'" (click)="setFilter('urgent')">
-        <span class="stat-icon"><i class="fas fa-exclamation-circle"></i></span>
+        <span class="stat-icon"><i class="bi bi-exclamation-circle"></i></span>
         <div>
           <span class="stat-value">{{ urgentCount }}</span>
           <span class="stat-label">Urgentes por ler</span>
         </div>
       </button>
       <div class="stat-card static">
-        <span class="stat-icon"><i class="fas fa-calendar-day"></i></span>
+        <span class="stat-icon"><i class="bi bi-calendar-day"></i></span>
         <div>
           <span class="stat-value">{{ todayCount }}</span>
           <span class="stat-label">Recebidas hoje</span>
@@ -65,7 +65,7 @@
     <!-- ============ Pesquisa e filtros ============ -->
     <section class="toolbar card">
       <label class="search-bar">
-        <i class="fas fa-search"></i>
+        <i class="bi bi-search"></i>
         <input
           type="text"
           placeholder="Pesquisar por título, mensagem ou categoria..."
@@ -75,7 +75,7 @@
         >
         @if (searchTerm) {
           <button type="button" class="search-clear" aria-label="Limpar pesquisa" (click)="clearSearch()">
-            <i class="fas fa-times"></i>
+            <i class="bi bi-x-lg"></i>
           </button>
         }
       </label>
@@ -90,7 +90,7 @@
             [attr.aria-selected]="activeFilter === f.key"
             (click)="setFilter(f.key)"
           >
-            <i class="fas" [ngClass]="f.icon"></i>
+            <i class="bi" [ngClass]="f.icon"></i>
             {{ f.label }}
             <span class="chip-count">{{ filterCount(f.key) }}</span>
           </button>
@@ -119,7 +119,7 @@
                 (keydown.enter)="markAsRead(n)"
               >
                 <div class="notif-icon">
-                  <i class="fas" [ngClass]="getCategoryIcon(n.category)"></i>
+                  <i class="bi" [ngClass]="getCategoryIcon(n.category)"></i>
                 </div>
 
                 <div class="notif-body">
@@ -133,11 +133,11 @@
                   <div class="notif-footer">
                     <div class="notif-tags">
                       <span class="notif-tag">
-                        <i class="fas" [ngClass]="getCategoryIcon(n.category)"></i>
+                        <i class="bi" [ngClass]="getCategoryIcon(n.category)"></i>
                         {{ getCategoryLabel(n.category) }}
                       </span>
                       @if (n.priority === 'high') {
-                        <span class="notif-tag urgent"><i class="fas fa-exclamation-circle"></i> Urgente</span>
+                        <span class="notif-tag urgent"><i class="bi bi-exclamation-circle"></i> Urgente</span>
                       }
                       @if (!n.read) {
                         <span class="notif-tag new">Nova</span>
@@ -146,14 +146,14 @@
 
                     @if (n.actionUrl) {
                       <a [routerLink]="n.actionUrl" class="notif-action" (click)="$event.stopPropagation(); markAsRead(n)">
-                        {{ n.actionLabel || 'Ver' }} <i class="fas fa-arrow-right"></i>
+                        {{ n.actionLabel || 'Ver' }} <i class="bi bi-arrow-right"></i>
                       </a>
                     }
                   </div>
                 </div>
 
                 <button type="button" class="notif-delete" (click)="delete(n, $event)" aria-label="Eliminar notificação">
-                  <i class="fas fa-times"></i>
+                  <i class="bi bi-x-lg"></i>
                 </button>
               </article>
             }
@@ -162,7 +162,7 @@
 
         @if (hasMore) {
           <button type="button" class="btn-more" (click)="showMore()">
-            <i class="fas fa-chevron-down"></i>
+            <i class="bi bi-chevron-down"></i>
             Mostrar mais ({{ remaining }})
           </button>
         }
@@ -170,7 +170,7 @@
     } @else {
       <!-- ============ Estado vazio ============ -->
       <div class="state-box">
-        <span class="state-icon"><i class="fas" [ngClass]="notifications.length === 0 ? 'fa-bell-slash' : 'fa-search'"></i></span>
+        <span class="state-icon"><i class="bi" [ngClass]="notifications.length === 0 ? 'bi-bell-slash' : 'bi-search'"></i></span>
         @if (notifications.length === 0) {
           <h3>Sem notificações</h3>
           <p>Não existem notificações para mostrar neste momento.</p>
@@ -179,7 +179,7 @@
           <p>Não encontrámos notificações com os filtros escolhidos.</p>
           @if (hasActiveFilters) {
             <button type="button" class="btn-primary" (click)="resetFilters()">
-              <i class="fas fa-undo"></i> Limpar filtros
+              <i class="bi bi-arrow-counterclockwise"></i> Limpar filtros
             </button>
           }
         }

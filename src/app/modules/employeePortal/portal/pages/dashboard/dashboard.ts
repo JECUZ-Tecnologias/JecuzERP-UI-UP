@@ -65,7 +65,7 @@ const PORTAL_LINKS: PortalLink[] = [
   ]),
   ...group('Férias e Licenças', [
     ['Minhas Férias', 'vacation/mine'],
-    ['Solicitar Férias', 'vacation/request'],
+    ['Pedir Férias', 'vacation/request'],
     ['Saldo de Férias', 'vacation/balance'],
     ['Calendário de Férias', 'vacation/calendar'],
     ['Férias da Equipa', 'vacation/team'],
@@ -141,7 +141,7 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('attendanceBar') attendanceBarRef!: ElementRef<HTMLCanvasElement>;
 
   // TODO: ligar ao utilizador autenticado
-  userName = 'Colaborador';
+  userName = 'Paulo Machado';
 
   // =====================================================================
   // Dados Reais do Jecuz ERP (Simulados para o Dashboard)
@@ -167,7 +167,7 @@ export class Dashboard implements OnInit, AfterViewInit, OnDestroy {
 
   // ---- Atalhos ----
   readonly quickLinks = [
-    { label: 'Solicitar Férias', route: '/portal/vacation/request', icon: 'bi-airplane' },
+    { label: 'Pedir Férias', route: '/portal/vacation/request', icon: 'bi-airplane' },
     { label: 'Recibos de Vencimento', route: '/portal/payments/receipts', icon: 'bi-receipt' },
     { label: 'Novo Pedido', route: '/portal/requests/new', icon: 'bi-plus-circle' },
     { label: 'Declarações', route: '/portal/documents/declarations', icon: 'bi-file-earmark-text' },

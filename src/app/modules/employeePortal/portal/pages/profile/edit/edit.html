@@ -1,77 +1,425 @@
-﻿<div class="profile-edit-page">
+﻿<div class="edit-page">
 
-  <!-- Toast de notificação -->
-  <div *ngIf="toast" class="toast" [class.toast-success]="toast.type === 'success'"
-       [class.toast-error]="toast.type === 'error'">
-    <i class="fas" [ngClass]="toast.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'"></i>
-    <span>{{ toast.message }}</span>
-    <button class="toast-close" (click)="dismissToast()"><i class="fas fa-times"></i></button>
-  </div>
-
-  <!-- Cabeçalho -->
-  <header class="page-header">
-    <div class="header-title">
-      <div class="icon-wrap">
-        <i class="fas fa-user-edit"></i>
-      </div>
-      <div>
-        <h1>Editar Perfil</h1>
-        <p>Atualize os seus dados pessoais, bancários ou dependentes</p>
-      </div>
+  <!-- Toast -->
+  @if (toast) {
+    <div class="toast" [class.toast-success]="toast.type === 'success'" [class.toast-error]="toast.type === 'error'" role="status">
+      <i class="bi" [ngClass]="toast.type === 'success' ? 'bi-check-circle' : 'bi-exclamation-circle'"></i>
+      <span>{{ toast.message }}</span>
+      <button type="button" class="toast-close" (click)="dismissToast()" aria-label="Fechar"><i class="bi bi-x-lg"></i></button>
     </div>
-    <a routerLink="/portal/profile/personal" class="btn-back">
-      <i class="fas fa-arrow-left"></i> Voltar ao Perfil
+  }
+
+  <!-- ============ Cabeçalho ============ -->
+  <header class="page-header">
+    <div class="titles">
+      <h1>Editar Perfil</h1>
+      <p>Altere diretamente os dados permitidos ou peça ao RH a alteração dos dados protegidos.</p>
+    </div>
+    <a routerLink="/portal/profile/personal" class="btn-secondary">
+      <i class="bi bi-arrow-left"></i> Voltar ao Perfil
     </a>
   </header>
 
-  <!-- Tabs -->
-  <nav class="tabs" role="tablist">
-    <button
-      *ngFor="let tab of tabs"
-      class="tab"
-      role="tab"
-      [class.active]="activeTab === tab.key"
-      (click)="setTab(tab.key)">
-      <i class="fas" [ngClass]="tab.icon"></i>
-      <div class="tab-text">
-        <span class="tab-label">{{ tab.label }}</span>
-        <span class="tab-description">{{ tab.description }}</span>
-      </div>
+  <!-- ============ Quem pode alterar o quê ============ -->
+  <nav class="scope-row" role="tablist" aria-label="Tipos de alteração">
+    <button type="button" role="tab" class="scope-card level-direct" [class.active]="activeTab === 'direct'"
+            [attr.aria-selected]="activeTab === 'direct'" (click)="setTab('direct')">
+      <span class="scope-icon"><i class="bi bi-pencil-square"></i></span>
+      <span class="scope-text">
+        <span class="scope-tag">Edita diretamente</span>
+        <strong>{{ directFieldCount }} campos</strong>
+        <small>Fotografia, telemóvel e endereço</small>
+      </span>
+    </button>
+
+    <button type="button" role="tab" class="scope-card level-request" [class.active]="activeTab === 'request'"
+            [attr.aria-selected]="activeTab === 'request'" (click)="setTab('request')">
+      <span class="scope-icon"><i class="bi bi-send-check"></i></span>
+      <span class="scope-text">
+        <span class="scope-tag">Mediante pedido</span>
+        <strong>{{ changeTypes.length }} tipos de alteração</strong>
+        <small>Nome, nascimento, estado civil, banco, dependentes…</small>
+      </span>
+      @if (pendingCount > 0) {
+        <span class="scope-badge">{{ pendingCount }}</span>
+      }
+    </button>
+
+    <button type="button" role="tab" class="scope-card level-admin" [class.active]="activeTab === 'protected'"
+            [attr.aria-selected]="activeTab === 'protected'" (click)="setTab('protected')">
+      <span class="scope-icon"><i class="bi bi-lock"></i></span>
+      <span class="scope-text">
+        <span class="scope-tag">Só administrador</span>
+        <strong>{{ protectedItems.length }} grupos de dados</strong>
+        <small>Cargo, contrato, salário, email corporativo…</small>
+      </span>
     </button>
   </nav>
 
-  <!-- Conteúdo dinâmico -->
-  <div class="form-content">
+  <!-- ===================================================================
+       1) EDIÇÃO DIRETA
+       =================================================================== -->
+  @if (activeTab === 'direct') {
+    <div class="panel">
 
-    <!-- Dados Pessoais -->
-    <div *ngIf="activeTab === 'personal'" class="tab-panel">
-      <app-personal-form
-        [initialData]="personalInitialData"
-        [initialPhotoUrl]="'https://randomuser.me/api/portraits/men/32.jpg'"
-        (saved)="onPersonalSaved($event)"
-        (cancelled)="onCancelled()">
-      </app-personal-form>
+      <div class="notice">
+        <i class="bi bi-info-circle"></i>
+        <span>
+          Estes dados são guardados de imediato. Para alterar o nome, a data de nascimento, o estado civil, os dados
+          bancários ou os dependentes, é necessário
+          <button type="button" class="inline-link" (click)="setTab('request')">submeter um pedido de alteração</button>.
+        </span>
+      </div>
+
+      <div class="grid">
+
+        <!-- Fotografia -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="icon-wrap"><i class="bi bi-camera"></i></span>
+              <h2>Fotografia</h2>
+            </div>
+            <span class="level-badge direct"><i class="bi bi-pencil"></i> Editável</span>
+          </div>
+
+          <div class="photo-box">
+            @if (shownPhoto) {
+              <img [src]="shownPhoto" [alt]="fullName" (error)="photoFailed = true">
+            } @else {
+              <span class="photo-fallback">{{ initials }}</span>
+            }
+
+            <div class="photo-actions">
+              <label class="btn-pill file-btn">
+                <i class="bi bi-upload"></i> Escolher imagem
+                <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onPhotoSelected($event)">
+              </label>
+              @if (photoFile) {
+                <button type="button" class="btn-pill" (click)="clearPhotoSelection()">
+                  <i class="bi bi-x-lg"></i> Remover seleção
+                </button>
+              }
+              <small class="hint">JPG, PNG ou WebP · até 2 MB</small>
+              @if (photoError) {
+                <small class="field-error"><i class="bi bi-exclamation-circle"></i> {{ photoError }}</small>
+              }
+              @if (photoFile) {
+                <small class="hint ok"><i class="bi bi-check-circle"></i> {{ photoFile.name }} — guarde para aplicar.</small>
+              }
+            </div>
+          </div>
+        </section>
+
+        <!-- Contacto -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="icon-wrap"><i class="bi bi-telephone"></i></span>
+              <h2>Contacto</h2>
+            </div>
+            <span class="level-badge direct"><i class="bi bi-pencil"></i> Editável</span>
+          </div>
+
+          <div class="fields">
+            <div class="field">
+              <label for="f-phone">Telemóvel</label>
+              <input id="f-phone" type="tel" class="input" autocomplete="tel" placeholder="+244 900 000 000"
+                     [(ngModel)]="draft['phone']" (blur)="touch('phone')" [class.invalid]="showError('phone')">
+              @if (showError('phone')) {
+                <small class="field-error"><i class="bi bi-exclamation-circle"></i> {{ errors['phone'] }}</small>
+              }
+            </div>
+
+            <div class="field">
+              <label for="f-email">Email corporativo</label>
+              <div class="input locked">
+                <i class="bi bi-lock"></i>
+                <span>{{ protectedItems[0].value }}</span>
+              </div>
+              <small class="hint">Gerido pela empresa — só o administrador pode alterar.</small>
+            </div>
+          </div>
+        </section>
+
+        <!-- Endereço -->
+        <section class="card span-all">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="icon-wrap"><i class="bi bi-geo-alt"></i></span>
+              <h2>Endereço Residencial</h2>
+            </div>
+            <span class="level-badge direct"><i class="bi bi-pencil"></i> Editável</span>
+          </div>
+
+          <div class="fields address-grid">
+            @for (f of addressFields; track f.key) {
+              <div class="field" [style.grid-column]="'span ' + f.span">
+                <label [for]="'f-' + f.key">{{ f.label }}</label>
+                <input [id]="'f-' + f.key" type="text" class="input" [placeholder]="f.placeholder || ''"
+                       [(ngModel)]="draft[f.key]" (blur)="touch(f.key)" [class.invalid]="showError(f.key)">
+                @if (showError(f.key)) {
+                  <small class="field-error"><i class="bi bi-exclamation-circle"></i> {{ errors[f.key] }}</small>
+                }
+              </div>
+            }
+          </div>
+        </section>
+      </div>
+
+      <!-- Barra de ações -->
+      <div class="action-bar">
+        <span class="dirty-note" [class.on]="dirty">
+          <i class="bi" [ngClass]="dirty ? 'bi-dot' : 'bi-check2'"></i>
+          {{ dirty ? 'Tem alterações por guardar' : 'Sem alterações' }}
+        </span>
+        <div class="action-buttons">
+          <button type="button" class="btn-secondary" (click)="resetDirect()" [disabled]="!dirty || savingDirect">
+            <i class="bi bi-arrow-counterclockwise"></i> Repor
+          </button>
+          <button type="button" class="btn-primary" (click)="saveDirect()" [disabled]="!dirty || savingDirect">
+            @if (savingDirect) {
+              <span class="mini-spinner"></span> A guardar...
+            } @else {
+              <i class="bi bi-check-lg"></i> Guardar alterações
+            }
+          </button>
+        </div>
+      </div>
     </div>
+  }
 
-    <!-- Dados Bancários -->
-    <div *ngIf="activeTab === 'bank'" class="tab-panel">
-      <app-bank-form
-        [initialData]="bankInitialData"
-        (saved)="onBankSaved($event)"
-        (cancelled)="onCancelled()">
-      </app-bank-form>
+  <!-- ===================================================================
+       2) PEDIDOS DE ALTERAÇÃO
+       =================================================================== -->
+  @if (activeTab === 'request') {
+    <div class="panel">
+
+      <div class="notice">
+        <i class="bi bi-shield-check"></i>
+        <span>
+          Por segurança, estes dados <strong>não podem ser alterados diretamente</strong>. Escolha o que pretende
+          corrigir, justifique e anexe o documento comprovativo. O RH analisa o pedido e atualiza o seu perfil depois de o aprovar.
+        </span>
+      </div>
+
+      <!-- Passo 1: tipo -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="step">1</span>
+            <h2>O que pretende alterar?</h2>
+          </div>
+          <span class="level-badge request"><i class="bi bi-send-check"></i> Mediante pedido</span>
+        </div>
+
+        <div class="type-grid" role="radiogroup" aria-label="Tipo de alteração">
+          @for (t of changeTypes; track t.key) {
+            <button type="button" role="radio" class="type-card" [class.active]="selectedType === t.key"
+                    [attr.aria-checked]="selectedType === t.key" (click)="selectType(t.key)">
+              <span class="type-icon"><i class="bi" [ngClass]="t.icon"></i></span>
+              <span class="type-text">
+                <strong>{{ t.label }}</strong>
+                <small>{{ t.description }}</small>
+              </span>
+              @if (selectedType === t.key) {
+                <i class="bi bi-check-circle-fill type-check"></i>
+              }
+            </button>
+          }
+        </div>
+      </section>
+
+      <!-- Passo 2: formulário do pedido -->
+      @if (selectedDef; as def) {
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="step">2</span>
+              <h2>Pedido de alteração: {{ def.label }}</h2>
+            </div>
+            <button type="button" class="btn-pill" (click)="cancelSelection()"><i class="bi bi-x-lg"></i> Cancelar</button>
+          </div>
+
+          <div class="fields request-grid">
+            @for (f of def.fields; track f.key) {
+              <div class="field">
+                <label [for]="'r-' + f.key">{{ def.key === 'dependent' ? f.label : 'Novo valor — ' + f.label }}</label>
+
+                @if (def.key !== 'dependent' && currentValue(f)) {
+                  <small class="current"><i class="bi bi-dash-circle"></i> Atual: {{ currentValue(f) }}</small>
+                }
+
+                @switch (f.type) {
+                  @case ('select') {
+                    <select [id]="'r-' + f.key" class="input" [(ngModel)]="requestForm[f.key]" [class.invalid]="showRequestError(f.key)">
+                      <option value="" disabled>Selecione...</option>
+                      @for (o of f.options; track o.value) {
+                        <option [value]="o.value">{{ o.label }}</option>
+                      }
+                    </select>
+                  }
+                  @case ('date') {
+                    <input [id]="'r-' + f.key" type="date" class="input" [(ngModel)]="requestForm[f.key]" [class.invalid]="showRequestError(f.key)">
+                  }
+                  @default {
+                    <input [id]="'r-' + f.key" type="text" class="input" [placeholder]="f.placeholder || ''"
+                           [(ngModel)]="requestForm[f.key]" [class.invalid]="showRequestError(f.key)">
+                  }
+                }
+
+                @if (showRequestError(f.key)) {
+                  <small class="field-error"><i class="bi bi-exclamation-circle"></i> {{ requestErrors[f.key] }}</small>
+                }
+              </div>
+            }
+          </div>
+
+          @if (showRequestError('_none')) {
+            <small class="field-error block"><i class="bi bi-exclamation-circle"></i> {{ requestErrors['_none'] }}</small>
+          }
+
+          <div class="field full">
+            <label for="r-justification">Motivo do pedido</label>
+            <textarea id="r-justification" class="input" rows="3" maxlength="500"
+                      placeholder="Explique porque precisa desta alteração."
+                      [(ngModel)]="justification" [class.invalid]="showRequestError('_justification')"></textarea>
+            <div class="counter">{{ justification.length }}/500</div>
+            @if (showRequestError('_justification')) {
+              <small class="field-error"><i class="bi bi-exclamation-circle"></i> {{ requestErrors['_justification'] }}</small>
+            }
+          </div>
+
+          <div class="field full">
+            <label>Documento comprovativo @if (def.document.required) { <span class="req">obrigatório</span> }</label>
+            <small class="hint">{{ def.document.label }} · PDF, JPG ou PNG · até 5 MB</small>
+
+            @if (attachment) {
+              <div class="file-chip">
+                <i class="bi bi-file-earmark-check"></i>
+                <span class="file-name">{{ attachment.name }}</span>
+                <small>{{ formatSize(attachment.size) }}</small>
+                <button type="button" class="file-remove" (click)="removeAttachment()" aria-label="Remover ficheiro"><i class="bi bi-x-lg"></i></button>
+              </div>
+            } @else {
+              <label class="dropzone" [class.invalid]="showRequestError('_attachment')">
+                <i class="bi bi-cloud-arrow-up"></i>
+                <span>Clique para anexar o documento</span>
+                <input type="file" accept="application/pdf,image/jpeg,image/png" (change)="onAttachmentSelected($event)">
+              </label>
+            }
+
+            @if (attachmentError) {
+              <small class="field-error"><i class="bi bi-exclamation-circle"></i> {{ attachmentError }}</small>
+            } @else if (showRequestError('_attachment')) {
+              <small class="field-error"><i class="bi bi-exclamation-circle"></i> {{ requestErrors['_attachment'] }}</small>
+            }
+          </div>
+
+          <div class="action-bar inline">
+            <span class="dirty-note on"><i class="bi bi-clock-history"></i> Fica pendente até o RH aprovar</span>
+            <div class="action-buttons">
+              <button type="button" class="btn-secondary" (click)="cancelSelection()" [disabled]="sendingRequest">Cancelar</button>
+              <button type="button" class="btn-primary" (click)="submitRequest()" [disabled]="sendingRequest">
+                @if (sendingRequest) {
+                  <span class="mini-spinner"></span> A enviar...
+                } @else {
+                  <i class="bi bi-send"></i> Submeter pedido
+                }
+              </button>
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- Histórico de pedidos -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span class="icon-wrap"><i class="bi bi-clock-history"></i></span>
+            <h2>Meus pedidos de alteração</h2>
+          </div>
+          <a routerLink="/portal/requests/ongoing" class="card-link">Todos os pedidos <i class="bi bi-arrow-right"></i></a>
+        </div>
+
+        <div class="request-list">
+          @for (r of requests; track trackByRequest($index, r)) {
+            <article class="request-item" [ngClass]="'st-' + r.status">
+              <div class="request-top">
+                <div>
+                  <span class="request-id">{{ r.id }}</span>
+                  <strong class="request-type">{{ r.typeLabel }}</strong>
+                </div>
+                <span class="status-chip" [ngClass]="'st-' + r.status">
+                  <i class="bi" [ngClass]="getStatusIcon(r.status)"></i> {{ getStatusLabel(r.status) }}
+                </span>
+              </div>
+
+              <ul class="change-list">
+                @for (c of r.changes; track c.label) {
+                  <li>
+                    <span class="change-label">{{ c.label }}</span>
+                    <span class="change-from">{{ c.from }}</span>
+                    <i class="bi bi-arrow-right"></i>
+                    <span class="change-to">{{ c.to }}</span>
+                  </li>
+                }
+              </ul>
+
+              <div class="request-meta">
+                <span><i class="bi bi-calendar3"></i> {{ formatDateTime(r.createdAt) }}</span>
+                @if (r.attachmentName) {
+                  <span><i class="bi bi-paperclip"></i> {{ r.attachmentName }}</span>
+                }
+                @if (r.status === 'pending') {
+                  <button type="button" class="link-btn" (click)="cancelRequest(r)">Cancelar pedido</button>
+                }
+              </div>
+            </article>
+          } @empty {
+            <div class="empty-inline">
+              <i class="bi bi-inbox"></i>
+              <span>Ainda não submeteu nenhum pedido de alteração.</span>
+            </div>
+          }
+        </div>
+      </section>
     </div>
+  }
 
-    <!-- Dependentes -->
-    <div *ngIf="activeTab === 'dependent'" class="tab-panel">
-      <app-dependent-form
-        [initialData]="dependentInitialData"
-        mode="create"
-        (saved)="onDependentSaved($event)"
-        (cancelled)="onCancelled()">
-      </app-dependent-form>
+  <!-- ===================================================================
+       3) PROTEGIDOS (SÓ ADMINISTRADOR)
+       =================================================================== -->
+  @if (activeTab === 'protected') {
+    <div class="panel">
+
+      <div class="notice">
+        <i class="bi bi-lock"></i>
+        <span>
+          Estes dados são geridos pelo RH e pela administração. Pode consultá-los, mas não alterá-los.
+          Se encontrar um erro, <a routerLink="/portal/helpdesk/new">abra um atendimento</a>.
+        </span>
+      </div>
+
+      <div class="protected-grid">
+        @for (p of protectedItems; track p.label) {
+          <div class="protected-item">
+            <span class="protected-icon"><i class="bi" [ngClass]="p.icon"></i></span>
+            <div class="protected-text">
+              <strong>{{ p.label }}</strong>
+              <small>{{ p.note }}</small>
+              @if (p.value) {
+                <span class="protected-value">{{ p.value }}</span>
+              }
+            </div>
+            @if (p.route) {
+              <a [routerLink]="p.route" class="card-link" [attr.aria-label]="'Consultar ' + p.label">Consultar <i class="bi bi-arrow-right"></i></a>
+            }
+            <span class="level-badge admin"><i class="bi bi-lock"></i> Só admin</span>
+          </div>
+        }
+      </div>
     </div>
-
-  </div>
+  }
 
 </div>

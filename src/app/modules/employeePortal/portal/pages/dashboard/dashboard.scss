@@ -112,7 +112,6 @@ button, select { font-family: inherit; }
     padding: 0 16px;
     border-radius: 14px;
     background: var(--card-bg);
-    box-shadow: var(--shadow-pill);
     color: var(--text-muted);
 
     input {
@@ -172,7 +171,6 @@ button, select { font-family: inherit; }
   height: 40px;
   border-radius: 12px;
   background: var(--card-bg);
-  box-shadow: var(--shadow-pill);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -242,7 +240,6 @@ button, select { font-family: inherit; }
 .btn-primary {
   background: linear-gradient(90deg, var(--blue), var(--aqua));
   color: #ffffff;
-  box-shadow: 0 6px 16px rgba(15, 74, 123, 0.28);
 
   &:hover { filter: brightness(1.08); }
 
@@ -257,7 +254,6 @@ button, select { font-family: inherit; }
 .btn-secondary {
   background: var(--card-bg);
   color: var(--blue);
-  box-shadow: var(--shadow-pill);
 }
 
 /* ===== KPI ROW ===== */

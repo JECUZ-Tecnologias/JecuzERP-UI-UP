@@ -1,143 +1,307 @@
-﻿<div class="profile-professional-page">
+﻿<div class="professional-page">
 
-  <div *ngIf="loading" class="loading-state">
-    <div class="spinner"></div>
-    <p>A carregar dados profissionais...</p>
-  </div>
+  @if (loading) {
+    <!-- ============ A carregar ============ -->
+    <div class="state-box" role="status">
+      <div class="spinner"></div>
+      <p>A carregar dados profissionais...</p>
+    </div>
+  } @else if (error || !profile) {
+    <!-- ============ Erro ============ -->
+    <div class="state-box">
+      <span class="state-icon"><i class="bi bi-exclamation-triangle"></i></span>
+      <h3>Não foi possível carregar os dados profissionais</h3>
+      <p>Verifique a ligação e tente novamente.</p>
+      <button type="button" class="btn-primary" (click)="load()">
+        <i class="bi bi-arrow-repeat"></i> Tentar novamente
+      </button>
+    </div>
+  } @else {
 
-  <ng-container *ngIf="!loading && profile">
+    @if (profile; as p) {
 
-    <header class="page-header">
-      <div class="header-title">
-        <div class="icon-wrap icon-blue"><i class="fas fa-briefcase"></i></div>
-        <div>
+      <!-- ============ Cabeçalho ============ -->
+      <header class="page-header">
+        <div class="titles">
           <h1>Dados Profissionais</h1>
-          <p>Informações contratuais e de carreira</p>
+          <p>Informações contratuais e de carreira, geridas pelos Recursos Humanos.</p>
         </div>
-      </div>
-      <a routerLink="/portal/profile/edit" class="btn-primary">
-        <i class="fas fa-edit"></i> Editar
-      </a>
-    </header>
+        <div class="header-actions">
+          <a routerLink="/portal/profile/personal" class="btn-secondary">
+            <i class="bi bi-person"></i> Meu Perfil
+          </a>
+          <a routerLink="/portal/profile/edit" [queryParams]="{ tab: 'request' }" class="btn-primary">
+            <i class="bi bi-pencil-square"></i> Pedir alteração
+          </a>
+        </div>
+      </header>
 
-    <div class="profile-sections">
+      <!-- ============ Cartão da função atual ============ -->
+      <section class="hero" aria-label="Função atual">
+        <div class="hero-icon"><i class="bi bi-briefcase"></i></div>
 
-      <!-- Contrato -->
-      <section class="info-card">
-        <div class="card-header">
-          <div class="card-title">
-            <div class="icon-wrap icon-blue"><i class="fas fa-file-contract"></i></div>
-            <h2>Contrato</h2>
+        <div class="hero-info">
+          <span class="hero-kicker">Função atual</span>
+          <h2>{{ p.position.currentPosition }}</h2>
+          <div class="hero-chips">
+            <span class="hero-chip"><i class="bi bi-building"></i> {{ p.position.department }}</span>
+            <span class="hero-chip"><i class="bi bi-geo-alt"></i> {{ p.position.workLocation }}</span>
+            <span class="hero-chip"><i class="bi bi-clock"></i> {{ p.position.workSchedule }}</span>
           </div>
-          <span class="status-badge" [class.active]="profile.contract.status === 'active'">
-            <i class="fas fa-circle"></i> Ativo
-          </span>
         </div>
-        <div class="card-body">
+
+        <span class="contract-badge" [class.active]="p.contract.status === 'active'">
+          <i class="bi bi-circle-fill"></i> Contrato {{ getContractStatusLabel(p.contract.status) }}
+        </span>
+      </section>
+
+      <!-- ============ Resumo ============ -->
+      <section class="stats-row" aria-label="Resumo">
+        <div class="stat-card">
+          <span class="stat-icon"><i class="bi bi-hourglass-split"></i></span>
+          <div>
+            <span class="stat-value">{{ getSeniority(p.contract.startDate) }}</span>
+            <span class="stat-label">Antiguidade</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon"><i class="bi bi-person-workspace"></i></span>
+          <div>
+            <span class="stat-value">{{ timeInPosition }}</span>
+            <span class="stat-label">Tempo na função atual</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon"><i class="bi bi-clock-history"></i></span>
+          <div>
+            <span class="stat-value">{{ p.contract.weeklyHours }}h / semana</span>
+            <span class="stat-label">Carga horária</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon"><i class="bi bi-gift"></i></span>
+          <div>
+            <span class="stat-value">{{ anniversaryLabel(p.contract.startDate) }}</span>
+            <span class="stat-label">Próximo aniversário na empresa</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ Atalhos ============ -->
+      <nav class="quick-row" aria-label="Carreira e desempenho">
+        @for (l of careerLinks; track l.route) {
+          <a class="quick-tile" [routerLink]="l.route">
+            <span class="q-icon"><i class="bi" [ngClass]="l.icon"></i></span>
+            <span class="q-label">{{ l.label }}</span>
+          </a>
+        }
+      </nav>
+
+      <!-- ============ Secções ============ -->
+      <div class="sections">
+
+        <!-- Contrato -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="icon-wrap"><i class="bi bi-file-earmark-text"></i></span>
+              <h2>Contrato</h2>
+            </div>
+            <span class="lock-note" title="Só o administrador pode alterar estes dados">
+              <i class="bi bi-lock"></i> Gerido pelo RH
+            </span>
+          </div>
+
           <div class="info-grid">
             <div class="info-item">
               <span class="info-label">Tipo de contrato</span>
-              <span class="info-value">{{ profile.contract.type }}</span>
+              <span class="info-value">{{ p.contract.type }}</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Estado</span>
+              <span class="info-value">
+                <span class="status-chip" [class.active]="p.contract.status === 'active'">
+                  {{ getContractStatusLabel(p.contract.status) }}
+                </span>
+              </span>
             </div>
             <div class="info-item">
               <span class="info-label">Categoria</span>
-              <span class="info-value">{{ profile.contract.category }}</span>
+              <span class="info-value">{{ p.contract.category }}</span>
             </div>
             <div class="info-item">
               <span class="info-label">Nível</span>
-              <span class="info-value">{{ profile.contract.level }}</span>
+              <span class="info-value">{{ p.contract.level }}</span>
             </div>
             <div class="info-item">
               <span class="info-label">Data de admissão</span>
-              <span class="info-value">{{ formatDate(profile.contract.startDate) }}</span>
+              <span class="info-value">{{ formatDate(p.contract.startDate) }}</span>
             </div>
             <div class="info-item">
               <span class="info-label">Antiguidade</span>
-              <span class="info-value highlight">{{ getSeniority(profile.contract.startDate) }}</span>
+              <span class="info-value highlight">{{ getSeniority(p.contract.startDate) }}</span>
             </div>
-            <div class="info-item">
+            <div class="info-item span-2">
               <span class="info-label">Horas semanais</span>
-              <span class="info-value">{{ profile.contract.weeklyHours }}h / semana</span>
+              <div class="hours-bar" role="progressbar" [attr.aria-valuenow]="p.contract.weeklyHours" aria-valuemin="0" aria-valuemax="48" aria-label="Carga horária semanal">
+                <div class="hours-fill" [style.width.%]="(p.contract.weeklyHours / 48) * 100"></div>
+              </div>
+              <span class="hours-text">{{ p.contract.weeklyHours }}h de 48h (limite semanal)</span>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Posição -->
-      <section class="info-card">
-        <div class="card-header">
-          <div class="card-title">
-            <div class="icon-wrap icon-purple"><i class="fas fa-user-tie"></i></div>
-            <h2>Posição Atual</h2>
+        <!-- Posição atual -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="icon-wrap"><i class="bi bi-person-badge"></i></span>
+              <h2>Posição Atual</h2>
+            </div>
+            <span class="lock-note" title="Só o administrador pode alterar estes dados">
+              <i class="bi bi-lock"></i> Gerido pelo RH
+            </span>
           </div>
-        </div>
-        <div class="card-body">
+
           <div class="info-grid">
-            <div class="info-item full">
+            <div class="info-item span-2">
               <span class="info-label">Cargo</span>
-              <span class="info-value large">{{ profile.position.currentPosition }}</span>
+              <span class="info-value large">{{ p.position.currentPosition }}</span>
             </div>
             <div class="info-item">
               <span class="info-label">Departamento</span>
-              <span class="info-value">{{ profile.position.department }}</span>
+              <span class="info-value">{{ p.position.department }}</span>
             </div>
             <div class="info-item">
               <span class="info-label">Centro de custo</span>
-              <span class="info-value">{{ profile.position.costCenter }}</span>
-            </div>
-            <div class="info-item">
-              <span class="info-label">Gestor direto</span>
-              <span class="info-value">{{ profile.position.manager }}</span>
-            </div>
-            <div class="info-item">
-              <span class="info-label">Função do gestor</span>
-              <span class="info-value">{{ profile.position.managerPosition }}</span>
+              <span class="info-value mono">{{ p.position.costCenter }}</span>
             </div>
             <div class="info-item">
               <span class="info-label">Local de trabalho</span>
-              <span class="info-value"><i class="fas fa-map-marker-alt"></i> {{ profile.position.workLocation }}</span>
+              <span class="info-value"><i class="bi bi-geo-alt"></i> {{ p.position.workLocation }}</span>
             </div>
             <div class="info-item">
               <span class="info-label">Horário</span>
-              <span class="info-value"><i class="fas fa-clock"></i> {{ profile.position.workSchedule }}</span>
+              <span class="info-value"><i class="bi bi-clock"></i> {{ p.position.workSchedule }}</span>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Histórico de Carreira (timeline) -->
-      <section class="info-card full-width">
-        <div class="card-header">
-          <div class="card-title">
-            <div class="icon-wrap icon-green"><i class="fas fa-chart-line"></i></div>
-            <h2>Histórico de Carreira</h2>
+        <!-- Gestor direto -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="icon-wrap"><i class="bi bi-diagram-3"></i></span>
+              <h2>Gestor Direto</h2>
+            </div>
+            <a routerLink="/portal/organogram" class="card-link">Organograma <i class="bi bi-arrow-right"></i></a>
           </div>
-        </div>
-        <div class="card-body">
-          <div class="timeline">
-            <div *ngFor="let item of profile.progressHistory; let i = index" class="timeline-item">
-              <div class="timeline-marker" [style.background-color]="getProgressColor(item.type)">
-                <i class="fas" [ngClass]="getProgressIcon(item.type)"></i>
-              </div>
-              <div class="timeline-content">
-                <div class="timeline-header">
-                  <span class="timeline-type" [style.color]="getProgressColor(item.type)">
-                    {{ getProgressLabel(item.type) }}
-                  </span>
-                  <span class="timeline-date">{{ formatDate(item.date) }}</span>
-                </div>
+
+          <div class="manager">
+            <span class="avatar">{{ getInitials(p.position.manager) }}</span>
+            <div class="manager-info">
+              <strong>{{ p.position.manager }}</strong>
+              <span>{{ p.position.managerPosition }}</span>
+            </div>
+          </div>
+
+          <div class="chip-row">
+            <a class="chip" routerLink="/portal/my-team">Minha equipa</a>
+            <a class="chip" routerLink="/portal/employee-directory">Diretório</a>
+            <a class="chip" routerLink="/portal/helpdesk/new">Contactar RH</a>
+          </div>
+        </section>
+
+        <!-- Última alteração -->
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="icon-wrap"><i class="bi bi-stars"></i></span>
+              <h2>Última Evolução</h2>
+            </div>
+          </div>
+
+          @if (lastChange; as last) {
+            <div class="last-change" [ngClass]="getProgressClass(last.type)">
+              <span class="timeline-marker"><i class="bi" [ngClass]="getProgressIcon(last.type)"></i></span>
+              <div>
+                <span class="timeline-type">{{ getProgressLabel(last.type) }}</span>
                 <div class="timeline-title">
-                  <span class="from">{{ item.fromPosition }}</span>
-                  <i class="fas fa-arrow-right"></i>
-                  <span class="to">{{ item.toPosition }}</span>
+                  <span class="from">{{ last.fromPosition }}</span>
+                  <i class="bi bi-arrow-right"></i>
+                  <span class="to">{{ last.toPosition }}</span>
                 </div>
-                <p class="timeline-notes" *ngIf="item.notes">{{ item.notes }}</p>
+                <span class="timeline-date">{{ formatDate(last.date) }} · há {{ formatDuration(last.date) }}</span>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
+          } @else {
+            <div class="empty-inline">
+              <i class="bi bi-graph-up"></i>
+              <span>Ainda não há alterações de carreira registadas.</span>
+            </div>
+          }
+        </section>
 
-    </div>
-  </ng-container>
+        <!-- Histórico de carreira -->
+        <section class="card span-all">
+          <div class="card-header">
+            <div class="card-title">
+              <span class="icon-wrap"><i class="bi bi-graph-up-arrow"></i></span>
+              <h2>Histórico de Carreira</h2>
+            </div>
+            <div class="filters" role="tablist" aria-label="Filtrar histórico">
+              @for (f of historyFilters; track f.key) {
+                <button type="button" role="tab" class="filter-chip" [class.active]="historyFilter === f.key"
+                        [attr.aria-selected]="historyFilter === f.key" (click)="setHistoryFilter(f.key)">
+                  {{ f.label }}
+                  <span class="chip-count">{{ countByKind(f.key) }}</span>
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="timeline">
+            @for (item of visibleHistory; track item.date + item.toPosition) {
+              <div class="timeline-item" [ngClass]="getProgressClass(item.type)">
+                <span class="timeline-marker"><i class="bi" [ngClass]="getProgressIcon(item.type)"></i></span>
+                <div class="timeline-content">
+                  <div class="timeline-header">
+                    <span class="timeline-type">
+                      {{ getProgressLabel(item.type) }}
+                      @if (isCurrent(item)) {
+                        <span class="current-badge">Mais recente</span>
+                      }
+                    </span>
+                    <span class="timeline-date">{{ formatDate(item.date) }}</span>
+                  </div>
+                  <div class="timeline-title">
+                    <span class="from">{{ item.fromPosition }}</span>
+                    <i class="bi bi-arrow-right"></i>
+                    <span class="to">{{ item.toPosition }}</span>
+                  </div>
+                  @if (item.notes) {
+                    <p class="timeline-notes">{{ item.notes }}</p>
+                  }
+                </div>
+              </div>
+            } @empty {
+              <div class="empty-inline">
+                <i class="bi bi-graph-up"></i>
+                <span>Sem registos para este filtro.</span>
+              </div>
+            }
+          </div>
+
+          @if (hiddenHistoryCount > 0) {
+            <button type="button" class="btn-more" (click)="toggleHistory()">
+              <i class="bi" [ngClass]="historyExpanded ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+              {{ historyExpanded ? 'Mostrar menos' : 'Ver tudo (' + hiddenHistoryCount + ' mais)' }}
+            </button>
+          }
+        </section>
+
+      </div>
+    }
+  }
+
 </div>

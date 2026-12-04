@@ -36,7 +36,7 @@
             } @else {
               @for (item of filteredJobs; track item.id) {
                 <tr>
-                  <td   class="text-secondary fw-mono">{{ item.code || 'N/D' }}</td>
+                  <td   class="text-secondary fw-mono">{{ item.code }}</td>
                   <td   class="fw-semibold">{{ item.name }}</td>
                   <td    class="text-muted small table-cell-desc"><div class="table-desc" [title]="item.description || 'Sem descrição' ">{{ item.description || 'Sem descrição' }}</div></td>
                   <td   class="text-end">

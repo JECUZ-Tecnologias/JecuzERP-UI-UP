@@ -5,15 +5,19 @@ import { authGuard } from './core/guards/auth.guard';
 import { Home } from './jecuzPortal/home/home';
 import { AuthRegister } from './jecuzAuth/auth-register/auth-register';
 import { OtpVerify } from './jecuzAuth/otp-verify/otp-verify';
+import { LandingPage } from './landing-page/landing-page';
 
 export const routes: Routes = [
+  // ===== Landing page pública =====
+  { path: '', component: LandingPage, pathMatch: 'full' },
+
   // ===== Rotas públicas =====
   { path: 'login', component: Login },
   { path: 'forgot-password', component: ForgotPassword },
   { path: 'register', component: AuthRegister },
   { path: 'verify-otp', component: OtpVerify },
 
-  // ===== Home (landing) =====
+  // ===== Home (portal, protegido) =====
   {
     path: 'home',
     component: Home,

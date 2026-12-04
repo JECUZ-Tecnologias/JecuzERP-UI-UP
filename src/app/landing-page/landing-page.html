@@ -1,1 +1,252 @@
-<p>landing-page works!</p>
+<header class="topo">
+  <div class="w barra">
+    <a class="logo" href="#inicio" (click)="irPara($event, 'inicio')" aria-label="Jecuz ERP">
+        <img src="favicon.png" alt="JECUZ Icon" class="logo-icon" /> <div class="erp-jecuz">JECUZ</div> <div class="erp-orto">ERP</div> 
+    </a>
+    <nav [class.aberto]="menuAberto()" aria-label="Principal">
+      @for (m of menu; track m.id) {
+        <a [href]="'#' + m.id" (click)="irPara($event, m.id)">{{ m.rotulo }}</a>
+      }
+      <a class="so-movel" routerLink="/login">Entrar</a>
+    </nav>
+    <div class="acoes">
+      <a class="btn" routerLink="/login">Entrar</a>
+      <a class="btn p" routerLink="/register">Experimente grátis</a>
+    </div>
+    <button class="menu-btn" type="button" (click)="alternarMenu()" [attr.aria-expanded]="menuAberto()" aria-label="Abrir menu">Menu</button>
+  </div>
+</header>
+
+<main id="inicio">
+  <section class="hero">
+    <div class="w">
+      <h1>Acelere a gestão da <b>sua Empresa</b> <span class="tg"></span> <s>com a Jecuz</s></h1>
+      <p class="lead">A plataforma inteligente que unifica Recursos Humanos, Reconciliação Financeira e Operações num só lugar. Otimize processos e impulsione o seu negócio.</p>
+      <div class="btns">
+        <a class="btn lg" href="#contacto" (click)="irPara($event, 'contacto')">Agende uma demonstração</a>
+        <a class="btn p lg" routerLink="/register">Experimente grátis →</a>
+      </div>
+      <div class="logos" aria-label="Integra-se com">
+        @for (l of logos; track l) { <span>{{ l }}</span> }
+      </div>
+
+      <div class="orbit">
+        <svg class="linhas" viewBox="0 0 980 320" preserveAspectRatio="none" aria-hidden="true">
+          <g fill="none" stroke="var(--blue2)" stroke-opacity=".5" stroke-dasharray="4 5">
+            <path d="M60 40C200 40 220 200 330 250" /><path d="M60 100C180 100 230 220 330 260" />
+            <path d="M60 160C160 170 240 240 330 270" /><path d="M920 60C780 60 760 200 650 250" />
+            <path d="M920 150C800 150 740 230 650 262" />
+          </g>
+        </svg>
+        <div class="lc">
+          @for (a of apps; track a) { <span class="ic">{{ a }}</span> }
+        </div>
+        <div class="anel">
+          <div class="avs">
+            @for (a of avatares; track a.sigla) { <i [style.background]="a.cor">{{ a.sigla }}</i> }
+          </div>
+          <span class="rl">Colaboradores</span>
+        </div>
+        @for (f of flutuantes; track f.titulo) {
+          <div class="fl" [style.top.px]="f.topo" [style.animation-delay.s]="f.atraso">
+            <b>{{ f.titulo }}</b>{{ f.texto }} <em>✓</em>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="modulos">
+    <div class="w">
+      <div class="hd">
+        <span class="eb">Módulos</span>
+        <h2>Quatro módulos, <b>possibilidades infinitas</b> para a sua empresa</h2>
+        <p>Comece pelo que é mais urgente e junte os outros quando fizer sentido.</p>
+      </div>
+      <div class="frame">
+        <div class="bc w6">
+          <div>
+            <h3>Jecuz HCM</h3>
+            <p>Gestão completa do capital humano, da admissão à saída do colaborador.</p>
+            <ul><li>Ficha única e processamento salarial</li><li>Assiduidade, férias e ausências</li><li>Recrutamento e desempenho</li></ul>
+          </div>
+          <div class="hub">
+            <div class="c">@for (n of pontos; track n) { <i></i> }</div>
+            <div class="core"></div>
+            <div class="c">@for (n of pontos; track n) { <i></i> }</div>
+          </div>
+        </div>
+        <div class="bc">
+          <div><h3>Jecuz Recons</h3><p>Reconciliação automática entre extratos bancários e registos internos.</p></div>
+          <div class="mini">
+            <div class="mr">Salários <span class="tag">Conciliado</span></div>
+            <div class="mr">Fornecedor Alfa <span class="tag">Conciliado</span></div>
+            <div class="mr">Seguro de saúde <span class="tag w">Diferença</span></div>
+          </div>
+        </div>
+        <div class="bc">
+          <div><h3>Colaborador</h3><p>Portal de autosserviço com recibos, férias e dados pessoais.</p></div>
+          <div>
+            <div class="chips"><span>Recibos</span><span>Férias</span><span>Faltas</span><span>Dados</span><span>Comunicados</span></div>
+            <div class="inp"><span>O que precisa hoje?</span><span>→</span></div>
+          </div>
+        </div>
+        <div class="bc w6">
+          <div>
+            <h3>Site</h3>
+            <p>Presença institucional e portal de carreiras ligados ao sistema.</p>
+            <ul><li>Vagas publicadas a partir do HCM</li><li>Candidaturas recebidas na plataforma</li></ul>
+          </div>
+          <div class="mini">
+            <div class="mr">Analista financeiro <span class="tag">12 candidaturas</span></div>
+            <div class="mr">Técnico de RH <span class="tag">8 candidaturas</span></div>
+            <div class="mr">Assistente administrativo <span class="tag">23 candidaturas</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="cc"><a class="btn p lg" href="#contacto" (click)="irPara($event, 'contacto')">Pedir demonstração →</a></div>
+    </div>
+  </section>
+
+  <section class="sec sem-topo">
+    <div class="w">
+      <div class="hd">
+        <span class="eb">Fluxos</span>
+        <h2>Automatize processos <b>complexos</b> sem esforço</h2>
+        <p>Do processamento salarial à conciliação bancária, reduza as tarefas manuais e os erros.</p>
+      </div>
+      <div class="flow">
+        <div class="fl2">
+          @for (f of fluxos; track f.titulo) {
+            <div class="fi"><b>{{ f.titulo }}</b><span>{{ f.texto }}</span></div>
+          }
+        </div>
+        <div class="pan">
+          @for (n of notificacoes; track n.titulo) {
+            <div class="nc"><b>{{ n.titulo }}</b>{{ n.texto }}</div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sem-topo" id="solucoes">
+    <div class="w">
+      <div class="hd"><span class="eb">Soluções</span><h2>Soluções para <b>cada necessidade</b> da empresa</h2></div>
+      <div class="sg">
+        @for (s of solucoes; track s.titulo) {
+          <div class="sc">
+            <div class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="s.d" /></svg></div>
+            <b>{{ s.titulo }}</b><span>{{ s.texto }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sem-topo" id="integracoes">
+    <div class="w">
+      <div class="hd"><span class="eb">Integrações</span><h2>Integre <b>todas as suas ferramentas</b> numa só plataforma</h2></div>
+      <div class="pill">
+        @for (i of integracoes; track i.t) { <span class="ic" [class.big]="i.grande">{{ i.t }}</span> }
+      </div>
+      <div class="cc"><a class="btn lg" href="#contacto" (click)="irPara($event, 'contacto')">Ver integrações</a></div>
+    </div>
+  </section>
+
+  <section class="sec sem-topo" id="seguranca">
+    <div class="w">
+      <div class="hd">
+        <span class="eb">Segurança</span>
+        <h2>O nosso compromisso com a <b>privacidade e segurança</b></h2>
+        <p>Os dados da sua empresa merecem o mesmo cuidado que o seu negócio.</p>
+      </div>
+      <div class="sec-card">
+        <div class="sf">
+          @for (s of seguranca; track s.titulo) {
+            <div><em>✓</em><b>{{ s.titulo }}</b>{{ s.texto }}</div>
+          }
+          <div class="shield">
+            <svg viewBox="0 0 120 140" aria-hidden="true">
+              <path d="M60 6 12 24v38c0 36 20 60 48 72 28-12 48-36 48-72V24z" fill="var(--blue)" />
+              <path d="m40 70 14 14 28-30" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sem-topo" id="planos">
+    <div class="w">
+      <div class="hd">
+        <span class="eb">Planos</span>
+        <h2>Planos para <b>cada fase</b> do seu crescimento</h2>
+        <p>O preço depende do número de colaboradores. Peça uma proposta ou comece com o período gratuito.</p>
+      </div>
+      <div class="pg">
+        @for (p of planos; track p.nome) {
+          <div class="pc" [class.hl]="p.destaque">
+            <h3>{{ p.nome }}</h3>
+            <small>{{ p.para }}</small>
+            <ul>@for (it of p.itens; track it) { <li>{{ it }}</li> }</ul>
+            @if (p.destaque) {
+              <a class="btn p" routerLink="/register">{{ p.cta }}</a>
+            } @else {
+              <a class="btn" href="#contacto" (click)="irPara($event, 'contacto')">{{ p.cta }}</a>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sem-topo" id="contacto">
+    <div class="w">
+      <div class="ct">
+        <div class="ci">
+          <div>
+            <span class="eb">Contacto</span>
+            <h2>Agende a sua <b>demonstração</b></h2>
+            <p class="txt">Diga-nos o que quer resolver. Respondemos em um dia útil e mostramos a plataforma com o seu caso.</p>
+          </div>
+          <form (submit)="enviar($event)">
+            <label>Nome<input required name="nome" autocomplete="name" /></label>
+            <label>Email profissional<input required type="email" name="email" autocomplete="email" /></label>
+            <label>Empresa<input required name="empresa" autocomplete="organization" /></label>
+            <label>Interesse
+              <select name="interesse">@for (o of interesses; track o) { <option>{{ o }}</option> }</select>
+            </label>
+            <button class="btn p lg" type="submit">Enviar pedido</button>
+            @if (enviado()) {
+              <div class="msg" role="status">Pedido recebido. Entraremos em contacto em breve.</div>
+            }
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <div class="w fc">
+    <div>
+        <div class="logo pequeno">
+            <img src="favicon.png" alt="JECUZ Icon" class="logo-icon" /> 
+            <div class="erp-jecuz">JECUZ</div> <div class="erp-orto">ERP</div> 
+        </div><p>Gestão empresarial integrada.</p>
+        </div>
+    <div>
+      <a href="#modulos" (click)="irPara($event, 'modulos')">Módulos</a>
+      <a href="#solucoes" (click)="irPara($event, 'solucoes')">Soluções</a>
+      <a href="#planos" (click)="irPara($event, 'planos')">Planos</a>
+    </div>
+    <div>
+      <a href="#integracoes" (click)="irPara($event, 'integracoes')">Integrações</a>
+      <a href="#seguranca" (click)="irPara($event, 'seguranca')">Segurança</a>
+      <a href="#contacto" (click)="irPara($event, 'contacto')">Contacto</a>
+    </div>
+  </div>
+</footer>
+
+<a class="sticky" href="#contacto" (click)="irPara($event, 'contacto')">Agende uma demonstração</a>

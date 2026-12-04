@@ -15,12 +15,12 @@ interface NotificationGroup {
 
 // Cada categoria usa uma classe de cor da paleta (ver notifications.scss)
 const CATEGORY_META: Record<string, { label: string; icon: string; cls: string }> = {
-  hr: { label: 'RH', icon: 'fa-user-tie', cls: 'cat-hr' },
-  payroll: { label: 'Salários', icon: 'fa-money-bill-wave', cls: 'cat-payroll' },
-  training: { label: 'Formação', icon: 'fa-graduation-cap', cls: 'cat-training' },
-  document: { label: 'Documentos', icon: 'fa-file-alt', cls: 'cat-document' },
-  system: { label: 'Sistema', icon: 'fa-cog', cls: 'cat-system' },
-  general: { label: 'Geral', icon: 'fa-info-circle', cls: 'cat-general' }
+  hr: { label: 'RH', icon: 'bi-person-badge', cls: 'cat-hr' },
+  payroll: { label: 'Salários', icon: 'bi-cash-stack', cls: 'cat-payroll' },
+  training: { label: 'Formação', icon: 'bi-mortarboard', cls: 'cat-training' },
+  document: { label: 'Documentos', icon: 'bi-file-earmark-text', cls: 'cat-document' },
+  system: { label: 'Sistema', icon: 'bi-gear', cls: 'cat-system' },
+  general: { label: 'Geral', icon: 'bi-info-circle', cls: 'cat-general' }
 };
 
 @Component({
@@ -47,15 +47,15 @@ export class Notifications implements OnInit, AfterViewInit, OnDestroy {
   private sub?: Subscription;
 
   filters: { key: FilterKey; label: string; icon: string }[] = [
-    { key: 'all', label: 'Todas', icon: 'fa-list' },
-    { key: 'unread', label: 'Não lidas', icon: 'fa-envelope' },
-    { key: 'urgent', label: 'Urgentes', icon: 'fa-exclamation-circle' },
-    { key: 'hr', label: 'RH', icon: 'fa-user-tie' },
-    { key: 'payroll', label: 'Salários', icon: 'fa-money-bill-wave' },
-    { key: 'training', label: 'Formação', icon: 'fa-graduation-cap' },
-    { key: 'document', label: 'Documentos', icon: 'fa-file-alt' },
-    { key: 'system', label: 'Sistema', icon: 'fa-cog' },
-    { key: 'general', label: 'Geral', icon: 'fa-info-circle' }
+    { key: 'all', label: 'Todas', icon: 'bi-list-ul' },
+    { key: 'unread', label: 'Não lidas', icon: 'bi-envelope' },
+    { key: 'urgent', label: 'Urgentes', icon: 'bi-exclamation-circle' },
+    { key: 'hr', label: 'RH', icon: 'bi-person-badge' },
+    { key: 'payroll', label: 'Salários', icon: 'bi-cash-stack' },
+    { key: 'training', label: 'Formação', icon: 'bi-mortarboard' },
+    { key: 'document', label: 'Documentos', icon: 'bi-file-earmark-text' },
+    { key: 'system', label: 'Sistema', icon: 'bi-gear' },
+    { key: 'general', label: 'Geral', icon: 'bi-info-circle' }
   ];
 
   constructor(
