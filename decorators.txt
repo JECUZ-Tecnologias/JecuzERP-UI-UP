@@ -1,0 +1,850 @@
+﻿src\app\core\api\auth\auth.api.ts: @Injectable({
+src\app\core\api\http\api-http.service.ts: @Injectable({
+src\app\core\api\http\auth-http.service.ts: @Injectable({
+src\app\core\services\token-storage.service.ts: @Injectable({
+src\app\jecuzAuth\auth-register\auth-register.ts: @Component({
+src\app\jecuzAuth\auth-register\auth-register.ts: standalone: true,
+src\app\jecuzAuth\auth.service\auth.service.ts: @Injectable({
+src\app\jecuzAuth\forgot-password\forgot-password.ts: @Component({
+src\app\jecuzAuth\forgot-password\forgot-password.ts: standalone: true,
+src\app\jecuzAuth\login\login.ts: @Component({
+src\app\jecuzAuth\login\login.ts: standalone: true,
+src\app\jecuzAuth\otp-verify\otp-verify.ts: @Component({
+src\app\jecuzAuth\otp-verify\otp-verify.ts: standalone: true,
+src\app\jecuzPortal\home\home.ts: @Component({
+src\app\jecuzPortal\home\home.ts: standalone: true,
+src\app\landing-page\landing-page.ts: @Component({
+src\app\modules\employeePortal\core\services\attendance.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\employeePortal\core\services\bank-profile.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\employeePortal\core\services\benefit.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\employeePortal\core\services\career.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\employeePortal\core\services\communication.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\employeePortal\core\services\dashboard.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\employeePortal\core\services\dependent.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\employeePortal\core\services\document.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\employeePortal\core\services\evaluation.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\employeePortal\core\services\helpdesk.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\employeePortal\core\services\notifications.service.ts: @Injectable({
+src\app\modules\employeePortal\core\services\payment.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\employeePortal\core\services\personal-profile.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\employeePortal\core\services\professional-profile.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\employeePortal\core\services\request.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\employeePortal\core\services\team.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\employeePortal\core\services\training.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\employeePortal\core\services\vacation.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\employeePortal\portal\layout\header\header.ts: @Component({
+src\app\modules\employeePortal\portal\layout\header\header.ts: standalone: true,
+src\app\modules\employeePortal\portal\layout\sidebar\sidebar.ts: @Component({
+src\app\modules\employeePortal\portal\layout\sidebar\sidebar.ts: standalone: true,
+src\app\modules\employeePortal\portal\layout\layout.ts: @Component({
+src\app\modules\employeePortal\portal\layout\layout.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance\absences-history\absences-history.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance\absences-history\absences-history.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance\attach-absence-proof\attach-absence-proof.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance\attach-absence-proof\attach-absence-proof.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance\attach-fault-proof\attach-fault-proof.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance\attach-fault-proof\attach-fault-proof.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance\attendance-calendar\attendance-calendar.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance\attendance-calendar\attendance-calendar.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance\attendance-history\attendance-history.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance\attendance-history\attendance-history.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance\bank-balance\bank-balance.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance\bank-balance\bank-balance.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance\bank-compensations\bank-compensations.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance\bank-compensations\bank-compensations.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance\bank-movements\bank-movements.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance\bank-movements\bank-movements.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance\faults-history\faults-history.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance\faults-history\faults-history.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance\justify-fault\justify-fault.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance\justify-fault\justify-fault.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance\my-absences\my-absences.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance\my-absences\my-absences.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance\my-faults\my-faults.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance\my-faults\my-faults.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance\my-overtime\my-overtime.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance\my-overtime\my-overtime.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance\overtime-history\overtime-history.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance\overtime-history\overtime-history.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance\request-absence\request-absence.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance\request-absence\request-absence.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance\request-overtime\request-overtime.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance\request-overtime\request-overtime.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance\schedules\schedules.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance\schedules\schedules.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance\time-correction\time-correction.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance\time-correction\time-correction.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance\time-entry\time-entry.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance\time-entry\time-entry.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance\time-exit\time-exit.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance\time-exit\time-exit.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance\time-history\time-history.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance\time-history\time-history.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance\time-intervals\time-intervals.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance\time-intervals\time-intervals.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance\time-mirror\time-mirror.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance\time-mirror\time-mirror.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance-absences\attendance-absences.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance-absences\attendance-absences.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance-leaves\attendance-leaves.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance-leaves\attendance-leaves.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\attendance-time\attendance-time.ts: @Component({
+src\app\modules\employeePortal\portal\pages\attendance-time\attendance-time.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\benefits\available\available.ts: @Component({
+src\app\modules\employeePortal\portal\pages\benefits\available\available.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\benefits\health-insurance\health-insurance.ts: @Component({
+src\app\modules\employeePortal\portal\pages\benefits\health-insurance\health-insurance.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\benefits\history\history.ts: @Component({
+src\app\modules\employeePortal\portal\pages\benefits\history\history.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\benefits\life-insurance\life-insurance.ts: @Component({
+src\app\modules\employeePortal\portal\pages\benefits\life-insurance\life-insurance.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\benefits\meal-allowance\meal-allowance.ts: @Component({
+src\app\modules\employeePortal\portal\pages\benefits\meal-allowance\meal-allowance.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\benefits\mine\mine.ts: @Component({
+src\app\modules\employeePortal\portal\pages\benefits\mine\mine.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\benefits\transport-allowance\transport-allowance.ts: @Component({
+src\app\modules\employeePortal\portal\pages\benefits\transport-allowance\transport-allowance.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\benefits\benefits.ts: @Component({
+src\app\modules\employeePortal\portal\pages\benefits\benefits.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\bonuses\bonuses.ts: @Component({
+src\app\modules\employeePortal\portal\pages\bonuses\bonuses.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\career\current-role\current-role.ts: @Component({
+src\app\modules\employeePortal\portal\pages\career\current-role\current-role.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\career\internal-vacancies\internal-vacancies.ts: @Component({
+src\app\modules\employeePortal\portal\pages\career\internal-vacancies\internal-vacancies.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\career\level-changes\level-changes.ts: @Component({
+src\app\modules\employeePortal\portal\pages\career\level-changes\level-changes.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\career\plan\plan.ts: @Component({
+src\app\modules\employeePortal\portal\pages\career\plan\plan.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\career\progressions\progressions.ts: @Component({
+src\app\modules\employeePortal\portal\pages\career\progressions\progressions.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\career\promotions\promotions.ts: @Component({
+src\app\modules\employeePortal\portal\pages\career\promotions\promotions.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\career\required-competences\required-competences.ts: @Component({
+src\app\modules\employeePortal\portal\pages\career\required-competences\required-competences.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\career\role-history\role-history.ts: @Component({
+src\app\modules\employeePortal\portal\pages\career\role-history\role-history.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\career\salary-evolution\salary-evolution.ts: @Component({
+src\app\modules\employeePortal\portal\pages\career\salary-evolution\salary-evolution.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\career-progressions\career-progressions.ts: @Component({
+src\app\modules\employeePortal\portal\pages\career-progressions\career-progressions.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\communication\ads\ads.ts: @Component({
+src\app\modules\employeePortal\portal\pages\communication\ads\ads.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\communication\announcements\announcements.ts: @Component({
+src\app\modules\employeePortal\portal\pages\communication\announcements\announcements.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\communication\events\events.ts: @Component({
+src\app\modules\employeePortal\portal\pages\communication\events\events.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\communication\news\news.ts: @Component({
+src\app\modules\employeePortal\portal\pages\communication\news\news.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\communication\news-list\news-list.ts: @Component({
+src\app\modules\employeePortal\portal\pages\communication\news-list\news-list.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\communication\communication.ts: @Component({
+src\app\modules\employeePortal\portal\pages\communication\communication.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\dashboard\dashboard.ts: @Component({
+src\app\modules\employeePortal\portal\pages\dashboard\dashboard.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\dashboard-events\dashboard-events.ts: @Component({
+src\app\modules\employeePortal\portal\pages\dashboard-events\dashboard-events.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\dashboard-overview\dashboard-overview.ts: @Component({
+src\app\modules\employeePortal\portal\pages\dashboard-overview\dashboard-overview.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\dashboard-pending\dashboard-pending.ts: @Component({
+src\app\modules\employeePortal\portal\pages\dashboard-pending\dashboard-pending.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\dashboard-shortcuts\dashboard-shortcuts.ts: @Component({
+src\app\modules\employeePortal\portal\pages\dashboard-shortcuts\dashboard-shortcuts.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\disciplinary-proceedings\disciplinary-proceedings.ts: @Component({
+src\app\modules\employeePortal\portal\pages\disciplinary-proceedings\disciplinary-proceedings.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\documents\certificates\certificates.ts: @Component({
+src\app\modules\employeePortal\portal\pages\documents\certificates\certificates.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\documents\contracts\contracts.ts: @Component({
+src\app\modules\employeePortal\portal\pages\documents\contracts\contracts.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\documents\declarations\declarations.ts: @Component({
+src\app\modules\employeePortal\portal\pages\documents\declarations\declarations.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\documents\expired\expired.ts: @Component({
+src\app\modules\employeePortal\portal\pages\documents\expired\expired.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\documents\pending\pending.ts: @Component({
+src\app\modules\employeePortal\portal\pages\documents\pending\pending.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\documents\personal\personal.ts: @Component({
+src\app\modules\employeePortal\portal\pages\documents\personal\personal.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\documents\policies\policies.ts: @Component({
+src\app\modules\employeePortal\portal\pages\documents\policies\policies.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\documents\regulations\regulations.ts: @Component({
+src\app\modules\employeePortal\portal\pages\documents\regulations\regulations.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\documents\signature\signature.ts: @Component({
+src\app\modules\employeePortal\portal\pages\documents\signature\signature.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\documents\upload\upload.ts: @Component({
+src\app\modules\employeePortal\portal\pages\documents\upload\upload.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\documents\documents.ts: @Component({
+src\app\modules\employeePortal\portal\pages\documents\documents.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\employee-directory\employee-directory.ts: @Component({
+src\app\modules\employeePortal\portal\pages\employee-directory\employee-directory.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\evaluations\competences\competences.ts: @Component({
+src\app\modules\employeePortal\portal\pages\evaluations\competences\competences.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\evaluations\development-plan\development-plan.ts: @Component({
+src\app\modules\employeePortal\portal\pages\evaluations\development-plan\development-plan.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\evaluations\feedback\feedback.ts: @Component({
+src\app\modules\employeePortal\portal\pages\evaluations\feedback\feedback.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\evaluations\goals\goals.ts: @Component({
+src\app\modules\employeePortal\portal\pages\evaluations\goals\goals.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\evaluations\history\history.ts: @Component({
+src\app\modules\employeePortal\portal\pages\evaluations\history\history.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\evaluations\manager\manager.ts: @Component({
+src\app\modules\employeePortal\portal\pages\evaluations\manager\manager.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\evaluations\objectives\objectives.ts: @Component({
+src\app\modules\employeePortal\portal\pages\evaluations\objectives\objectives.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\evaluations\performance\performance.ts: @Component({
+src\app\modules\employeePortal\portal\pages\evaluations\performance\performance.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\evaluations\self\self.ts: @Component({
+src\app\modules\employeePortal\portal\pages\evaluations\self\self.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\helpdesk\history\history.ts: @Component({
+src\app\modules\employeePortal\portal\pages\helpdesk\history\history.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\helpdesk\mine\mine.ts: @Component({
+src\app\modules\employeePortal\portal\pages\helpdesk\mine\mine.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\helpdesk\new\new.ts: @Component({
+src\app\modules\employeePortal\portal\pages\helpdesk\new\new.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\helpdesk\helpdesk.ts: @Component({
+src\app\modules\employeePortal\portal\pages\helpdesk\helpdesk.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\hr-requests\hr-requests.ts: @Component({
+src\app\modules\employeePortal\portal\pages\hr-requests\hr-requests.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\legal\disciplinary-active\disciplinary-active.ts: @Component({
+src\app\modules\employeePortal\portal\pages\legal\disciplinary-active\disciplinary-active.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\legal\disciplinary-history\disciplinary-history.ts: @Component({
+src\app\modules\employeePortal\portal\pages\legal\disciplinary-history\disciplinary-history.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\legal\disciplinary-notifications\disciplinary-notifications.ts: @Component({
+src\app\modules\employeePortal\portal\pages\legal\disciplinary-notifications\disciplinary-notifications.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\my-profile\my-profile.ts: @Component({
+src\app\modules\employeePortal\portal\pages\my-profile\my-profile.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\my-team\my-team.ts: @Component({
+src\app\modules\employeePortal\portal\pages\my-team\my-team.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\notifications\notifications.ts: @Component({
+src\app\modules\employeePortal\portal\pages\notifications\notifications.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\organogram\organogram.ts: @Component({
+src\app\modules\employeePortal\portal\pages\organogram\organogram.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\payments\advances\approved\approved.ts: @Component({
+src\app\modules\employeePortal\portal\pages\payments\advances\approved\approved.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\payments\advances\history\history.ts: @Component({
+src\app\modules\employeePortal\portal\pages\payments\advances\history\history.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\payments\advances\pending\pending.ts: @Component({
+src\app\modules\employeePortal\portal\pages\payments\advances\pending\pending.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\payments\advances\rejected\rejected.ts: @Component({
+src\app\modules\employeePortal\portal\pages\payments\advances\rejected\rejected.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\payments\advances\request\request.ts: @Component({
+src\app\modules\employeePortal\portal\pages\payments\advances\request\request.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\payments\bonuses\awards\awards.ts: @Component({
+src\app\modules\employeePortal\portal\pages\payments\bonuses\awards\awards.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\payments\bonuses\bonus\bonus.ts: @Component({
+src\app\modules\employeePortal\portal\pages\payments\bonuses\bonus\bonus.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\payments\bonuses\commissions\commissions.ts: @Component({
+src\app\modules\employeePortal\portal\pages\payments\bonuses\commissions\commissions.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\payments\bonuses\history\history.ts: @Component({
+src\app\modules\employeePortal\portal\pages\payments\bonuses\history\history.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\payments\current-salary\current-salary.ts: @Component({
+src\app\modules\employeePortal\portal\pages\payments\current-salary\current-salary.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\payments\deductions\deductions.ts: @Component({
+src\app\modules\employeePortal\portal\pages\payments\deductions\deductions.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\payments\gross-salary\gross-salary.ts: @Component({
+src\app\modules\employeePortal\portal\pages\payments\gross-salary\gross-salary.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\payments\history\history.ts: @Component({
+src\app\modules\employeePortal\portal\pages\payments\history\history.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\payments\net-salary\net-salary.ts: @Component({
+src\app\modules\employeePortal\portal\pages\payments\net-salary\net-salary.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\payments\receipts\history\history.ts: @Component({
+src\app\modules\employeePortal\portal\pages\payments\receipts\history\history.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\payments\receipts\monthly\monthly.ts: @Component({
+src\app\modules\employeePortal\portal\pages\payments\receipts\monthly\monthly.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\payments\receipts\receipts.ts: @Component({
+src\app\modules\employeePortal\portal\pages\payments\receipts\receipts.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\payments\reimbursements\reimbursements.ts: @Component({
+src\app\modules\employeePortal\portal\pages\payments\reimbursements\reimbursements.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\payments\salary-history\salary-history.ts: @Component({
+src\app\modules\employeePortal\portal\pages\payments\salary-history\salary-history.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\payments\subsidies\subsidies.ts: @Component({
+src\app\modules\employeePortal\portal\pages\payments\subsidies\subsidies.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\payments\taxes\taxes.ts: @Component({
+src\app\modules\employeePortal\portal\pages\payments\taxes\taxes.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\performance-evaluations\performance-evaluations.ts: @Component({
+src\app\modules\employeePortal\portal\pages\performance-evaluations\performance-evaluations.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\profile\bank\bank.ts: @Component({
+src\app\modules\employeePortal\portal\pages\profile\bank\bank.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\profile\contacts\contacts.ts: @Component({
+src\app\modules\employeePortal\portal\pages\profile\contacts\contacts.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\profile\dependents\dependents.ts: @Component({
+src\app\modules\employeePortal\portal\pages\profile\dependents\dependents.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\profile\edit\components\bank-form\bank-form.ts: @Component({
+src\app\modules\employeePortal\portal\pages\profile\edit\components\bank-form\bank-form.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\profile\edit\components\dependent-form\dependent-form.ts: @Component({
+src\app\modules\employeePortal\portal\pages\profile\edit\components\dependent-form\dependent-form.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\profile\edit\components\personal-form\personal-form.ts: @Component({
+src\app\modules\employeePortal\portal\pages\profile\edit\components\personal-form\personal-form.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\profile\edit\edit.ts: @Component({
+src\app\modules\employeePortal\portal\pages\profile\edit\edit.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\profile\emergency\emergency.ts: @Component({
+src\app\modules\employeePortal\portal\pages\profile\emergency\emergency.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\profile\history\history.ts: @Component({
+src\app\modules\employeePortal\portal\pages\profile\history\history.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\profile\personal\personal.ts: @Component({
+src\app\modules\employeePortal\portal\pages\profile\personal\personal.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\profile\professional\professional.ts: @Component({
+src\app\modules\employeePortal\portal\pages\profile\professional\professional.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\requests\administrative\administrative.ts: @Component({
+src\app\modules\employeePortal\portal\pages\requests\administrative\administrative.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\requests\completed\completed.ts: @Component({
+src\app\modules\employeePortal\portal\pages\requests\completed\completed.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\requests\documents\documents.ts: @Component({
+src\app\modules\employeePortal\portal\pages\requests\documents\documents.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\requests\history\history.ts: @Component({
+src\app\modules\employeePortal\portal\pages\requests\history\history.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\requests\new\new.ts: @Component({
+src\app\modules\employeePortal\portal\pages\requests\new\new.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\requests\ongoing\ongoing.ts: @Component({
+src\app\modules\employeePortal\portal\pages\requests\ongoing\ongoing.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\requests\pending\pending.ts: @Component({
+src\app\modules\employeePortal\portal\pages\requests\pending\pending.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\requests\rh\rh.ts: @Component({
+src\app\modules\employeePortal\portal\pages\requests\rh\rh.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\salary-advances\salary-advances.ts: @Component({
+src\app\modules\employeePortal\portal\pages\salary-advances\salary-advances.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\salary-payroll\salary-payroll.ts: @Component({
+src\app\modules\employeePortal\portal\pages\salary-payroll\salary-payroll.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\team-vacations\team-vacations.ts: @Component({
+src\app\modules\employeePortal\portal\pages\team-vacations\team-vacations.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\training\current\current.ts: @Component({
+src\app\modules\employeePortal\portal\pages\training\current\current.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\training\development-plan\development-plan.ts: @Component({
+src\app\modules\employeePortal\portal\pages\training\development-plan\development-plan.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\training\enroll\enroll.ts: @Component({
+src\app\modules\employeePortal\portal\pages\training\enroll\enroll.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\training\goal-form\goal-form.ts: @Component({
+src\app\modules\employeePortal\portal\pages\training\goal-form\goal-form.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\training\mine\mine.ts: @Component({
+src\app\modules\employeePortal\portal\pages\training\mine\mine.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\training\training.ts: @Component({
+src\app\modules\employeePortal\portal\pages\training\training.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\training-catalog\training-catalog.ts: @Component({
+src\app\modules\employeePortal\portal\pages\training-catalog\training-catalog.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\training-completed\training-completed.ts: @Component({
+src\app\modules\employeePortal\portal\pages\training-completed\training-completed.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\training-in-progress\training-in-progress.ts: @Component({
+src\app\modules\employeePortal\portal\pages\training-in-progress\training-in-progress.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\vacation\balance\balance.ts: @Component({
+src\app\modules\employeePortal\portal\pages\vacation\balance\balance.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\vacation\cancel\cancel.ts: @Component({
+src\app\modules\employeePortal\portal\pages\vacation\cancel\cancel.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\vacation\edit\edit.ts: @Component({
+src\app\modules\employeePortal\portal\pages\vacation\edit\edit.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\vacation\holidays\holidays.ts: @Component({
+src\app\modules\employeePortal\portal\pages\vacation\holidays\holidays.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\vacation\mine\mine.ts: @Component({
+src\app\modules\employeePortal\portal\pages\vacation\mine\mine.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\vacation-absence\vacation-absence.ts: @Component({
+src\app\modules\employeePortal\portal\pages\vacation-absence\vacation-absence.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\vacation-approvals\vacation-approvals.ts: @Component({
+src\app\modules\employeePortal\portal\pages\vacation-approvals\vacation-approvals.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\vacation-calendar\vacation-calendar.ts: @Component({
+src\app\modules\employeePortal\portal\pages\vacation-calendar\vacation-calendar.ts: standalone: true,
+src\app\modules\employeePortal\portal\pages\vacation-request\vacation-request.ts: @Component({
+src\app\modules\employeePortal\portal\pages\vacation-request\vacation-request.ts: standalone: true,
+src\app\modules\jecuzAccounts\admin\dashboard-account\dashboard-account.ts: @Component({
+src\app\modules\jecuzAccounts\admin\layout-account\layout-account.ts: @Component({
+src\app\modules\jecuzHCM\admin\absence-justification\create-absence-justification\create-absence-justification.ts: @Component({
+src\app\modules\jecuzHCM\admin\absence-justification\create-absence-justification\create-absence-justification.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\absence-justification\absence-justification.ts: @Component({
+src\app\modules\jecuzHCM\admin\absence-justification\absence-justification.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\bonus\create-bonus\create-bonus.ts: @Component({
+src\app\modules\jecuzHCM\admin\bonus\create-bonus\create-bonus.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\bonus\bonus.ts: @Component({
+src\app\modules\jecuzHCM\admin\bonus\bonus.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\dashboard\components\employees-table\employees-table.ts: @Component({
+src\app\modules\jecuzHCM\admin\dashboard\components\kpi-card\kpi-card.ts: @Component({
+src\app\modules\jecuzHCM\admin\dashboard\components\summary-widget\summary-widget.ts: @Component({
+src\app\modules\jecuzHCM\admin\dashboard\dashboard.ts: @Component({
+src\app\modules\jecuzHCM\admin\incentive\create-incentive\create-incentive.ts: @Component({
+src\app\modules\jecuzHCM\admin\incentive\create-incentive\create-incentive.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\incentive\incentive.ts: @Component({
+src\app\modules\jecuzHCM\admin\incentive\incentive.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\layout\header\header.ts: @Component({
+src\app\modules\jecuzHCM\admin\layout\header\header.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\layout\sidebar\sidebar.ts: @Component({
+src\app\modules\jecuzHCM\admin\layout\sidebar\sidebar.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\layout\layout.ts: @Component({
+src\app\modules\jecuzHCM\admin\layout\layout.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\management-employees\components\bar-chart\bar-chart.ts: @Component({
+src\app\modules\jecuzHCM\admin\management-employees\components\bar-chart\bar-chart.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\management-employees\components\employees-table\employees-table.ts: @Component({
+src\app\modules\jecuzHCM\admin\management-employees\components\employees-table\employees-table.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\management-employees\components\kpi-card\kpi-card.ts: @Component({
+src\app\modules\jecuzHCM\admin\management-employees\components\line-chart\line-chart.ts: @Component({
+src\app\modules\jecuzHCM\admin\management-employees\components\line-chart\line-chart.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\management-employees\components\pie-chart\pie-chart.ts: @Component({
+src\app\modules\jecuzHCM\admin\management-employees\components\pie-chart\pie-chart.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\management-employees\employee\employee-continue-form\employee-continue-form.ts: @Component({
+src\app\modules\jecuzHCM\admin\management-employees\employee\employee-continue-form\employee-continue-form.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\management-employees\employee\employee-payroll-form\employee-payroll-form.ts: @Component({
+src\app\modules\jecuzHCM\admin\management-employees\employee\employee-payroll-form\employee-payroll-form.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\management-employees\employee\employee-personal-form\employee-personal-form.ts: @Component({
+src\app\modules\jecuzHCM\admin\management-employees\employee\employee-personal-form\employee-personal-form.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\management-employees\employee\employee-wizard\employee-wizard.ts: @Component({
+src\app\modules\jecuzHCM\admin\management-employees\employee\employee-wizard\employee-wizard.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\management-employees\employee\employee-work-form\employee-work-form.ts: @Component({
+src\app\modules\jecuzHCM\admin\management-employees\employee\employee-work-form\employee-work-form.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\management-employees\employee\movement-modal\movement-modal.ts: @Component({
+src\app\modules\jecuzHCM\admin\management-employees\employee\movement-modal\movement-modal.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\management-employees\employee-profile\tabs\creating-user\creating-user.ts: @Component({
+src\app\modules\jecuzHCM\admin\management-employees\employee-profile\tabs\creating-user\creating-user.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\management-employees\employee-profile\tabs\deductions\deductions.ts: @Component({
+src\app\modules\jecuzHCM\admin\management-employees\employee-profile\tabs\deductions\deductions.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\management-employees\employee-profile\tabs\qualifications-tab\qualification-entry-modal\qualification-entry-modal.ts: @Component({
+src\app\modules\jecuzHCM\admin\management-employees\employee-profile\tabs\qualifications-tab\qualification-entry-modal\qualification-entry-modal.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\management-employees\employee-profile\tabs\qualifications-tab\skills-entry-modal\skills-entry-modal.ts: @Component({
+src\app\modules\jecuzHCM\admin\management-employees\employee-profile\tabs\qualifications-tab\skills-entry-modal\skills-entry-modal.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\management-employees\employee-profile\tabs\qualifications-tab\qualifications-tab.ts: @Component({
+src\app\modules\jecuzHCM\admin\management-employees\employee-profile\tabs\qualifications-tab\qualifications-tab.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\management-employees\employee-profile\tabs\remuneration\remuneration.ts: @Component({
+src\app\modules\jecuzHCM\admin\management-employees\employee-profile\tabs\remuneration\remuneration.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\management-employees\employee-profile\tabs\work-tab\work-tab.ts: @Component({
+src\app\modules\jecuzHCM\admin\management-employees\employee-profile\tabs\work-tab\work-tab.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\management-employees\employee-profile\employee-profile.ts: @Component({
+src\app\modules\jecuzHCM\admin\management-employees\employee-profile\employee-profile.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\management-employees\management-employees.ts: @Component({
+src\app\modules\jecuzHCM\admin\management-employees\management-employees.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\overtime\create-overtime\create-overtime.ts: @Component({
+src\app\modules\jecuzHCM\admin\overtime\create-overtime\create-overtime.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\overtime\overtime.ts: @Component({
+src\app\modules\jecuzHCM\admin\overtime\overtime.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\payroll\tabs\employees\employees.ts: @Component({
+src\app\modules\jecuzHCM\admin\payroll\tabs\processing\processing.ts: @Component({
+src\app\modules\jecuzHCM\admin\payroll\tabs\processing\processing.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\payroll\tabs\receipts\receipts.ts: @Component({
+src\app\modules\jecuzHCM\admin\payroll\tabs\reports\reports.ts: @Component({
+src\app\modules\jecuzHCM\admin\payroll\tabs\settings\settings.ts: @Component({
+src\app\modules\jecuzHCM\admin\payroll\payroll.ts: @Component({
+src\app\modules\jecuzHCM\admin\payroll-attendance\create-payroll-attendance\create-payroll-attendance.ts: @Component({
+src\app\modules\jecuzHCM\admin\payroll-attendance\create-payroll-attendance\create-payroll-attendance.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\payroll-attendance\payroll-attendance.ts: @Component({
+src\app\modules\jecuzHCM\admin\payroll-attendance\payroll-attendance.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\processing-management\processing-management-table\processing-management-table.ts: @Component({
+src\app\modules\jecuzHCM\admin\processing-management\processing-management-table\processing-management-table.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\processing-management\schedule-processing\individual-processing-table\individual-processing-table.ts: @Component({
+src\app\modules\jecuzHCM\admin\processing-management\schedule-processing\schedule-processing-table\schedule-processing-table.ts: @Component({
+src\app\modules\jecuzHCM\admin\processing-management\schedule-processing\schedule-processing.ts: @Component({
+src\app\modules\jecuzHCM\admin\processing-management\schedule-processing\schedule-processing.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\processing-management\processing-management.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\branch-cost-center\create-branch-cost-center\create-branch-cost-center.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\branch-cost-center\create-branch-cost-center\create-branch-cost-center.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\branch-cost-center\branch-cost-center.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\branch-cost-center\branch-cost-center.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\contract-types\create-contract-type\create-contract-type.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\contract-types\create-contract-type\create-contract-type.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\contract-types\contract-types.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\contract-types\contract-types.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\departments\create-department\create-department.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\departments\create-department\create-department.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\departments\departments.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\departments\departments.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\employee-types\create-employee-type\create-employee-type.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\employee-types\create-employee-type\create-employee-type.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\employee-types\employee-types.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\employee-types\employee-types.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\irt-tax\create-irt-tax\create-irt-tax.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\irt-tax\create-irt-tax\create-irt-tax.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\irt-tax\irt-tax.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\irt-tax\irt-tax.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\jobs\create-jobs\create-jobs.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\jobs\create-jobs\create-jobs.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\jobs\jobs.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\jobs\jobs.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\organic-structure-form\organic-structure-form.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\organic-structure-form\organic-structure-form.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\organic-structure-list\organic-structure-list.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\organic-structure-list\organic-structure-list.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\organic-structure-types\create-organic-structure-types\create-organic-structure-types.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\organic-structure-types\create-organic-structure-types\create-organic-structure-types.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\organic-structure-types\organic-structure-types.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\organic-structure-types\organic-structure-types.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\payroll-param-item\create-payroll-param-item\create-payroll-param-item.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\payroll-param-item\create-payroll-param-item\create-payroll-param-item.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\payroll-param-item\payroll-param-item.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\payroll-param-item\payroll-param-item.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\payroll-params\create-payroll-param\create-payroll-param.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\payroll-params\create-payroll-param\create-payroll-param.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\payroll-params\payroll-params.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\payroll-params\payroll-params.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\renewal-type\create-renewal-type\create-renewal-type.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\renewal-type\create-renewal-type\create-renewal-type.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\renewal-type\renewal-type.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\renewal-type\renewal-type.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\status\create-status\create-status.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\status\create-status\create-status.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\status\status.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\status\status.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\academic-institution\create-academic-institution\create-academic-institution.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\academic-institution\create-academic-institution\create-academic-institution.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\academic-institution\academic-institution.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\academic-institution\academic-institution.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\academic-level\create-academic-level\create-academic-level.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\academic-level\create-academic-level\create-academic-level.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\academic-level\academic-level.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\academic-level\academic-level.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\categories\create-category\create-category.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\categories\create-category\create-category.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\categories\categories.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\categories\categories.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\category-level-params\create-category-level-param\create-category-level-param.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\category-level-params\create-category-level-param\create-category-level-param.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\category-level-params\category-level-params.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\category-level-params\category-level-params.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\category-levels\create-category-level\create-category-level.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\category-levels\create-category-level\create-category-level.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\category-levels\category-levels.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\category-levels\category-levels.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\currency\create-currency\create-currency.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\currency\create-currency\create-currency.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\currency\currency.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\currency\currency.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\dependent-type\create-dependent-type\create-dependent-type.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\dependent-type\create-dependent-type\create-dependent-type.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\dependent-type\dependent-type.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\dependent-type\dependent-type.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\document-type\create-document-type\create-document-type.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\document-type\create-document-type\create-document-type.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\document-type\document-type.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\document-type\document-type.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\marital-status\create-marital-status\create-marital-status.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\marital-status\create-marital-status\create-marital-status.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\marital-status\marital-status.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\marital-status\marital-status.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\overtime-type\create-overtime-type\create-overtime-type.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\overtime-type\create-overtime-type\create-overtime-type.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\overtime-type\overtime-type.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\overtime-type\overtime-type.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\payroll-attendance-type\create-payroll-attendance-type\create-payroll-attendance-type.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\payroll-attendance-type\create-payroll-attendance-type\create-payroll-attendance-type.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\payroll-attendance-type\payroll-attendance-type.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\payroll-attendance-type\payroll-attendance-type.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\payroll-param-types\create-payroll-param-type\create-payroll-param-type.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\payroll-param-types\create-payroll-param-type\create-payroll-param-type.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\payroll-param-types\payroll-param-types.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\payroll-param-types\payroll-param-types.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\status-type\create-status-type\create-status-type.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\status-type\create-status-type\create-status-type.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\status-type\status-type.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\status-type\status-type.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\tax-charge-type\create-tax-charge-type\create-tax-charge-type.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\tax-charge-type\create-tax-charge-type\create-tax-charge-type.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\support-tables\tax-charge-type\tax-charge-type.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\support-tables\tax-charge-type\tax-charge-type.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\tax-charge\create-tax-charge\create-tax-charge.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\tax-charge\create-tax-charge\create-tax-charge.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\tax-charge\tax-charge.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\tax-charge\tax-charge.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\vacation-status\create-vacation-status\create-vacation-status.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\vacation-status\create-vacation-status\create-vacation-status.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\vacation-status\vacation-status.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\vacation-status\vacation-status.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\settings\settings.ts: @Component({
+src\app\modules\jecuzHCM\admin\settings\settings.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\vacation\create-vacation\create-vacation.ts: @Component({
+src\app\modules\jecuzHCM\admin\vacation\create-vacation\create-vacation.ts: standalone: true,
+src\app\modules\jecuzHCM\admin\vacation\vacation.ts: @Component({
+src\app\modules\jecuzHCM\admin\vacation\vacation.ts: standalone: true,
+src\app\modules\jecuzHCM\clientPortal\dashboard\dashboard.ts: @Component({
+src\app\modules\jecuzHCM\core\api\absence-justification.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\academic-institution.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\academic-level-api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\auth-register.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\bonus.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\branch-cost-center.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\category-api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\category-level-api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\category-level-param-api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\city.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\contract-renewal-type.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\contract-type-api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\contract.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\country.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\currency.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\dependent-type.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\dependent.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\document-type.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\document.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\employee-branch-assignment.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\employee-type-api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\employee.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\experience.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\incentive.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\irt-tax.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\job-api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\job-role-type.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\marital-status-api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\organic-structure-types.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\organic-structure.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\overtime-type.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\overtime.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\payroll-attendance-type.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\payroll-attendance.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\payroll-param-api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\payroll-param-item.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\payroll-param-type-api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\payroll-run.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\payroll.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\person-document.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\person.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\status-type.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\status.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\tax-charge-type.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\tax-charge.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\vacation-status.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\api\vacation.api.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\absence-justification.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\academic-institution.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\academic-level.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\auth-register.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\bonus.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\branch-cost-center.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzHCM\core\services\category-level-param.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\category-level.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\category.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\city.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzHCM\core\services\contract-renewal-type.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzHCM\core\services\contract-type.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\contract.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzHCM\core\services\country.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzHCM\core\services\currency.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzHCM\core\services\dependent-type.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzHCM\core\services\dependent.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzHCM\core\services\document-type.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\document.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\employee-branch-assignment.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\employee-type.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\employee.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\experience.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\grade-level.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\incentive.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\irt-tax.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\job-role-type.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzHCM\core\services\job.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\marital-status.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\organic-structure-types.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\organic-structure.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\overtime-type.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\overtime.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\payroll-attendance-type.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\payroll-attendance.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\payroll-calculation.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzHCM\core\services\payroll-param-item.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\payroll-param-type.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\payroll-param.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\payroll-processing.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzHCM\core\services\payroll-run.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzHCM\core\services\payroll-structure.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\payroll.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzHCM\core\services\person-document.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\person.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\skills-data.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzHCM\core\services\snackbar.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzHCM\core\services\static-data.service-.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzHCM\core\services\status-type.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\status.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzHCM\core\services\tax-charge-type.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\tax-charge.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\vacation-status.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\services\vacation.service.ts: @Injectable({
+src\app\modules\jecuzHCM\core\shared\pipes\aoa-currency.pipe.ts: standalone: true // importante para standalone components
+src\app\modules\jecuzHCM\core\shared\utils\api-utils.service.ts: @Injectable({
+src\app\modules\jecuzRecons\admin\components\aml\aml.ts: @Component({
+src\app\modules\jecuzRecons\admin\components\aml\aml.ts: standalone: true,
+src\app\modules\jecuzRecons\admin\components\bank-accounts\bank-accounts.ts: @Component({
+src\app\modules\jecuzRecons\admin\components\bank-accounts\bank-accounts.ts: standalone: true,
+src\app\modules\jecuzRecons\admin\components\configuracoes\configuracoes.ts: @Component({
+src\app\modules\jecuzRecons\admin\components\dashboard\dashboard.ts: @Component({
+src\app\modules\jecuzRecons\admin\components\dashboard\dashboard.ts: standalone: true,
+src\app\modules\jecuzRecons\admin\components\items-reconcilied\items-reconcilied.ts: @Component({
+src\app\modules\jecuzRecons\admin\components\items-reconcilied\items-reconcilied.ts: standalone: true,
+src\app\modules\jecuzRecons\admin\components\layout\layout.ts: @Component({
+src\app\modules\jecuzRecons\admin\components\match\match.ts: @Component({
+src\app\modules\jecuzRecons\admin\components\match\match.ts: standalone: true,
+src\app\modules\jecuzRecons\admin\components\menu\menu.ts: @Component({
+src\app\modules\jecuzRecons\admin\components\menu\menu.ts: standalone: true,
+src\app\modules\jecuzRecons\admin\components\menu\notification.service.ts: @Injectable({
+src\app\modules\jecuzRecons\admin\components\perfil\perfil.ts: @Component({
+src\app\modules\jecuzRecons\admin\components\reconciliacoes\reconciliacoes.ts: @Component({
+src\app\modules\jecuzRecons\admin\components\relatorios\relatorios.ts: @Component({
+src\app\modules\jecuzRecons\admin\components\services\aml.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzRecons\admin\components\services\api.service.ts: @Injectable({
+src\app\modules\jecuzRecons\admin\components\services\bankAccount.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzRecons\admin\components\services\configuracoes.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzRecons\admin\components\services\dashboard.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzRecons\admin\components\services\match.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzRecons\admin\components\services\perfil.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzRecons\admin\components\services\ReconciledItemsService .ts: @Injectable({
+src\app\modules\jecuzRecons\admin\components\services\reconciliacoes.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzRecons\admin\components\services\relatorios.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzRecons\admin\components\services\transacoes.service.ts: @Injectable({ providedIn: 'root' })
+src\app\modules\jecuzRecons\admin\components\sidebar\sidebar.ts: @Component({
+src\app\modules\jecuzRecons\admin\components\transacoes\transacoes.ts: @Component({
+src\app\modules\jecuzRecons\admin\components\transacoes\transacoes.ts: standalone: true,
+src\app\modules\jecuzRecons\admin\components\user\user.ts: @Component({
+src\app\modules\jecuzRecons\admin\components\user\user.ts: standalone: true,
+src\app\modules\jecuzRecons\client\dashboard\dashboard.ts: @Component({
+src\app\modules\jecuzStockManagement\components\clients\clients.ts: @Component({
+src\app\modules\jecuzStockManagement\components\clients\clients.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\contact\contact.ts: @Component({
+src\app\modules\jecuzStockManagement\components\contact\contact.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\cookies\cookies.ts: @Component({
+src\app\modules\jecuzStockManagement\components\cookies\cookies.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\credit-notes\credit-notes.ts: @Component({
+src\app\modules\jecuzStockManagement\components\credit-notes\credit-notes.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\delivery-notes\delivery-notes.ts: @Component({
+src\app\modules\jecuzStockManagement\components\delivery-notes\delivery-notes.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\faq\faq.ts: @Component({
+src\app\modules\jecuzStockManagement\components\faq\faq.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\help\help.ts: @Component({
+src\app\modules\jecuzStockManagement\components\help\help.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\history\history.ts: @Component({
+src\app\modules\jecuzStockManagement\components\history\history.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\invoices\invoices.ts: @Component({
+src\app\modules\jecuzStockManagement\components\invoices\invoices.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\layout\dashboard\dashboard.ts: @Component({
+src\app\modules\jecuzStockManagement\components\layout\dashboard\dashboard.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\layout\footer\footer.ts: @Component({
+src\app\modules\jecuzStockManagement\components\layout\footer\footer.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\layout\menu-modal\menu-modal.ts: @Component({
+src\app\modules\jecuzStockManagement\components\layout\menu-modal\menu-modal.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\layout\navbar\navbar.ts: @Component({
+src\app\modules\jecuzStockManagement\components\layout\navbar\navbar.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\layout\sidebar\sidebar.ts: @Component({
+src\app\modules\jecuzStockManagement\components\layout\sidebar\sidebar.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\layout\stock-layout\stock-layout.ts: @Component({
+src\app\modules\jecuzStockManagement\components\layout\stock-layout\stock-layout.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\movements\movements.ts: @Component({
+src\app\modules\jecuzStockManagement\components\notifications\notifications.ts: @Component({
+src\app\modules\jecuzStockManagement\components\notifications\notifications.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\payments\payments.ts: @Component({
+src\app\modules\jecuzStockManagement\components\payments\payments.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\privacy\privacy.ts: @Component({
+src\app\modules\jecuzStockManagement\components\privacy\privacy.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\products\products.ts: @Component({
+src\app\modules\jecuzStockManagement\components\products\products.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\profile\profile.ts: @Component({
+src\app\modules\jecuzStockManagement\components\profile\profile.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\purchases\purchases.ts: @Component({
+src\app\modules\jecuzStockManagement\components\purchases\purchases.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\reports\reports.ts: @Component({
+src\app\modules\jecuzStockManagement\components\reports\reports.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\sales\sales.ts: @Component({
+src\app\modules\jecuzStockManagement\components\sales\sales.ts: selector: 'app-sales', standalone: true, imports: [CommonModule, FormsModule, TranslatePipe],
+src\app\modules\jecuzStockManagement\components\settings\settings.ts: @Component({
+src\app\modules\jecuzStockManagement\components\settings\settings.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\stock\stock.ts: @Component({
+src\app\modules\jecuzStockManagement\components\stock\stock.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\stock-entry\stock-entry.ts: @Component({
+src\app\modules\jecuzStockManagement\components\stock-entry\stock-entry.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\stock-exit\stock-exit.ts: @Component({
+src\app\modules\jecuzStockManagement\components\stock-exit\stock-exit.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\support\support.ts: @Component({
+src\app\modules\jecuzStockManagement\components\support\support.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\technical-support\technical-support.ts: @Component({
+src\app\modules\jecuzStockManagement\components\technical-support\technical-support.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\terms\terms.ts: @Component({
+src\app\modules\jecuzStockManagement\components\terms\terms.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\transfer\transfer.ts: @Component({
+src\app\modules\jecuzStockManagement\components\transfer\transfer.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\users\users.ts: @Component({
+src\app\modules\jecuzStockManagement\components\users\users.ts: standalone: true,
+src\app\modules\jecuzStockManagement\components\warehouses\warehouses.ts: @Component({
+src\app\modules\jecuzStockManagement\components\warehouses\warehouses.ts: standalone: true,
+src\app\modules\jecuzStockManagement\core\api\branch.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\cost-center.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\customer-credit-account.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\goods-receipt-item.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\goods-receipt.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\inventory-balance.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\inventory-transaction.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\location-bin.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\payment-schedule.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\product-brand.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\product-category.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\product-image.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\product-lot.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\product-serial.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\product-variation-template.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\product-variation-value.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\product-variation.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\product.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\purchase-order-item.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\purchase-order.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\purchase-requisition-item.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\purchase-requisition.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\stock-http.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\stock-location.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\stock-transfer.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\supplier-document.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\supplier-invoice.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\supplier-quotation-item.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\supplier-quotation.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\supplier-rating.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\supplier.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\tax.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\unit-of-measure.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\api\warehouse.api.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\components\stock-toast\stock-toast.component.ts: @Component({
+src\app\modules\jecuzStockManagement\core\components\stock-toast\stock-toast.component.ts: standalone: true,
+src\app\modules\jecuzStockManagement\core\services\branch.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\cost-center.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\customer-credit-account.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\goods-receipt-item.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\goods-receipt.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\inventory-balance.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\inventory-transaction.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\location-bin.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\payment-schedule.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\product-brand.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\product-category.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\product-image.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\product-lot.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\product-serial.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\product-variation-template.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\product-variation-value.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\product-variation.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\product.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\purchase-order-item.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\purchase-order.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\purchase-requisition-item.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\purchase-requisition.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\stock-location.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\stock-notification.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\stock-transfer.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\supplier-document.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\supplier-invoice.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\supplier-quotation-item.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\supplier-quotation.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\supplier-rating.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\supplier.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\tax.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\unit-of-measure.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\core\services\warehouse.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\pipes\translate-pipe.ts: standalone: true,
+src\app\modules\jecuzStockManagement\services\laguagem.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\services\sidebar.service.ts: @Injectable({
+src\app\modules\jecuzStockManagement\services\theme.service.ts: @Injectable({
+src\app\modules\jecuzVata\admin\dashboard\dashboard.ts: @Component({
+src\app\modules\jecuzVata\admin\layout-vata\layout-vata.ts: @Component({
+src\app\modules\jecuzVata\admin\menu-vata\menu-vata.ts: @Component({
+src\app\modules\jecuzVata\admin\sidebar\sidebar.ts: @Component({
+src\app\modules\staffWebsite\core\services\staff-website.service.ts: @Injectable({
+src\app\modules\staffWebsite\layout\footer\footer.ts: @Component({
+src\app\modules\staffWebsite\layout\footer\footer.ts: standalone: true,
+src\app\modules\staffWebsite\layout\header\header.ts: @Component({
+src\app\modules\staffWebsite\layout\header\header.ts: standalone: true,
+src\app\modules\staffWebsite\layout\layout.ts: @Component({
+src\app\modules\staffWebsite\layout\layout.ts: standalone: true,
+src\app\modules\staffWebsite\pages\calendar\calendar.ts: @Component({
+src\app\modules\staffWebsite\pages\calendar\calendar.ts: standalone: true,
+src\app\modules\staffWebsite\pages\events\events.ts: @Component({
+src\app\modules\staffWebsite\pages\events\events.ts: standalone: true,
+src\app\modules\staffWebsite\pages\home\home.ts: @Component({
+src\app\modules\staffWebsite\pages\home\home.ts: standalone: true,
+src\app\modules\staffWebsite\pages\news\news.ts: @Component({
+src\app\modules\staffWebsite\pages\news\news.ts: standalone: true,
+src\app\modules\staffWebsite\pages\useful-links\useful-links.ts: @Component({
+src\app\modules\staffWebsite\pages\useful-links\useful-links.ts: standalone: true,
+src\app\app.ts: @Component({
+src\app\app.ts: standalone: true,
