@@ -1,0 +1,256 @@
+<div class="entrada-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1>Entrada de Stock (Goods Receipt)</h1>
+      <p>Registo e recebimento físico de mercadorias nos armazéns</p>
+    </div>
+    <button class="btn-primary" (click)="openModal()">
+      <i class="bi bi-plus-lg"></i> Nova Entrada
+    </button>
+  </div>
+
+  <!-- KPI Row -->
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-icon c-blue"><i class="bi bi-arrow-down-circle"></i></div>
+      <div><b>{{ totalEntries }}</b><span>Total de Recebimentos</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon c-green"><i class="bi bi-cart-check"></i></div>
+      <div><b>{{ linkedPoEntries }}</b><span>Vinculados a Ordem Compra</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon c-orange"><i class="bi bi-box-arrow-in-down"></i></div>
+      <div><b>{{ directEntries }}</b><span>Entradas Diretas</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon c-purple"><i class="bi bi-layers"></i></div>
+      <div><b>{{ lots.length }}</b><span>Lotes Registados</span></div>
+    </div>
+  </div>
+
+  <!-- Filters Bar -->
+  <div class="filters-bar">
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Buscar por Nº de Recebimento ou Documento/Guia..."
+        [(ngModel)]="searchTerm"
+        (input)="applyFilters()"
+      />
+    </div>
+    <select class="filter-select" [(ngModel)]="typeFilter" (change)="applyFilters()">
+      <option value="all">Todas as Origens</option>
+      <option value="po">Com Ordem de Compra (PO)</option>
+      <option value="direct">Entrada Direta</option>
+    </select>
+    <button class="btn-clear" (click)="resetFilters()">
+      <i class="bi bi-arrow-clockwise"></i> Limpar Filtros
+    </button>
+  </div>
+
+  <!-- Tabela Principal -->
+  <div class="card" *ngIf="filteredReceipts.length > 0">
+    <div class="table-scroll">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>Nº Recebimento</th>
+            <th>Nº Documento / Guia</th>
+            <th>Data de Recebimento</th>
+            <th>Origem / Ordem Compra</th>
+            <th>Recebido por</th>
+            <th class="text-right">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let e of filteredReceipts">
+            <td><span class="code font-bold">{{ e.receiptNumber }}</span></td>
+            <td><b>{{ e.documentNumber || '-' }}</b></td>
+            <td>{{ formatDate(e.receiptDate) }}</td>
+            <td>
+              <span *ngIf="e.purchaseOrderId" class="tg tg-ok">PO #{{ e.purchaseOrderId }}</span>
+              <span *ngIf="!e.purchaseOrderId" class="tg tg-neutral">Entrada Direta</span>
+            </td>
+            <td>Utilizador #{{ e.receivedBy || 1 }}</td>
+            <td class="text-right">
+              <div class="actions">
+                <button class="btn-icon" title="Editar / Ver Detalhes" (click)="openModal(e)">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn-icon btn-danger" title="Excluir" (click)="deleteReceipt(e)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="filteredReceipts.length === 0">
+    <i class="bi bi-box-arrow-in-down"></i>
+    <h3>Nenhuma entrada de mercadoria encontrada</h3>
+    <p>Registe entradas físicas de produtos vinculadas a ordens de compra ou avulsas.</p>
+    <button class="btn-primary" (click)="openModal()">
+      <i class="bi bi-plus-lg"></i> Registar Primeira Entrada
+    </button>
+  </div>
+</div>
+
+<!-- ==================== MODAL DE ENTRADA DE STOCK ==================== -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        <i class="bi bi-arrow-down-circle"></i>
+        {{ isEditing ? 'Editar Entrada de Mercadoria' : 'Nova Entrada de Mercadoria' }}
+      </h3>
+      <button class="modal-close" (click)="closeModal()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <h4 class="form-section-title">
+        <i class="bi bi-info-circle"></i> Dados Gerais do Recebimento
+      </h4>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nº do Recebimento *</label>
+          <input
+            type="text"
+            class="form-input"
+            [(ngModel)]="current.receiptNumber"
+            placeholder="Ex: REC-2026-0001"
+          />
+        </div>
+        <div class="form-group">
+          <label>Nº da Guia / Fatura Externa</label>
+          <input
+            type="text"
+            class="form-input"
+            [(ngModel)]="current.documentNumber"
+            placeholder="Ex: GR-99214 / FT-102"
+          />
+        </div>
+        <div class="form-group">
+          <label>Data de Recebimento *</label>
+          <input type="date" class="form-input" [(ngModel)]="current.receiptDate" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Ordem de Compra Associada (Opcional)</label>
+          <select class="form-input" [(ngModel)]="current.purchaseOrderId" (change)="onPurchaseOrderSelect()">
+            <option [ngValue]="null">Entrada Direta (Sem Ordem de Compra)</option>
+            <option *ngFor="let po of purchaseOrders" [ngValue]="po.id">
+              {{ po.orderNumber }} - {{ formatCurrency(po.totalAmount) }}
+            </option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Operador / Recebido por (ID)</label>
+          <input type="number" class="form-input" [(ngModel)]="current.receivedBy" min="1" />
+        </div>
+      </div>
+
+      <!-- Secção de Itens Recebidos -->
+      <div class="items-section-header">
+        <h4><i class="bi bi-box-seam"></i> Itens Recebidos ({{ currentItems.length }})</h4>
+        <button type="button" class="btn-add-item" (click)="addItem()">
+          <i class="bi bi-plus-lg"></i> Adicionar Item
+        </button>
+      </div>
+
+      <div class="modal-items-box">
+        <table class="modal-tbl" *ngIf="currentItems.length > 0">
+          <thead>
+            <tr>
+              <th>Produto *</th>
+              <th>Lote (Opcional)</th>
+              <th style="width: 110px">Qtd *</th>
+              <th style="width: 140px">Custo Unit. (Kz)</th>
+              <th style="width: 130px">Subtotal</th>
+              <th style="width: 48px" class="text-right"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of currentItems; let idx = index">
+              <td>
+                <select class="form-input" [(ngModel)]="item.productId">
+                  <option *ngFor="let p of products" [ngValue]="p.id">
+                    {{ p.productName }} ({{ p.sku }})
+                  </option>
+                </select>
+              </td>
+              <td>
+                <select class="form-input" [(ngModel)]="item.lotId">
+                  <option [ngValue]="null">Sem lote</option>
+                  <option *ngFor="let l of lots" [ngValue]="l.id">{{ l.lotNumber }}</option>
+                </select>
+              </td>
+              <td>
+                <input
+                  type="number"
+                  class="form-input"
+                  [(ngModel)]="item.quantityReceived"
+                  min="1"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  class="form-input"
+                  [(ngModel)]="item.unitCost"
+                  min="0"
+                />
+              </td>
+              <td>
+                <b>{{ formatCurrency(item.quantityReceived * item.unitCost) }}</b>
+              </td>
+              <td class="text-right">
+                <button
+                  type="button"
+                  class="btn-icon btn-danger"
+                  title="Remover item"
+                  (click)="removeItem(idx)"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="modal-items-empty" *ngIf="currentItems.length === 0">
+          Nenhum produto adicionado a esta entrada. Clique em <b>+ Adicionar Item</b> acima.
+        </div>
+      </div>
+
+      <!-- Resumo de Totais -->
+      <div class="modal-totals-bar">
+        <div class="totals-meta">
+          Total de Itens: <b>{{ currentItems.length }}</b> | Unidades: <b>{{ calculateTotalQuantity() }}</b>
+        </div>
+        <div class="totals-grand">
+          <span>Valor Total da Entrada:</span>
+          <b>{{ formatCurrency(calculateTotal()) }}</b>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeModal()">Cancelar</button>
+      <button class="btn-primary" (click)="save()" [disabled]="isLoading">
+        <i class="bi bi-check-lg"></i>
+        {{ isLoading ? 'Gravando...' : isEditing ? 'Atualizar Entrada' : 'Registar Entrada no Stock' }}
+      </button>
+    </div>
+  </div>
+</div>

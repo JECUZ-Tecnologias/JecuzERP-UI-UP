@@ -1,0 +1,331 @@
+<div class="armazens-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1>Gestão de Armazéns</h1>
+      <p>Controle de armazéns centrais e localizações físicas</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-primary" *ngIf="activeTab === 'warehouses'" (click)="openWarehouseModal()">
+        <i class="bi bi-plus-lg"></i> Novo Armazém
+      </button>
+      <button class="btn-primary" *ngIf="activeTab === 'bins'" (click)="openBinModal()">
+        <i class="bi bi-plus-lg"></i> Nova Posição (Bin)
+      </button>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="section-tabs">
+    <button class="tab-btn" [class.active]="activeTab === 'warehouses'" (click)="activeTab = 'warehouses'">
+      <i class="bi bi-building"></i> Armazéns ({{ totalWarehouses }})
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'bins'" (click)="activeTab = 'bins'">
+      <i class="bi bi-grid-3x3"></i> Localizações / Bins ({{ totalBins }})
+    </button>
+  </div>
+
+  <!-- ==================== TAB 1: ARMAZÉNS ==================== -->
+  <div *ngIf="activeTab === 'warehouses'">
+    <!-- KPI Row -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon c-blue"><i class="bi bi-building"></i></div>
+        <div><b>{{ totalWarehouses }}</b><span>Total de Armazéns</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-green"><i class="bi bi-check-circle"></i></div>
+        <div><b>{{ activeWarehouses }}</b><span>Armazéns Ativos</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-orange"><i class="bi bi-slash-circle"></i></div>
+        <div><b>{{ inactiveWarehouses }}</b><span>Inativos</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-pink"><i class="bi bi-diagram-3"></i></div>
+        <div><b>{{ branches.length }}</b><span>Filiais Vinculadas</span></div>
+      </div>
+    </div>
+
+    <!-- Filters Bar -->
+    <div class="filters-bar">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Buscar armazém por nome..." class="search-input" [(ngModel)]="searchTerm"
+          (keyup.enter)="applyWarehouseFilters()" />
+      </div>
+      <select class="filter-select" [(ngModel)]="statusFilter" (change)="applyWarehouseFilters()">
+        <option value="all">Todos os Status</option>
+        <option value="active">Ativo</option>
+        <option value="inactive">Inativo</option>
+      </select>
+      <button class="btn-clear" (click)="resetWarehouseFilters()">
+        <i class="bi bi-arrow-clockwise"></i> Recarregar
+      </button>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-state" *ngIf="isLoading">
+      <i class="bi bi-arrow-repeat spin"></i> A carregar armazéns...
+    </div>
+
+    <!-- Grid de Armazéns -->
+    <div class="wh-grid" *ngIf="!isLoading && warehouses.length > 0">
+      <div class="wh-card" *ngFor="let w of warehouses">
+        <div class="wh-card-top">
+          <div>
+            <h3>
+              {{ w.warehouseName }}
+              <span class="tg" [class.tg-ok]="w.isActive" [class.tg-pen]="!w.isActive">
+                {{ w.isActive ? 'Ativo' : 'Inativo' }}
+              </span>
+            </h3>
+            <p><i class="bi bi-geo-alt"></i> Filial: <b>{{ getBranchName(w.branchId) }}</b></p>
+          </div>
+          <div class="wh-actions">
+            <button class="btn-icon" title="Editar" (click)="openWarehouseModal(w)">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button class="btn-icon btn-danger" title="Excluir" (click)="deleteWarehouse(w)">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="wh-stats">
+          <div><span>Status</span><b>{{ w.isActive ? 'Operacional' : 'Desativado' }}</b></div>
+          <div><span>Filial</span><b>{{ getBranchName(w.branchId) }}</b></div>
+        </div>
+
+        <div class="wh-footer">
+          <span><i class="bi bi-geo-alt"></i> {{ getBranchName(w.branchId) }}</span>
+          <span class="tg" [class.tg-ok]="w.isActive" [class.tg-pen]="!w.isActive">{{ w.isActive ? 'Ativo' : 'Inativo'
+            }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="!isLoading && warehouses.length === 0">
+      <i class="bi bi-building-slash"></i>
+      <p>Nenhum armazém registado.</p>
+      <button class="btn-primary" (click)="openWarehouseModal()">Criar Primeiro Armazém</button>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-bar" *ngIf="totalPages > 1">
+      <button class="btn-page" [disabled]="currentPage === 0" (click)="changePage(currentPage - 1)">
+        <i class="bi bi-chevron-left"></i> Anterior
+      </button>
+      <span>Página {{ currentPage + 1 }} de {{ totalPages }} ({{ totalElements }} armazéns)</span>
+      <button class="btn-page" [disabled]="currentPage >= totalPages - 1" (click)="changePage(currentPage + 1)">
+        Próxima <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 2: LOCALIZAÇÕES / BINS ==================== -->
+  <div *ngIf="activeTab === 'bins'">
+    <!-- KPI Row Bins -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon c-blue"><i class="bi bi-grid-3x3"></i></div>
+        <div><b>{{ totalBins }}</b><span>Total de Posições</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-green"><i class="bi bi-check-circle"></i></div>
+        <div><b>{{ activeBins }}</b><span>Bins Ativos</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-orange"><i class="bi bi-building"></i></div>
+        <div><b>{{ warehouses.length }}</b><span>Armazéns Cobertos</span></div>
+      </div>
+    </div>
+
+    <!-- Filters Bar Bins -->
+    <div class="filters-bar">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Buscar por código de bin ou barcode..." class="search-input"
+          [(ngModel)]="binSearchTerm" (keyup.enter)="loadBins()" />
+      </div>
+      <select class="filter-select" [(ngModel)]="binWarehouseFilter" (change)="loadBins()">
+        <option [ngValue]="'all'">Todos os Armazéns</option>
+        <option *ngFor="let wh of warehouses" [ngValue]="wh.id">
+          {{ wh.warehouseName }}
+        </option>
+      </select>
+      <button class="btn-clear" (click)="binSearchTerm = ''; binWarehouseFilter = 'all'; loadBins()">
+        <i class="bi bi-arrow-clockwise"></i> Recarregar
+      </button>
+    </div>
+
+    <!-- Tabela de Bins -->
+    <div class="table-container" *ngIf="bins.length > 0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Armazém</th>
+            <th>Nome da Localização</th>
+            <th>Zona</th>
+            <th>Rack / Corredor</th>
+            <th>Prateleira</th>
+            <th>Bin / Posição</th>
+            <th>Código de Barras</th>
+            <th>Status</th>
+            <th class="text-right">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let b of bins">
+            <td><b>{{ getWarehouseName(b.warehouseId) }}</b></td>
+            <td><b>{{ b.locationName || '-' }}</b></td>
+            <td><span class="badge-code">{{ b.zoneCode }}</span></td>
+            <td>{{ b.rackCode }}</td>
+            <td>{{ b.shelfCode }}</td>
+            <td><b>{{ b.binCode }}</b></td>
+            <td><code>{{ b.barcode || '-' }}</code></td>
+            <td>
+              <span class="tg" [class.tg-ok]="b.isActive" [class.tg-pen]="!b.isActive">
+                {{ b.isActive ? 'Ativo' : 'Inativo' }}
+              </span>
+            </td>
+            <td class="text-right">
+              <button class="btn-icon" title="Editar" (click)="openBinModal(b)">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button class="btn-icon btn-danger" title="Excluir" (click)="deleteBin(b)">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty State Bins -->
+    <div class="empty-state" *ngIf="bins.length === 0">
+      <i class="bi bi-grid-3x3"></i>
+      <p>Nenhuma posição / bin registada.</p>
+      <button class="btn-primary" (click)="openBinModal()">Criar Primeira Posição (Bin)</button>
+    </div>
+
+    <!-- Pagination Bins -->
+    <div class="pagination-bar" *ngIf="binTotalPages > 1">
+      <button class="btn-page" [disabled]="binCurrentPage === 0" (click)="changeBinPage(binCurrentPage - 1)">
+        <i class="bi bi-chevron-left"></i> Anterior
+      </button>
+      <span>Página {{ binCurrentPage + 1 }} de {{ binTotalPages }}</span>
+      <button class="btn-page" [disabled]="binCurrentPage >= binTotalPages - 1"
+        (click)="changeBinPage(binCurrentPage + 1)">
+        Próxima <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL ARMAZÉM ==================== -->
+<div class="modal-overlay" *ngIf="showWarehouseModal" (click)="closeWarehouseModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ isEditingWarehouse ? 'Editar' : 'Novo' }} Armazém</h3>
+      <button class="modal-close" (click)="closeWarehouseModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label>Nome do Armazém *</label>
+          <input type="text" class="form-input" [(ngModel)]="currentWarehouse.warehouseName"
+            placeholder="Ex: Armazém Central Luanda" required />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Filial Vinculada *</label>
+          <select class="form-input" [(ngModel)]="currentWarehouse.branchId">
+            <option *ngFor="let b of branches" [ngValue]="b.id">
+              {{ b.branchName }}
+            </option>
+            <option *ngIf="branches.length === 0" [ngValue]="1">Filial Principal</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select class="form-input" [(ngModel)]="currentWarehouse.isActive">
+            <option [ngValue]="true">Ativo</option>
+            <option [ngValue]="false">Inativo</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeWarehouseModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveWarehouse()">Salvar Armazém</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL LOCALIZAÇÃO / BIN ==================== -->
+<div class="modal-overlay" *ngIf="showBinModal" (click)="closeBinModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ isEditingBin ? 'Editar' : 'Nova' }} Localização / Bin</h3>
+      <button class="modal-close" (click)="closeBinModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Armazém *</label>
+          <select class="form-input" [(ngModel)]="currentBin.warehouseId">
+            <option *ngFor="let wh of warehouses" [ngValue]="wh.id">
+              {{ wh.warehouseName }}
+            </option>
+            <option *ngIf="warehouses.length === 0" [ngValue]="1">Armazém Principal</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Nome da Localização *</label>
+          <input type="text" class="form-input" [(ngModel)]="currentBin.locationName"
+            placeholder="Ex: Corredor Principal - Eletrónicos" required />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Código da Zona *</label>
+          <input type="text" class="form-input" [(ngModel)]="currentBin.zoneCode" placeholder="Ex: Z-A" />
+        </div>
+        <div class="form-group">
+          <label>Rack / Corredor *</label>
+          <input type="text" class="form-input" [(ngModel)]="currentBin.rackCode" placeholder="Ex: R-01" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Prateleira / Shelf *</label>
+          <input type="text" class="form-input" [(ngModel)]="currentBin.shelfCode" placeholder="Ex: S-02" />
+        </div>
+        <div class="form-group">
+          <label>Bin / Posição *</label>
+          <input type="text" class="form-input" [(ngModel)]="currentBin.binCode" placeholder="Ex: B-104" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Código de Barras</label>
+          <input type="text" class="form-input" [(ngModel)]="currentBin.barcode" placeholder="Ex: 78912345678" />
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select class="form-input" [(ngModel)]="currentBin.isActive">
+            <option [ngValue]="true">Ativo</option>
+            <option [ngValue]="false">Inativo</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeBinModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveBin()">Salvar Posição</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,983 @@
+<div class="produtos-page">
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>Catálogo de Produtos</h1>
+      <p>Gestão completa de artigos, marcas, categorias, unidades de medida e lotes</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-primary" *ngIf="activeTab === 'products'" (click)="openProductModal()">
+        <i class="bi bi-plus-lg"></i> Novo Produto
+      </button>
+      <button class="btn-primary" *ngIf="activeTab === 'categories'" (click)="openCategoryModal()">
+        <i class="bi bi-plus-lg"></i> Nova Categoria
+      </button>
+      <button class="btn-primary" *ngIf="activeTab === 'brands'" (click)="openBrandModal()">
+        <i class="bi bi-plus-lg"></i> Nova Marca
+      </button>
+      <button class="btn-primary" *ngIf="activeTab === 'uom'" (click)="openUomModal()">
+        <i class="bi bi-plus-lg"></i> Nova Unidade
+      </button>
+      <button class="btn-primary" *ngIf="activeTab === 'lots'" (click)="openLotModal()">
+        <i class="bi bi-plus-lg"></i> Novo Lote
+      </button>
+      <button class="btn-primary" *ngIf="activeTab === 'serials'" (click)="openSerialModal()">
+        <i class="bi bi-plus-lg"></i> Novo Serial
+      </button>
+      <button class="btn-primary" *ngIf="activeTab === 'images'" (click)="openImageModal()">
+        <i class="bi bi-plus-lg"></i> Nova Imagem
+      </button>
+    </div>
+  </div>
+
+  <!-- Tabs Navigation -->
+  <div class="section-tabs">
+    <button class="tab-btn" [class.active]="activeTab === 'products'" (click)="activeTab = 'products'">
+      <i class="bi bi-box-seam"></i> Produtos ({{ totalProducts }})
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'categories'" (click)="activeTab = 'categories'">
+      <i class="bi bi-tags"></i> Categorias ({{ categories.length }})
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'brands'" (click)="activeTab = 'brands'">
+      <i class="bi bi-award"></i> Marcas ({{ brands.length }})
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'uom'" (click)="activeTab = 'uom'">
+      <i class="bi bi-rulers"></i> Unidades ({{ unitsOfMeasure.length }})
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'lots'" (click)="activeTab = 'lots'">
+      <i class="bi bi-layers"></i> Lotes ({{ lots.length }})
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'variations'" (click)="activeTab = 'variations'">
+      <i class="bi bi-diagram-3"></i> Variações ({{ variations.length }})
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'serials'" (click)="activeTab = 'serials'">
+      <i class="bi bi-upc-scan"></i> Seriais ({{ serials.length }})
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'images'" (click)="activeTab = 'images'">
+      <i class="bi bi-image"></i> Imagens ({{ images.length }})
+    </button>
+  </div>
+
+  <!-- ==================== TAB 1: PRODUTOS ==================== -->
+  <div *ngIf="activeTab === 'products'">
+    <!-- KPIs -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon c-blue"><i class="bi bi-box-seam"></i></div>
+        <div><b>{{ totalProducts }}</b><span>Total Produtos</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-green"><i class="bi bi-check-circle"></i></div>
+        <div><b>{{ activeProducts }}</b><span>Artigos Ativos</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-orange"><i class="bi bi-sliders"></i></div>
+        <div><b>{{ controlledStockProducts }}</b><span>Com Controle Stock</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-pink"><i class="bi bi-tools"></i></div>
+        <div><b>{{ servicesCount }}</b><span>Serviços</span></div>
+      </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="filters-bar">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input
+          type="text"
+          placeholder="Buscar produto por nome..."
+          class="search-input"
+          [(ngModel)]="searchTerm"
+          (keyup.enter)="applyProductFilters()"
+        />
+      </div>
+      <select class="filter-select" [(ngModel)]="categoryFilter" (change)="applyProductFilters()">
+        <option [ngValue]="'all'">Todas as Categorias</option>
+        <option *ngFor="let c of categories" [ngValue]="c.id">{{ c.categoryName }}</option>
+      </select>
+      <select class="filter-select" [(ngModel)]="brandFilter" (change)="applyProductFilters()">
+        <option [ngValue]="'all'">Todas as Marcas</option>
+        <option *ngFor="let b of brands" [ngValue]="b.id">{{ b.brandName }}</option>
+      </select>
+      <select class="filter-select" [(ngModel)]="statusFilter" (change)="applyProductFilters()">
+        <option value="all">Todos os Status</option>
+        <option value="active">Ativo</option>
+        <option value="inactive">Inativo</option>
+      </select>
+      <button class="btn-clear" (click)="resetProductFilters()">
+        <i class="bi bi-arrow-clockwise"></i> Recarregar
+      </button>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-state" *ngIf="isLoading">
+      <i class="bi bi-arrow-repeat spin"></i> A carregar produtos...
+    </div>
+
+    <!-- Tabela de Produtos -->
+    <div class="card" *ngIf="!isLoading && products.length > 0">
+      <div class="table-scroll">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>SKU / Código</th>
+              <th>Produto</th>
+              <th>Categoria</th>
+              <th>Marca</th>
+              <th>Unidade</th>
+              <th>Tipo / Controle</th>
+              <th>Status</th>
+              <th class="text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let p of products">
+              <td><span class="code">{{ p.sku || 'N/A' }}</span></td>
+              <td>
+                <div class="prod-info">
+                  <div>
+                    <b>{{ p.productName }}</b>
+                    <span *ngIf="p.barcode">EAN: {{ p.barcode }}</span>
+                  </div>
+                </div>
+              </td>
+              <td>{{ getCategoryName(p.categoryId) }}</td>
+              <td>{{ getBrandName(p.brandId) }}</td>
+              <td>{{ getUomCode(p.unitOfMeasureId) }}</td>
+              <td>
+                <span class="badge-sub" *ngIf="p.isService">Serviço</span>
+                <span class="badge-sub" *ngIf="p.stockControlEnabled">Stock</span>
+                <span class="badge-sub" *ngIf="p.isPerishable">Perecível</span>
+              </td>
+              <td>
+                <span class="tg" [class.tg-ok]="p.isActive" [class.tg-out]="!p.isActive">
+                  {{ p.isActive ? 'Ativo' : 'Inativo' }}
+                </span>
+              </td>
+              <td class="text-right">
+                <div class="actions">
+                  <button class="btn-icon" title="Editar" (click)="openProductModal(p)">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button class="btn-icon btn-danger" title="Excluir" (click)="deleteProduct(p)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="!isLoading && products.length === 0">
+      <i class="bi bi-box-seam"></i>
+      <p>Nenhum produto registado.</p>
+      <button class="btn-primary" (click)="openProductModal()">Cadastrar Primeiro Produto</button>
+    </div>
+
+    <!-- Paginação -->
+    <div class="pagination-bar" *ngIf="totalPages > 1">
+      <button class="btn-page" [disabled]="currentPage === 0" (click)="changePage(currentPage - 1)">
+        <i class="bi bi-chevron-left"></i> Anterior
+      </button>
+      <span>Página {{ currentPage + 1 }} de {{ totalPages }} ({{ totalElements }} artigos)</span>
+      <button class="btn-page" [disabled]="currentPage >= totalPages - 1" (click)="changePage(currentPage + 1)">
+        Próxima <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 2: CATEGORIAS ==================== -->
+  <div *ngIf="activeTab === 'categories'">
+    <div class="card">
+      <div class="table-scroll">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Nome da Categoria</th>
+              <th>Categoria Pai</th>
+              <th class="text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of categories">
+              <td><b>{{ c.categoryName }}</b></td>
+              <td>{{ c.parentCategoryId ? getCategoryName(c.parentCategoryId) : 'Raiz (Sem Pai)' }}</td>
+              <td class="text-right">
+                <div class="actions">
+                  <button class="btn-icon" (click)="openCategoryModal(c)"><i class="bi bi-pencil"></i></button>
+                  <button class="btn-icon btn-danger" (click)="deleteCategory(c)"><i class="bi bi-trash"></i></button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="categories.length === 0">
+              <td colspan="3" class="text-center py-4 text-muted">Nenhuma categoria encontrada.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 3: MARCAS ==================== -->
+  <div *ngIf="activeTab === 'brands'">
+    <div class="card">
+      <div class="table-scroll">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Nome da Marca</th>
+              <th class="text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let b of brands">
+              <td><b>{{ b.brandName }}</b></td>
+              <td class="text-right">
+                <div class="actions">
+                  <button class="btn-icon" (click)="openBrandModal(b)"><i class="bi bi-pencil"></i></button>
+                  <button class="btn-icon btn-danger" (click)="deleteBrand(b)"><i class="bi bi-trash"></i></button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="brands.length === 0">
+              <td colspan="2" class="text-center py-4 text-muted">Nenhuma marca encontrada.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 4: UNIDADES DE MEDIDA ==================== -->
+  <div *ngIf="activeTab === 'uom'">
+    <div class="card">
+      <div class="table-scroll">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Nome da Unidade</th>
+              <th>Fator de Conversão</th>
+              <th class="text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let u of unitsOfMeasure">
+              <td><span class="code">{{ u.code }}</span></td>
+              <td><b>{{ u.name }}</b></td>
+              <td>{{ u.conversionFactor }}</td>
+              <td class="text-right">
+                <div class="actions">
+                  <button class="btn-icon" (click)="openUomModal(u)"><i class="bi bi-pencil"></i></button>
+                  <button class="btn-icon btn-danger" (click)="deleteUom(u)"><i class="bi bi-trash"></i></button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="unitsOfMeasure.length === 0">
+              <td colspan="4" class="text-center py-4 text-muted">Nenhuma unidade de medida encontrada.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 5: LOTES DE PRODUTOS ==================== -->
+  <div *ngIf="activeTab === 'lots'">
+    <div class="card">
+      <div class="table-scroll">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Lote / Número</th>
+              <th>Produto</th>
+              <th>Fornecedor</th>
+              <th>Data Fabrico</th>
+              <th>Data Validade</th>
+              <th class="text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let l of lots">
+              <td><span class="code font-bold">{{ l.lotNumber }}</span></td>
+              <td><b>{{ getProductName(l.productId) }}</b></td>
+              <td>{{ getSupplierName(l.supplierId) }}</td>
+              <td>{{ l.manufacturingDate }}</td>
+              <td>{{ l.expiryDate }}</td>
+              <td class="text-right">
+                <div class="actions">
+                  <button class="btn-icon" (click)="openLotModal(l)"><i class="bi bi-pencil"></i></button>
+                  <button class="btn-icon btn-danger" (click)="deleteLot(l)"><i class="bi bi-trash"></i></button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="lots.length === 0">
+              <td colspan="6" class="text-center py-4 text-muted">Nenhum lote registrado.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 6: VARIAÇÕES & ATRIBUTOS ==================== -->
+  <div *ngIf="activeTab === 'variations'">
+    <!-- Sub-Tabs Navigation -->
+    <div class="subtabs-container">
+      <button
+        class="subtab-btn"
+        [class.active]="variationSubTab === 'combinations'"
+        (click)="variationSubTab = 'combinations'"
+      >
+        <i class="bi bi-diagram-3"></i>
+        <span>Variações Vinculadas</span>
+        <span class="badge-count">{{ variations.length }}</span>
+      </button>
+      <button
+        class="subtab-btn"
+        [class.active]="variationSubTab === 'templates'"
+        (click)="variationSubTab = 'templates'"
+      >
+        <i class="bi bi-palette"></i>
+        <span>Atributos / Templates</span>
+        <span class="badge-count">{{ templates.length }}</span>
+      </button>
+      <button
+        class="subtab-btn"
+        [class.active]="variationSubTab === 'values'"
+        (click)="variationSubTab = 'values'"
+      >
+        <i class="bi bi-tags"></i>
+        <span>Valores de Atributo</span>
+        <span class="badge-count">{{ values.length }}</span>
+      </button>
+    </div>
+
+    <!-- SUB-TAB 1: COMBINAÇÕES DE VARIAÇÃO -->
+    <div *ngIf="variationSubTab === 'combinations'">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-title">
+            <h3><i class="bi bi-diagram-3 text-primary"></i> Produtos com Variações Configuradas</h3>
+            <p>Vínculos entre produtos base (pai) e suas variantes filhas (com atributos e valores específicos)</p>
+          </div>
+          <div class="card-header-actions">
+            <button class="btn-primary" (click)="openVariationModal()">
+              <i class="bi bi-plus-lg"></i> Nova Variação
+            </button>
+          </div>
+        </div>
+
+        <div class="table-scroll" *ngIf="variations.length > 0">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Produto Base (Pai)</th>
+                <th>Produto Variante (Filho)</th>
+                <th>Atributo</th>
+                <th>Valor do Atributo</th>
+                <th class="text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let vr of variations">
+                <td><span class="code">#{{ vr.id }}</span></td>
+                <td><b>{{ getProductName(vr.parentProductId) }}</b></td>
+                <td><span class="code">{{ getProductName(vr.childProductId) }}</span></td>
+                <td><span class="badge-tag">{{ getTemplateName(vr.templateId) }}</span></td>
+                <td><span class="tg tg-ok">{{ getValueName(vr.valueId) }}</span></td>
+                <td class="text-right">
+                  <div class="actions">
+                    <button class="btn-icon" title="Editar" (click)="openVariationModal(vr)"><i class="bi bi-pencil"></i></button>
+                    <button class="btn-icon btn-danger" title="Excluir" (click)="deleteVariation(vr)"><i class="bi bi-trash"></i></button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card-empty-state" *ngIf="variations.length === 0">
+          <i class="bi bi-diagram-3"></i>
+          <h4>Nenhuma variação vinculada cadastrada</h4>
+          <p>Associe produtos principais às suas variantes com base em atributos como cor, tamanho ou voltagem.</p>
+          <button class="btn-primary" (click)="openVariationModal()">
+            <i class="bi bi-plus-lg"></i> Criar Primeira Variação
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-TAB 2: ATRIBUTOS / TEMPLATES -->
+    <div *ngIf="variationSubTab === 'templates'">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-title">
+            <h3><i class="bi bi-palette text-primary"></i> Atributos e Características (Templates)</h3>
+            <p>Defina as características globais que diferenciam os produtos (ex: Cor, Tamanho, Voltagem, Material)</p>
+          </div>
+          <div class="card-header-actions">
+            <button class="btn-primary" (click)="openTemplateModal()">
+              <i class="bi bi-plus-lg"></i> Novo Atributo
+            </button>
+          </div>
+        </div>
+
+        <div class="table-scroll" *ngIf="templates.length > 0">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th style="width: 80px">ID</th>
+                <th>Nome do Atributo</th>
+                <th>Valores Cadastrados</th>
+                <th class="text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let t of templates">
+                <td><span class="code">#{{ t.id }}</span></td>
+                <td><b>{{ t.attributeName }}</b></td>
+                <td>
+                  <span
+                    *ngFor="let val of getValuesForTemplate(t.id)"
+                    class="badge-tag"
+                  >
+                    {{ val.attributeValue }}
+                  </span>
+                  <span *ngIf="getValuesForTemplate(t.id).length === 0" class="text-muted" style="font-size: 0.8rem">
+                    Sem valores associados ainda
+                  </span>
+                </td>
+                <td class="text-right">
+                  <div class="actions">
+                    <button class="btn-icon" title="Editar" (click)="openTemplateModal(t)"><i class="bi bi-pencil"></i></button>
+                    <button class="btn-icon btn-danger" title="Excluir" (click)="deleteTemplate(t)"><i class="bi bi-trash"></i></button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card-empty-state" *ngIf="templates.length === 0">
+          <i class="bi bi-palette"></i>
+          <h4>Nenhum atributo cadastrado</h4>
+          <p>Cadastre atributos como Cor, Tamanho, Modelo ou Voltagem para poder associar aos seus produtos.</p>
+          <button class="btn-primary" (click)="openTemplateModal()">
+            <i class="bi bi-plus-lg"></i> Cadastrar Primeiro Atributo
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB-TAB 3: VALORES DE ATRIBUTO -->
+    <div *ngIf="variationSubTab === 'values'">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-header-title">
+            <h3><i class="bi bi-tags text-primary"></i> Valores de Atributo</h3>
+            <p>Gerencie as opções disponíveis para cada atributo (ex: Azul, Preto, S, M, L, XL, 220V)</p>
+          </div>
+          <div class="card-header-actions">
+            <select
+              class="filter-select"
+              [(ngModel)]="valueTemplateFilter"
+              style="min-width: 180px"
+            >
+              <option [ngValue]="'all'">Todos os Atributos</option>
+              <option *ngFor="let t of templates" [ngValue]="t.id">
+                Atributo: {{ t.attributeName }}
+              </option>
+            </select>
+            <button class="btn-primary" (click)="openValueModal()">
+              <i class="bi bi-plus-lg"></i> Novo Valor
+            </button>
+          </div>
+        </div>
+
+        <div class="table-scroll" *ngIf="getFilteredValues().length > 0">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th style="width: 80px">ID</th>
+                <th>Atributo / Template</th>
+                <th>Valor da Opção</th>
+                <th class="text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let v of getFilteredValues()">
+                <td><span class="code">#{{ v.id }}</span></td>
+                <td><span class="badge-tag"><i class="bi bi-palette"></i> {{ getTemplateName(v.templateId) }}</span></td>
+                <td><b>{{ v.attributeValue }}</b></td>
+                <td class="text-right">
+                  <div class="actions">
+                    <button class="btn-icon" title="Editar" (click)="openValueModal(v)"><i class="bi bi-pencil"></i></button>
+                    <button class="btn-icon btn-danger" title="Excluir" (click)="deleteValue(v)"><i class="bi bi-trash"></i></button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card-empty-state" *ngIf="getFilteredValues().length === 0">
+          <i class="bi bi-tags"></i>
+          <h4>Nenhum valor de atributo encontrado</h4>
+          <p>Adicione valores às características (ex: Vermelho para Cor, ou XL para Tamanho).</p>
+          <button class="btn-primary" (click)="openValueModal()">
+            <i class="bi bi-plus-lg"></i> Adicionar Primeiro Valor
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 7: NÚMEROS DE SÉRIE ==================== -->
+  <div *ngIf="activeTab === 'serials'">
+    <div class="card">
+      <div class="table-scroll">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Nº de Série</th>
+              <th>Produto</th>
+              <th>Lote</th>
+              <th>Status</th>
+              <th class="text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let s of serials">
+              <td><span class="code font-bold">{{ s.serialNumber }}</span></td>
+              <td><b>{{ getProductName(s.productId) }}</b></td>
+              <td>Lote #{{ s.lotId || '-' }}</td>
+              <td>
+                <span class="tg" [ngClass]="s.isSold ? 'tg-warn' : 'tg-ok'">
+                  {{ s.isSold ? 'Vendido' : 'Disponível em Stock' }}
+                </span>
+              </td>
+              <td class="text-right">
+                <div class="actions">
+                  <button class="btn-icon" (click)="openSerialModal(s)"><i class="bi bi-pencil"></i></button>
+                  <button class="btn-icon btn-danger" (click)="deleteSerial(s)"><i class="bi bi-trash"></i></button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="serials.length === 0">
+              <td colspan="5" class="text-center py-4 text-muted">Nenhum número de série cadastrado.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 8: IMAGENS DE PRODUTO ==================== -->
+  <div *ngIf="activeTab === 'images'">
+    <div class="card">
+      <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:16px">
+        <div
+          *ngFor="let img of images"
+          style="border:1px solid #e5e7eb; border-radius:8px; overflow:hidden; position:relative"
+        >
+          <img
+            [src]="img.imageUrl"
+            alt="Produto"
+            style="width:100%; height:160px; object-fit:cover; background:#f9fafb"
+          />
+          <div style="padding:10px">
+            <div><b>{{ getProductName(img.productId) }}</b></div>
+            <span *ngIf="img.isPrimary" class="tg tg-ok" style="font-size:11px">Principal</span>
+            <div style="margin-top:8px; display:flex; justify-content:flex-end; gap:6px">
+              <button class="btn-icon" (click)="openImageModal(img)"><i class="bi bi-pencil"></i></button>
+              <button class="btn-icon btn-danger" (click)="deleteImage(img)"><i class="bi bi-trash"></i></button>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="images.length === 0" style="grid-column: 1/-1; text-align:center; padding:32px; color:#6b7280">
+          Nenhuma imagem cadastrada no catálogo.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL PRODUTO ==================== -->
+<div class="modal-overlay" *ngIf="showProductModal" (click)="closeProductModal()">
+  <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ isEditingProduct ? 'Editar' : 'Novo' }} Produto</h3>
+      <button class="modal-close" (click)="closeProductModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label>Nome do Produto *</label>
+          <input
+            type="text"
+            class="form-input"
+            [(ngModel)]="currentProduct.productName"
+            placeholder="Ex: Computador Portátil Lenovo ThinkPad"
+          />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Código SKU *</label>
+          <input type="text" class="form-input" [(ngModel)]="currentProduct.sku" placeholder="Ex: PRD-001" />
+        </div>
+        <div class="form-group">
+          <label>Código de Barras (Barcode)</label>
+          <input type="text" class="form-input" [(ngModel)]="currentProduct.barcode" placeholder="Ex: 5601234567890" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Categoria *</label>
+          <select class="form-input" [(ngModel)]="currentProduct.categoryId">
+            <option *ngFor="let c of categories" [ngValue]="c.id">{{ c.categoryName }}</option>
+            <option *ngIf="categories.length === 0" [ngValue]="1">Geral</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Marca *</label>
+          <select class="form-input" [(ngModel)]="currentProduct.brandId">
+            <option *ngFor="let b of brands" [ngValue]="b.id">{{ b.brandName }}</option>
+            <option *ngIf="brands.length === 0" [ngValue]="1">Genérica</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Unidade de Medida *</label>
+          <select class="form-input" [(ngModel)]="currentProduct.unitOfMeasureId">
+            <option *ngFor="let u of unitsOfMeasure" [ngValue]="u.id">{{ u.name }} ({{ u.code }})</option>
+            <option *ngIf="unitsOfMeasure.length === 0" [ngValue]="1">Unidade (UN)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Garantia (Dias)</label>
+          <input type="number" class="form-input" [(ngModel)]="currentProduct.warrantyDays" min="0" />
+        </div>
+        <div class="form-group">
+          <label>Duração do Serviço (Minutos)</label>
+          <input type="number" class="form-input" [(ngModel)]="currentProduct.serviceDurationMinutes" min="0" />
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select class="form-input" [(ngModel)]="currentProduct.isActive">
+            <option [ngValue]="true">Ativo</option>
+            <option [ngValue]="false">Inativo</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row checkbox-grid">
+        <label class="check-item">
+          <input type="checkbox" [(ngModel)]="currentProduct.stockControlEnabled" />
+          <span>Controle de Stock Habilitado</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" [(ngModel)]="currentProduct.isService" />
+          <span>É Prestação de Serviço</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" [(ngModel)]="currentProduct.isPerishable" />
+          <span>Produto Perecível</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" [(ngModel)]="currentProduct.requiresTechnician" />
+          <span>Requer Técnico Especializado</span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeProductModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveProduct()">Salvar Produto</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL CATEGORIA ==================== -->
+<div class="modal-overlay" *ngIf="showCategoryModal" (click)="closeCategoryModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ isEditingCategory ? 'Editar' : 'Nova' }} Categoria</h3>
+      <button class="modal-close" (click)="closeCategoryModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Nome da Categoria *</label>
+        <input type="text" class="form-input" [(ngModel)]="currentCategory.categoryName" placeholder="Ex: Informática" />
+      </div>
+      <div class="form-group mt-3">
+        <label>Categoria Pai (Opcional)</label>
+        <select class="form-input" [(ngModel)]="currentCategory.parentCategoryId">
+          <option [ngValue]="null">Nenhuma (Categoria Raiz)</option>
+          <option *ngFor="let c of categories" [ngValue]="c.id">{{ c.categoryName }}</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeCategoryModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveCategory()">Salvar Categoria</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL MARCA ==================== -->
+<div class="modal-overlay" *ngIf="showBrandModal" (click)="closeBrandModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ isEditingBrand ? 'Editar' : 'Nova' }} Marca</h3>
+      <button class="modal-close" (click)="closeBrandModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Nome da Marca *</label>
+        <input type="text" class="form-input" [(ngModel)]="currentBrand.brandName" placeholder="Ex: Dell, HP, Apple" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeBrandModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveBrand()">Salvar Marca</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL UNIDADE ==================== -->
+<div class="modal-overlay" *ngIf="showUomModal" (click)="closeUomModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ isEditingUom ? 'Editar' : 'Nova' }} Unidade de Medida</h3>
+      <button class="modal-close" (click)="closeUomModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Código da Unidade *</label>
+          <input type="text" class="form-input" [(ngModel)]="currentUom.code" placeholder="Ex: UN, KG, CX" />
+        </div>
+        <div class="form-group">
+          <label>Nome / Descrição *</label>
+          <input type="text" class="form-input" [(ngModel)]="currentUom.name" placeholder="Ex: Unidade, Quilograma, Caixa" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Fator de Conversão *</label>
+        <input type="number" class="form-input" [(ngModel)]="currentUom.conversionFactor" step="0.01" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeUomModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveUom()">Salvar Unidade</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL LOTE ==================== -->
+<div class="modal-overlay" *ngIf="showLotModal" (click)="closeLotModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ isEditingLot ? 'Editar' : 'Novo' }} Lote de Produto</h3>
+      <button class="modal-close" (click)="closeLotModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Produto Associado *</label>
+        <select class="form-input" [(ngModel)]="currentLot.productId">
+          <option *ngFor="let p of products" [ngValue]="p.id">{{ p.productName }}</option>
+          <option *ngIf="products.length === 0" [ngValue]="1">Produto Principal</option>
+        </select>
+      </div>
+      <div class="form-group mt-3">
+        <label>Número do Lote *</label>
+        <input type="text" class="form-input" [(ngModel)]="currentLot.lotNumber" placeholder="Ex: LOTE-2026-A1" />
+      </div>
+      <div class="form-row mt-3">
+        <div class="form-group">
+          <label>Data de Fabricação *</label>
+          <input type="date" class="form-input" [(ngModel)]="currentLot.manufacturingDate" />
+        </div>
+        <div class="form-group">
+          <label>Data de Validade *</label>
+          <input type="date" class="form-input" [(ngModel)]="currentLot.expiryDate" />
+        </div>
+      </div>
+      <div class="form-group mt-3">
+        <label>Fornecedor</label>
+        <select class="form-input" [(ngModel)]="currentLot.supplierId">
+          <option [ngValue]="undefined">Selecione o fornecedor (opcional)...</option>
+          <option *ngFor="let s of suppliers" [ngValue]="s.id">{{ s.supplierName }}</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeLotModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveLot()">Salvar Lote</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL TEMPLATE ATRIBUTO ==================== -->
+<div class="modal-overlay" *ngIf="showTemplateModal" (click)="closeTemplateModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ isEditingTemplate ? 'Editar' : 'Novo' }} Atributo / Template</h3>
+      <button class="modal-close" (click)="closeTemplateModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Nome do Atributo *</label>
+        <input type="text" class="form-input" [(ngModel)]="currentTemplate.attributeName" placeholder="Ex: Cor, Tamanho, Voltagem" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeTemplateModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveTemplate()">Salvar Atributo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL VALOR ATRIBUTO ==================== -->
+<div class="modal-overlay" *ngIf="showValueModal" (click)="closeValueModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ isEditingValue ? 'Editar' : 'Novo' }} Valor de Atributo</h3>
+      <button class="modal-close" (click)="closeValueModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Template do Atributo *</label>
+        <select class="form-input" [(ngModel)]="currentValue.templateId">
+          <option *ngFor="let t of templates" [ngValue]="t.id">{{ t.attributeName }}</option>
+        </select>
+      </div>
+      <div class="form-group mt-3">
+        <label>Valor *</label>
+        <input type="text" class="form-input" [(ngModel)]="currentValue.attributeValue" placeholder="Ex: Azul, Preto, XL, 220V" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeValueModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveValue()">Salvar Valor</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL VARIAÇÃO ==================== -->
+<div class="modal-overlay" *ngIf="showVariationModal" (click)="closeVariationModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ isEditingVariation ? 'Editar' : 'Nova' }} Variação de Produto</h3>
+      <button class="modal-close" (click)="closeVariationModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Produto Pai (Base) *</label>
+        <select class="form-input" [(ngModel)]="currentVariation.parentProductId">
+          <option *ngFor="let p of products" [ngValue]="p.id">{{ p.productName }}</option>
+        </select>
+      </div>
+      <div class="form-group mt-3">
+        <label>Produto Variante (Filho) *</label>
+        <select class="form-input" [(ngModel)]="currentVariation.childProductId">
+          <option *ngFor="let p of products" [ngValue]="p.id">{{ p.productName }}</option>
+        </select>
+      </div>
+      <div class="form-group mt-3">
+        <label>Atributo *</label>
+        <select class="form-input" [(ngModel)]="currentVariation.templateId">
+          <option *ngFor="let t of templates" [ngValue]="t.id">{{ t.attributeName }}</option>
+        </select>
+      </div>
+      <div class="form-group mt-3">
+        <label>Valor do Atributo *</label>
+        <select class="form-input" [(ngModel)]="currentVariation.valueId">
+          <option *ngFor="let v of values" [ngValue]="v.id">{{ v.attributeValue }} (Tpl: {{ getTemplateName(v.templateId) }})</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeVariationModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveVariation()">Salvar Variação</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL SERIAL ==================== -->
+<div class="modal-overlay" *ngIf="showSerialModal" (click)="closeSerialModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ isEditingSerial ? 'Editar' : 'Novo' }} Número de Série</h3>
+      <button class="modal-close" (click)="closeSerialModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Produto *</label>
+        <select class="form-input" [(ngModel)]="currentSerial.productId">
+          <option *ngFor="let p of products" [ngValue]="p.id">{{ p.productName }} ({{ p.sku }})</option>
+        </select>
+      </div>
+      <div class="form-group mt-3">
+        <label>Lote (opcional)</label>
+        <select class="form-input" [(ngModel)]="currentSerial.lotId">
+          <option [ngValue]="null">Sem lote associado</option>
+          <option *ngFor="let l of lots" [ngValue]="l.id">{{ l.lotNumber }}</option>
+        </select>
+      </div>
+      <div class="form-group mt-3">
+        <label>Número de Série *</label>
+        <input type="text" class="form-input" [(ngModel)]="currentSerial.serialNumber" placeholder="Ex: SN-2026-9988123" />
+      </div>
+      <div class="form-group mt-3">
+        <label>Status de Venda</label>
+        <select class="form-input" [(ngModel)]="currentSerial.isSold">
+          <option [ngValue]="false">Disponível em Stock</option>
+          <option [ngValue]="true">Vendido</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeSerialModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveSerial()">Salvar Serial</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL IMAGEM ==================== -->
+<div class="modal-overlay" *ngIf="showImageModal" (click)="closeImageModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ isEditingImage ? 'Editar' : 'Nova' }} Imagem de Produto</h3>
+      <button class="modal-close" (click)="closeImageModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Produto *</label>
+        <select class="form-input" [(ngModel)]="currentImage.productId">
+          <option *ngFor="let p of products" [ngValue]="p.id">{{ p.productName }}</option>
+        </select>
+      </div>
+      <div class="form-group mt-3">
+        <label>URL da Imagem *</label>
+        <input type="text" class="form-input" [(ngModel)]="currentImage.imageUrl" placeholder="https://exemplo.com/fotos/produto1.jpg" />
+      </div>
+      <div class="form-group mt-3">
+        <label class="check-item">
+          <input type="checkbox" [(ngModel)]="currentImage.isPrimary" />
+          <span>Definir como Imagem Principal</span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeImageModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveImage()">Salvar Imagem</button>
+    </div>
+  </div>
+</div>

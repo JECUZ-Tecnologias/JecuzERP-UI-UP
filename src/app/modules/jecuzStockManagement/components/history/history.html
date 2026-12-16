@@ -1,0 +1,342 @@
+<div class="mov-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1>Histórico de Movimentos & Saldos</h1>
+      <p>Rastreabilidade completa de transações e saldos de inventário em tempo real</p>
+    </div>
+    <div>
+      <button class="btn-primary" *ngIf="activeTab === 'transactions'" (click)="openModal()">
+        <i class="bi bi-plus-lg"></i> Novo Movimento / Ajuste
+      </button>
+      <button class="btn-primary" *ngIf="activeTab === 'balances'" (click)="openBalanceModal()">
+        <i class="bi bi-plus-lg"></i> Atualizar Saldo (Inventory Balance)
+      </button>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="section-tabs">
+    <button
+      class="tab-btn"
+      [class.active]="activeTab === 'transactions'"
+      (click)="activeTab = 'transactions'"
+    >
+      <i class="bi bi-clock-history"></i> Transações / Movimentações ({{ filteredTransactions.length }})
+    </button>
+    <button
+      class="tab-btn"
+      [class.active]="activeTab === 'balances'"
+      (click)="activeTab = 'balances'"
+    >
+      <i class="bi bi-pie-chart"></i> Saldos em Mão ({{ filteredBalances.length }})
+    </button>
+  </div>
+
+  <!-- KPI Row -->
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-icon c-blue"><i class="bi bi-arrow-left-right"></i></div>
+      <div><b>{{ totalTransactions }}</b><span>Total de Transações</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon c-green"><i class="bi bi-box-arrow-in-down"></i></div>
+      <div><b>{{ totalIn }}</b><span>Entradas (+)</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon c-orange"><i class="bi bi-box-arrow-up"></i></div>
+      <div><b>{{ totalOut }}</b><span>Saídas (-)</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon c-pink"><i class="bi bi-box-seam"></i></div>
+      <div><b>{{ totalOnHand }}</b><span>Saldo Total em Mão</span></div>
+    </div>
+  </div>
+
+  <!-- Filters Bar -->
+  <div class="filters-bar">
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input
+        type="text"
+        placeholder="Buscar por produto ou tipo de referência..."
+        class="search-input"
+        [(ngModel)]="searchTerm"
+        (input)="applyFilters()"
+      />
+    </div>
+    <select
+      *ngIf="activeTab === 'transactions'"
+      class="filter-select"
+      [(ngModel)]="typeFilter"
+      (change)="applyFilters()"
+    >
+      <option value="all">Todos os Tipos</option>
+      <option value="IN">Entrada</option>
+      <option value="OUT">Saída</option>
+      <option value="ADJUSTMENT">Ajuste de Inventário</option>
+      <option value="TRANSFER">Transferência</option>
+    </select>
+    <select class="filter-select" [(ngModel)]="warehouseFilter" (change)="applyFilters()">
+      <option [ngValue]="'all'">Todos os Armazéns</option>
+      <option *ngFor="let w of warehouses" [ngValue]="w.id">{{ w.warehouseName }}</option>
+    </select>
+    <button class="btn-clear" (click)="resetFilters()">
+      <i class="bi bi-arrow-clockwise"></i> Limpar Filtros
+    </button>
+  </div>
+
+  <!-- ==================== TAB 1: Transações de Inventário ==================== -->
+  <div *ngIf="activeTab === 'transactions'">
+    <div class="card" *ngIf="filteredTransactions.length > 0">
+      <div class="table-scroll">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Tipo</th>
+              <th>Armazém</th>
+              <th>Produto</th>
+              <th>Lote</th>
+              <th>Variação Qtd</th>
+              <th>Saldo Posterior</th>
+              <th>Referência</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let t of filteredTransactions">
+              <td>{{ formatDate(t.transactionDate) }}</td>
+              <td>
+                <span
+                  class="tg"
+                  [ngClass]="{
+                    'tg-in': t.transactionType === 'IN' || (t.transactionType !== 'OUT' && t.quantityChange > 0),
+                    'tg-out': t.transactionType === 'OUT' || t.quantityChange < 0,
+                    'tg-tr': t.transactionType === 'TRANSFER'
+                  }"
+                >
+                  {{ translateTransactionType(t.transactionType) }}
+                </span>
+              </td>
+              <td>{{ getWarehouseName(t.warehouseId) }}</td>
+              <td><b>{{ getProductName(t.productId) }}</b></td>
+              <td>{{ getLotNumber(t.lotId) }}</td>
+              <td class="font-bold" [style.color]="t.quantityChange >= 0 ? '#10b981' : '#ef4444'">
+                {{ t.quantityChange > 0 ? '+' : '' }}{{ t.quantityChange }}
+              </td>
+              <td><b>{{ t.balanceAfter }}</b> un</td>
+              <td>
+                <span class="code">{{ translateReferenceType(t.referenceType) }} #{{ t.referenceId || '-' }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="filteredTransactions.length === 0">
+      <i class="bi bi-clock-history"></i>
+      <h3>Nenhuma transação de inventário encontrada</h3>
+      <p>Registe movimentações ou ajustes para acompanhar o histórico de alterações no stock.</p>
+      <button class="btn-primary" (click)="openModal()">
+        <i class="bi bi-plus-lg"></i> Lançar Primeiro Movimento
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 2: Saldos em Mão (Inventory Balance) ==================== -->
+  <div *ngIf="activeTab === 'balances'">
+    <div class="card" *ngIf="filteredBalances.length > 0">
+      <div class="table-scroll">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Armazém</th>
+              <th>Produto</th>
+              <th>Lote</th>
+              <th>Qtd em Mão (OnHand)</th>
+              <th>Última Atualização</th>
+              <th class="text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let b of filteredBalances">
+              <td><b>{{ getWarehouseName(b.warehouseId) }}</b></td>
+              <td><strong>{{ getProductName(b.productId) }}</strong></td>
+              <td>{{ getLotNumber(b.lotId) }}</td>
+              <td>
+                <b style="font-size: 0.95rem; color: var(--primary, #2563eb)">{{ b.quantityOnHand }} un</b>
+              </td>
+              <td>{{ formatDate(b.lastUpdated) }}</td>
+              <td class="text-right">
+                <button class="btn-icon" title="Editar Saldo" (click)="openBalanceModal(b)">
+                  <i class="bi bi-pencil"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="filteredBalances.length === 0">
+      <i class="bi bi-pie-chart"></i>
+      <h3>Nenhum saldo em mão encontrado</h3>
+      <p>Os saldos serão atualizados automaticamente conforme as entradas e saídas forem lançadas.</p>
+      <button class="btn-primary" (click)="openModal()">
+        <i class="bi bi-plus-lg"></i> Lançar Ajuste de Saldo
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL NOVO MOVIMENTO / AJUSTE ==================== -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        <i class="bi bi-arrow-left-right"></i>
+        Novo Movimento / Ajuste de Stock
+      </h3>
+      <button class="modal-close" (click)="closeModal()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <h4 class="form-section-title">
+        <i class="bi bi-info-circle"></i> Dados da Transação de Inventário
+      </h4>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Armazém *</label>
+          <select class="form-input" [(ngModel)]="currentTransaction.warehouseId" (change)="updateCalculatedBalanceAfter()">
+            <option *ngFor="let w of warehouses" [ngValue]="w.id">{{ w.warehouseName }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tipo de Transação *</label>
+          <select class="form-input" [(ngModel)]="currentTransaction.transactionType">
+            <option value="IN">Entrada</option>
+            <option value="OUT">Saída</option>
+            <option value="ADJUSTMENT">Ajuste de Inventário</option>
+            <option value="TRANSFER">Transferência</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Produto *</label>
+          <select class="form-input" [(ngModel)]="currentTransaction.productId" (change)="updateCalculatedBalanceAfter()">
+            <option *ngFor="let p of products" [ngValue]="p.id">{{ p.productName }} ({{ p.sku }})</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Lote (Opcional)</label>
+          <select class="form-input" [(ngModel)]="currentTransaction.lotId" (change)="updateCalculatedBalanceAfter()">
+            <option [ngValue]="null">Sem lote</option>
+            <option *ngFor="let l of lots" [ngValue]="l.id">{{ l.lotNumber }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Variação de Qtd (+ ou -) *</label>
+          <input
+            type="number"
+            class="form-input"
+            [(ngModel)]="currentTransaction.quantityChange"
+            (input)="updateCalculatedBalanceAfter()"
+          />
+        </div>
+        <div class="form-group">
+          <label>Saldo Posterior</label>
+          <input type="number" class="form-input" [(ngModel)]="currentTransaction.balanceAfter" />
+        </div>
+        <div class="form-group">
+          <label>Data da Transação *</label>
+          <input type="date" class="form-input" [(ngModel)]="currentTransaction.transactionDate" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Origem / Documento de Referência *</label>
+          <select class="form-input" [(ngModel)]="currentTransaction.referenceType">
+            <option value="PURCHASE_ORDER">Ordem de Compra</option>
+            <option value="SALE">Venda</option>
+            <option value="SERVICE">Serviço</option>
+            <option value="RETURN">Devolução</option>
+            <option value="TRANSFER">Transferência</option>
+            <option value="ADJUSTMENT">Ajuste de Inventário</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>ID Documento Referência</label>
+          <input type="number" class="form-input" [(ngModel)]="currentTransaction.referenceId" />
+        </div>
+        <div class="form-group">
+          <label>Operador / Criado por (ID)</label>
+          <input type="number" class="form-input" [(ngModel)]="currentTransaction.createdBy" />
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveTransaction()" [disabled]="isLoading">
+        <i class="bi bi-check-lg"></i>
+        {{ isLoading ? 'Gravando...' : 'Lançar Transação' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL SALDO DE INVENTÁRIO (INVENTORY BALANCE) ==================== -->
+<div class="modal-overlay" *ngIf="showBalanceModal" (click)="closeBalanceModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        <i class="bi bi-pie-chart"></i>
+        {{ isEditingBalance ? 'Editar' : 'Novo' }} Saldo de Inventário (Inventory Balance)
+      </h3>
+      <button class="modal-close" (click)="closeBalanceModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Armazém *</label>
+          <select class="form-input" [(ngModel)]="currentBalance.warehouseId">
+            <option *ngFor="let w of warehouses" [ngValue]="w.id">{{ w.warehouseName }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Produto *</label>
+          <select class="form-input" [(ngModel)]="currentBalance.productId">
+            <option *ngFor="let p of products" [ngValue]="p.id">{{ p.productName }} ({{ p.sku }})</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Lote (Opcional)</label>
+          <select class="form-input" [(ngModel)]="currentBalance.lotId">
+            <option [ngValue]="null">Sem lote</option>
+            <option *ngFor="let l of lots" [ngValue]="l.id">{{ l.lotNumber }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Quantidade em Mão (Quantity On Hand) *</label>
+          <input type="number" class="form-input" [(ngModel)]="currentBalance.quantityOnHand" min="0" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeBalanceModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveBalance()" [disabled]="isLoading">
+        <i class="bi bi-check-lg"></i> Salvar Saldo
+      </button>
+    </div>
+  </div>
+</div>

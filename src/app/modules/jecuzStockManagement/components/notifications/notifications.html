@@ -1,0 +1,43 @@
+﻿<div class="notif-page">
+  <div class="page-header">
+    <div>
+      <h1>Notificações</h1>
+      <p>Mantenha-se atualizado com as atividades do sistema</p>
+    </div>
+    <button class="btn-primary" (click)="clearAll()" *ngIf="notifications.length > 0">
+      <i class="bi bi-trash"></i> Limpar Todas
+    </button>
+  </div>
+
+  <!-- Lista de Notificações -->
+  <div class="notif-list" *ngIf="notifications.length > 0">
+    <div class="notif-card" *ngFor="let n of notifications" [class.unread]="!n.read" (click)="handleClick(n)">
+      <div class="notif-icon" [style.background]="getColor(n.type)">
+        <i [class]="getIcon(n.type)"></i>
+      </div>
+      <div class="notif-content">
+        <div class="notif-title">
+          {{ n.title }}
+          <span class="dot" *ngIf="!n.read"></span>
+        </div>
+        <div class="notif-message">{{ n.message }}</div>
+        <div class="notif-time">{{ formatTime(n.timestamp) }}</div>
+      </div>
+      <div class="notif-actions">
+        <button class="btn-icon" title="Marcar como lida" *ngIf="!n.read" (click)="$event.stopPropagation(); markRead(n)">
+          <i class="bi bi-check-lg"></i>
+        </button>
+        <button class="btn-icon" title="Remover" (click)="$event.stopPropagation(); remove(n)">
+          <i class="bi bi-trash"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Estado Vazio -->
+  <div class="empty-state" *ngIf="notifications.length === 0">
+    <i class="bi bi-bell-slash"></i>
+    <h3>Nenhuma notificação</h3>
+    <p>Tudo em dia! Novas notificações aparecerão aqui.</p>
+  </div>
+</div>

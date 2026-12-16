@@ -1,0 +1,2538 @@
+﻿
+
+
+============================================================
+===== src/app/app.config.ts
+============================================================
+import { ApplicationConfig } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { routes } from './app.routes';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { authInterceptor } from './core/interceptors/auth.interceptor';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideRouter(routes),
+    provideHttpClient(withInterceptors([authInterceptor])),
+  ],
+};
+
+
+
+============================================================
+===== src/app/app.ts
+============================================================
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+import { interval, Subscription } from 'rxjs';
+
+import { AuthService } from './jecuzAuth/auth.service/auth.service';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [RouterOutlet],
+  template: ` <router-outlet></router-outlet> `,
+})
+export class App implements OnInit, OnDestroy {
+  private refreshSubscription?: Subscription;
+
+  constructor(private readonly authService: AuthService) {}
+
+  ngOnInit(): void {
+    this.startTokenRefresh();
+  }
+
+  ngOnDestroy(): void {
+    this.refreshSubscription?.unsubscribe();
+  }
+
+  private startTokenRefresh(): void {
+    this.refreshSubscription = interval(60 * 1000).subscribe(() => {
+      if (
+        this.authService.isAuthenticated() &&
+        this.authService.isTokenExpiringSoon(120)
+      ) {
+        this.authService.refreshToken().subscribe({
+          next: () => {
+            console.log('Token renovado proativamente.');
+          },
+
+          error: (error) => {
+            console.warn('Falha na renovaÃ§Ã£o proativa.', error);
+          },
+        });
+      }
+    });
+  }
+}
+
+
+
+============================================================
+===== src/app/core/guards/auth.guard.ts
+============================================================
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+
+import { AuthService } from '../../jecuzAuth/auth.service/auth.service';
+
+export const authGuard: CanActivateFn = (route, state) => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+
+  if (authService.isAuthenticated()) {
+    return true;
+  }
+
+  return router.createUrlTree(['/login'], {
+    queryParams: {
+      returnUrl: state.url,
+    },
+  });
+};
+
+
+
+============================================================
+===== src/app/core/interceptors/auth.interceptor.ts
+============================================================
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+
+import { catchError, switchMap, throwError, timeout } from 'rxjs';
+
+import { environment } from '@environments/environment';
+
+import { AuthService } from '../../jecuzAuth/auth.service/auth.service';
+import { TokenStorageService } from '../services/token-storage.service';
+
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  const authService = inject(AuthService);
+  const tokenStorage = inject(TokenStorageService);
+  const router = inject(Router);
+
+  const isJaipRequest = req.url.startsWith(environment.jaipApiUrl);
+
+  const isHcmRequest = req.url.startsWith(environment.hcmApiUrl);
+
+  const isApiRequest = isJaipRequest || isHcmRequest;
+
+  if (!isApiRequest) {
+    return next(req);
+  }
+
+  const publicRoutes = [
+    '/v1/auth/login',
+    '/v1/auth/refresh',
+    '/v1/auth/verify-otp',
+  ];
+
+  const isPublicRoute = publicRoutes.some((route) => req.url.includes(route));
+
+  const accessToken = tokenStorage.accessToken;
+
+  let authRequest = req;
+
+  if (accessToken && !isPublicRoute) {
+    authRequest = req.clone({
+      setHeaders: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+  }
+
+  return next(authRequest).pipe(
+    catchError((error: unknown) => {
+      if (!(
+        error instanceof HttpErrorResponse &&
+        error.status === 401 &&
+        !isPublicRoute
+      )) {
+        return throwError(() => error);
+      }
+
+      const refreshToken = tokenStorage.refreshToken;
+
+      if (!refreshToken) {
+        authService.clearAuthData();
+
+        void router.navigate(['/login'], {
+          queryParams: {
+            reason: 'session_expired',
+          },
+        });
+
+        return throwError(() => error);
+      }
+
+      return authService.refreshToken().pipe(
+        timeout(5000),
+
+        switchMap(() => {
+          const newAccessToken = tokenStorage.accessToken;
+
+          if (!newAccessToken) {
+            authService.clearAuthData();
+
+            void router.navigate(['/login'], {
+              queryParams: {
+                reason: 'session_expired',
+              },
+            });
+
+            return throwError(
+              () => new Error('Access token nÃ£o disponÃ­vel apÃ³s refresh.'),
+            );
+          }
+
+          const retryRequest = req.clone({
+            setHeaders: {
+              Authorization: `Bearer ${newAccessToken}`,
+            },
+          });
+
+          return next(retryRequest);
+        }),
+
+        catchError((refreshError: unknown) => {
+          authService.clearAuthData();
+
+          void router.navigate(['/login'], {
+            queryParams: {
+              reason: 'session_expired',
+            },
+          });
+
+          return throwError(() => refreshError);
+        }),
+      );
+    }),
+  );
+};
+
+
+
+============================================================
+===== src/app/core/api/http/api-http.service.ts
+============================================================
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, map } from 'rxjs';
+
+import { environment } from '@environments/environment';
+import { HttpOptions, HttpService } from './http-service.base';
+
+export type ApiTarget = 'JAIP' | 'HCM';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class ApiHttpService extends HttpService {
+  protected baseUrl = '';
+
+  constructor(http: HttpClient) {
+    super(http);
+  }
+
+  private getBaseUrl(target: ApiTarget): string {
+    return target === 'JAIP' ? environment.jaipApiUrl : environment.hcmApiUrl;
+  }
+
+  private buildApiUrl(target: ApiTarget, endpoint: string): string {
+    const baseUrl = this.getBaseUrl(target);
+
+    return `${baseUrl.replace(/\/$/, '')}/${endpoint.replace(/^\//, '')}`;
+  }
+
+  getFrom<T>(
+    target: ApiTarget,
+    endpoint: string,
+    options?: HttpOptions,
+  ): Observable<T[]> {
+    return this.http
+      .get<unknown>(this.buildApiUrl(target, endpoint), options)
+      .pipe(map((res) => this.unwrapMany<T>(res)));
+  }
+
+  getByIdFrom<T>(
+    target: ApiTarget,
+    endpoint: string,
+    id: string | number,
+    options?: HttpOptions,
+  ): Observable<T> {
+    return this.http
+      .get<unknown>(`${this.buildApiUrl(target, endpoint)}/${id}`, options)
+      .pipe(map((res) => this.unwrapOne<T>(res)));
+  }
+
+  postTo<T>(
+    target: ApiTarget,
+    endpoint: string,
+    data: unknown,
+    options?: HttpOptions,
+  ): Observable<T> {
+    return this.http
+      .post<unknown>(this.buildApiUrl(target, endpoint), data, options)
+      .pipe(map((res) => this.unwrapOne<T>(res)));
+  }
+
+  putTo<T>(
+    target: ApiTarget,
+    endpoint: string,
+    data: unknown,
+    options?: HttpOptions,
+  ): Observable<T> {
+    return this.http
+      .put<unknown>(this.buildApiUrl(target, endpoint), data, options)
+      .pipe(map((res) => this.unwrapOne<T>(res)));
+  }
+
+  getOneFrom<T>(
+    target: ApiTarget,
+    endpoint: string,
+    options?: HttpOptions,
+  ): Observable<T> {
+    return this.http
+      .get<unknown>(this.buildApiUrl(target, endpoint), options)
+      .pipe(map((res) => this.unwrapOne<T>(res)));
+  }
+
+  deleteFrom<T>(
+    target: ApiTarget,
+    endpoint: string,
+    options?: HttpOptions,
+  ): Observable<T> {
+    return this.http
+      .delete<unknown>(this.buildApiUrl(target, endpoint), options)
+      .pipe(map((res) => this.unwrapOne<T>(res)));
+  }
+}
+
+
+
+============================================================
+===== src/app/jecuzPortal/home/home.ts
+============================================================
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router, RouterModule } from '@angular/router';
+
+@Component({
+  selector: 'app-home',
+  standalone: true,
+  imports: [CommonModule, RouterModule],
+  templateUrl: './home.html',
+  styleUrls: ['./home.scss'],
+})
+export class Home implements OnInit {
+  showNotifications = false;
+  userMenuOpen = false;
+  showLogoutModal = false;
+
+  currentUser = {
+    name: '',
+    email: '',
+    avatar: '',
+  };
+
+  notifications = [
+    {
+      id: 1,
+      icon: 'bi-info-circle-fill',
+      iconClass: 'icon-info',
+      title: 'Bem-vindo ao JECUZ ERP',
+      message: 'A versão 2.4.0 está pronta para instalação.',
+      time: 'Há 2 horas',
+    },
+    {
+      id: 2,
+      icon: 'bi-exclamation-triangle-fill',
+      iconClass: 'icon-warning',
+      title: 'Processamento pendente',
+      message: 'A folha de pagamento de Julho ainda não foi fechada.',
+      time: 'Ontem',
+    },
+  ];
+
+  modules = [
+    {
+      id: 1,
+      label: 'Gestão de Capital Humano',
+      icon: 'people',
+      route: '/hcm/dashboard',
+      color: 'blue',
+    },
+    {
+      id: 2,
+      label: 'Reconciliação Bancária',
+      icon: 'arrow-repeat',
+      route: '/recons/dashboard',
+      color: 'teal',
+    },
+    {
+      id: 3,
+      label: 'Portal do Colaborador',
+      icon: 'person-badge',
+      route: '/portal/dashboard',
+      color: 'purple',
+    },
+    {
+      id: 4,
+      label: 'Website do Colaborador',
+      icon: 'globe2',
+      route: '/staff-website',
+      color: 'blue',
+    },
+  ];
+
+  constructor(private router: Router) {}
+
+  ngOnInit(): void {
+    this.currentUser.name = localStorage.getItem('user_name') || 'Utilizador';
+    this.currentUser.email = localStorage.getItem('user_email') || 'sem@email.com';
+    this.currentUser.avatar = localStorage.getItem('user_avatar') || '';
+  }
+
+  toggleNotifications(): void {
+    this.showNotifications = !this.showNotifications;
+    document.body.style.overflow = this.showNotifications ? 'hidden' : '';
+  }
+
+  closeNotifications(): void {
+    this.showNotifications = false;
+    document.body.style.overflow = '';
+  }
+
+  toggleUserMenu(): void {
+    this.userMenuOpen = !this.userMenuOpen;
+  }
+
+  closeUserMenu(): void {
+    this.userMenuOpen = false;
+  }
+
+  openLogoutModal(): void {
+    this.showLogoutModal = true;
+    this.closeUserMenu();
+    document.body.style.overflow = 'hidden';
+  }
+
+  closeLogoutModal(): void {
+    this.showLogoutModal = false;
+    document.body.style.overflow = '';
+  }
+
+  confirmLogout(): void {
+    localStorage.removeItem('user_name');
+    localStorage.removeItem('user_email');
+    localStorage.removeItem('user_avatar');
+    this.router.navigate(['/login']);
+  }
+
+  navigateToModule(module: { route: string }): void {
+    this.router.navigate([module.route]);
+  }
+}
+
+
+
+============================================================
+===== src/app/jecuzPortal/home/home.html
+============================================================
+<!-- ===== HEADER ===== -->
+<header class="home-header">
+  <div class="header-inner">
+    <a routerLink="/home" class="brand-logo" aria-label="JECUZ ERP">
+      <img src="img/erp-logo.png" alt="JECUZ ERP" class="logo-img" />
+    </a>
+
+    <div class="header-actions">
+      <!-- Notificações -->
+      <button type="button" class="icon-btn" (click)="toggleNotifications()" title="Notificações">
+        <i class="bi bi-bell"></i>
+        <span class="badge-count">{{ notifications.length }}</span>
+      </button>
+
+      <!-- Avatar / Menu -->
+      <div class="dropdown-custom">
+        <button type="button" class="avatar-btn" (click)="toggleUserMenu()" title="Minha conta">
+          <img *ngIf="currentUser.avatar; else avatarFallback" [src]="currentUser.avatar" alt="Avatar" class="avatar-img" />
+          <ng-template #avatarFallback>
+            <div class="avatar-placeholder">{{ currentUser.name.charAt(0) }}</div>
+          </ng-template>
+        </button>
+
+        <div class="dropdown-panel" *ngIf="userMenuOpen" (click)="$event.stopPropagation()">
+          <div class="dropdown-header">
+            <span class="user-name">{{ currentUser.name }}</span>
+            <span class="user-email">{{ currentUser.email }}</span>
+          </div>
+          <div class="dropdown-body">
+            <button class="dropdown-item-custom" type="button" (click)="closeUserMenu()">
+              <i class="bi bi-person"></i> Perfil
+            </button>
+            <button class="dropdown-item-custom" type="button" (click)="closeUserMenu()">
+              <i class="bi bi-gear"></i> Definições
+            </button>
+          </div>
+          <div class="dropdown-footer">
+            <button class="dropdown-item-custom danger" type="button" (click)="openLogoutModal()">
+              <i class="bi bi-box-arrow-right"></i> Terminar Sessão
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Backdrop dropdown -->
+<div class="dropdown-backdrop" *ngIf="userMenuOpen" (click)="closeUserMenu()"></div>
+
+<!-- ===== CONTEÚDO PRINCIPAL ===== -->
+<main class="home-main">
+  <div class="px-3 mb-3">
+    <h1 class="h5 fw-bold mb-0">
+      Bem-vindo ao <span class="text-primary">JECUZ ERP</span>
+    </h1>
+    <p class="text-secondary welcome-subtitle">
+      Selecione um módulo para começar
+    </p>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 px-3 justify-content-center">
+    @for (mod of modules; track mod.id) {
+      <div
+        class="card-compact border-0 rounded-3 d-flex flex-column align-items-center cursor-pointer transition-hover"
+        (click)="navigateToModule(mod)"
+      >
+        <div
+          class="icon-box rounded-2 d-flex align-items-center justify-content-center mb-1"
+          [ngClass]="mod.color"
+        >
+          <i class="bi bi-{{ mod.icon }}" style="font-size: 1rem"></i>
+        </div>
+        <span
+          class="fw-medium text-dark text-center"
+          style="font-size: 0.7rem; line-height: 1.1"
+          >{{ mod.label }}</span
+        >
+      </div>
+    }
+  </div>
+</main>
+
+<!-- ===== OFFCANVAS DE NOTIFICAÇÕES ===== -->
+<div class="notifications-offcanvas" [class.open]="showNotifications">
+  <div class="offcanvas-header">
+    <h5>Notificações</h5>
+    <button type="button" class="btn-close" (click)="closeNotifications()" aria-label="Fechar">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+  <div class="offcanvas-body">
+    <div class="notification-item" *ngFor="let n of notifications">
+      <div class="notification-icon" [ngClass]="n.iconClass">
+        <i class="bi {{ n.icon }}"></i>
+      </div>
+      <div class="notification-content">
+        <strong>{{ n.title }}</strong>
+        <p>{{ n.message }}</p>
+        <small>{{ n.time }}</small>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="offcanvas-backdrop" [class.show]="showNotifications" (click)="closeNotifications()"></div>
+
+<!-- ===== MODAL DE LOGOUT ===== -->
+<div class="modal-custom" [class.show]="showLogoutModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <i class="bi bi-box-arrow-right modal-icon"></i>
+      <h5>Terminar Sessão</h5>
+      <p>Tem a certeza que deseja terminar a sessão?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" (click)="closeLogoutModal()">Cancelar</button>
+        <button type="button" class="btn-danger" (click)="confirmLogout()">Sim, terminar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop" *ngIf="showLogoutModal" (click)="closeLogoutModal()"></div>
+
+
+
+
+
+============================================================
+===== src/app/jecuzPortal/home/home.scss
+============================================================
+/* ============================================
+   HOME (LANDING) — JECUZ ERP
+   ============================================ */
+
+:host {
+  --blue-primary: #0d6efd;
+  --blue-dark: #164580;
+  --purple: #6f42c1;
+  --teal: #20c997;
+  --text-dark: #1f2a3a;
+  --text-muted: #6c757d;
+  --border: #e9ecef;
+  display: block;
+  min-height: 100vh;
+  background: #f4f6f8;
+}
+
+/* ===== HEADER ===== */
+.home-header {
+  height: 52px;
+  background: #fff;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+
+  .header-inner {
+    height: 100%;
+    max-width: 100%;
+    padding: 0 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .brand-logo {
+    display: flex;
+    align-items: center;
+
+    .logo-img {
+      max-height: 24px;
+      width: auto;
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+}
+
+/* Botões de ícone (sino) */
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #5f6b7a;
+  font-size: 0.95rem;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background-color: #f1f4f8;
+    color: var(--blue-primary);
+    border-color: #e0e5ec;
+  }
+
+  .badge-count {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    min-width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: #dc3545;
+    color: #fff;
+    font-size: 0.6rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #fff;
+    transform: translate(30%, -30%);
+  }
+}
+
+/* Avatar + dropdown */
+.dropdown-custom {
+  position: relative;
+}
+
+.avatar-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  overflow: hidden;
+  padding: 0;
+  border: 2px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    border-color: var(--blue-primary);
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+  }
+
+  .avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .avatar-placeholder {
+    width: 100%;
+    height: 100%;
+    background: var(--border);
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+}
+
+.dropdown-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 240px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 0.75rem;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  z-index: 1001;
+  animation: fadeInDown 0.2s ease-out;
+
+  .dropdown-header {
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+
+    .user-name {
+      display: block;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .user-email {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+  }
+
+  .dropdown-body,
+  .dropdown-footer {
+    padding: 0.5rem 0;
+  }
+
+  .dropdown-footer {
+    border-top: 1px solid var(--border);
+  }
+}
+
+.dropdown-item-custom {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.65rem 1.25rem;
+  font-size: 0.9rem;
+  color: #495057;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.15s, color 0.15s;
+
+  &:hover {
+    background-color: #f0f4ff;
+    color: var(--blue-primary);
+  }
+
+  &.danger {
+    color: #d9304c;
+    &:hover { background-color: #ffeef1; }
+  }
+}
+
+.dropdown-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: transparent;
+}
+
+/* ===== MAIN ===== */
+.home-main {
+  padding-top: 60px;
+  padding-bottom: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+/* Subtítulo do cabeçalho de boas-vindas (tamanho original) */
+.welcome-subtitle {
+  font-size: 0.8rem;
+  margin-bottom: 0;
+}
+
+/* ============================================
+   GRELHA DE MÓDULOS (FLEX) — animação só no ícone
+   ============================================ */
+.cursor-pointer {
+  cursor: pointer;
+}
+
+/* Card estático — sem efeito */
+.card-compact {
+  width: 110px;
+  padding: 0.5rem !important;
+  border-radius: 0.75rem !important;
+
+  .icon-box {
+    width: 32px;
+    height: 32px;
+    margin-bottom: 0.25rem !important;
+    transition: all 0.2s ease;
+  }
+
+  /* Animação EXACTA que estava no card, agora no ícone */
+  &:hover .icon-box {
+    transform: translateY(-2px);
+    box-shadow: 0 0.2rem 0.5rem rgba(0, 0, 0, 0.08);
+  }
+}
+
+/* Cores dos ícones */
+.icon-box {
+  &.blue {
+    color: #0d6efd;
+    background-color: rgba(13, 110, 253, 0.1);
+  }
+  &.teal {
+    color: #20c997;
+    background-color: rgba(32, 201, 151, 0.1);
+  }
+  &.purple {
+    color: #6f42c1;
+    background-color: rgba(111, 66, 193, 0.1);
+  }
+}
+
+/* ===== OFFCANVAS NOTIFICAÇÕES ===== */
+.notifications-offcanvas {
+  position: fixed;
+  top: 0;
+  right: -420px;
+  width: 400px;
+  max-width: 92vw;
+  height: 100vh;
+  background: #fff;
+  box-shadow: -8px 0 30px rgba(0, 0, 0, 0.1);
+  z-index: 1055;
+  transition: right 0.3s cubic-bezier(0.2, 0.9, 0.4, 1);
+  display: flex;
+  flex-direction: column;
+
+  &.open { right: 0; }
+
+  .offcanvas-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    h5 { margin: 0; font-weight: 700; }
+
+    .btn-close {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 1.1rem;
+      color: var(--text-muted);
+    }
+  }
+
+  .offcanvas-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+}
+
+.notification-item {
+  display: flex;
+  gap: 0.75rem;
+  background: #fff;
+  border: 1px solid #f0f0f0;
+  border-radius: 0.75rem;
+  padding: 0.85rem 1rem;
+
+  .notification-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    &.icon-info    { background: #f0f4ff; color: #0d6efd; }
+    &.icon-warning { background: #fff7e6; color: #e8a33d; }
+  }
+
+  .notification-content {
+    min-width: 0;
+
+    strong { display: block; color: var(--text-dark); font-size: 0.9rem; }
+    p      { margin: 0.15rem 0; font-size: 0.8rem; color: var(--text-muted); }
+    small  { font-size: 0.7rem; color: var(--text-muted); }
+  }
+}
+
+.offcanvas-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 1050;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease;
+
+  &.show { opacity: 1; visibility: visible; }
+}
+
+/* ===== MODAL LOGOUT ===== */
+.modal-custom {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+
+  &.show { display: flex; }
+
+  .modal-dialog {
+    width: 100%;
+    max-width: 360px;
+  }
+
+  .modal-content {
+    background: #fff;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  }
+
+  .modal-icon {
+    font-size: 2.5rem;
+    color: #d9304c;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+
+  h5 { font-weight: 700; margin: 0 0 0.5rem; color: var(--text-dark); }
+  p  { font-size: 0.9rem; color: var(--text-muted); margin: 0 0 1.25rem; }
+
+  .modal-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+
+    button {
+      padding: 0.55rem 1.1rem;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-cancel {
+      background: #f1f4f8;
+      color: var(--text-dark);
+      &:hover { background: #e2e6ee; }
+    }
+
+    .btn-danger {
+      background: #dc3545;
+      color: #fff;
+      &:hover { background: #c82333; }
+    }
+  }
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1059;
+}
+
+/* ===== ANIMAÇÕES ===== */
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== RESPONSIVO ===== */
+@media (max-width: 768px) {
+  .home-header { padding: 0 0.5rem; }
+  .brand-logo .logo-img { max-height: 22px; }
+  .icon-btn, .avatar-btn { width: 32px; height: 32px; }
+  .home-main { padding-top: 64px; }
+  .card-compact { width: 95px; }
+
+  .notifications-offcanvas {
+    width: 100%;
+    max-width: 100%;
+    right: -100%;
+  }
+}
+
+
+
+
+
+
+
+
+============================================================
+===== src/app/modules/jecuzStockManagement/jecuzStockManagement.routes.ts
+============================================================
+import { Routes } from '@angular/router';
+import { authGuard } from '../../core/guards/auth.guard';
+import { StockLayout } from './components/layout/stock-layout/stock-layout';
+import { Dashboard } from './components/layout/dashboard/dashboard';
+import { Warehouses } from './components/warehouses/warehouses';
+import { Products } from './components/products/products';
+import { Purchases } from './components/purchases/purchases';
+import { Movements } from './components/movements/movements';
+import { StockEntry } from './components/stock-entry/stock-entry';
+import { StockExit } from './components/stock-exit/stock-exit';
+import { Transfer } from './components/transfer/transfer';
+import { History } from './components/history/history';
+import { Stock } from './components/stock/stock';
+import { Clients } from './components/clients/clients';
+import { Sales } from './components/sales/sales';
+import { Invoices } from './components/invoices/invoices';
+import { CreditNotes } from './components/credit-notes/credit-notes';
+import { DeliveryNotes } from './components/delivery-notes/delivery-notes';
+import { Payments } from './components/payments/payments';
+import { Reports } from './components/reports/reports';
+import { Users } from './components/users/users';
+import { Settings } from './components/settings/settings';
+import { Notifications } from './components/notifications/notifications';
+import { Profile } from './components/profile/profile';
+import { Support } from './components/support/support';
+import { Help } from './components/help/help';
+import { FAQ } from './components/faq/faq';
+import { TechnicalSupport } from './components/technical-support/technical-support';
+import { Terms } from './components/terms/terms';
+import { Privacy } from './components/privacy/privacy';
+import { Cookies } from './components/cookies/cookies';
+import { Contact } from './components/contact/contact';
+
+export const stockRoutes: Routes = [
+  {
+    path: '',
+    component: StockLayout,
+    canActivate: [authGuard],
+    children: [
+      // ðŸ”¹ Redirect padrÃ£o
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+
+      // ðŸ”¹ Dashboard
+      { path: 'dashboard', component: Dashboard },
+
+      // ðŸ”¹ ArmazÃ©ns e Produtos
+      { path: 'warehouses', component: Warehouses },
+      { path: 'location-bins', component: Warehouses },
+      { path: 'products', component: Products },
+      { path: 'categories', component: Products },
+      { path: 'brands', component: Products },
+      { path: 'units-of-measure', component: Products },
+      { path: 'lots', component: Products },
+      { path: 'variations', component: Products },
+      { path: 'serials', component: Products },
+      { path: 'images', component: Products },
+
+      // ðŸ”¹ Compras & Suprimentos (Procurement)
+      { path: 'purchases', component: Purchases },
+      { path: 'purchase-requisitions', component: Purchases },
+      { path: 'purchase-orders', component: Purchases },
+      { path: 'supplier-quotations', component: Purchases },
+      { path: 'supplier-invoices', component: Purchases },
+      { path: 'payment-schedules', component: Purchases },
+
+      // ðŸ”¹ Movimentos
+      { path: 'movements', component: Movements },
+      { path: 'stock-entry', component: StockEntry },
+      { path: 'stock-exit', component: StockExit },
+      { path: 'transfer', component: Transfer },
+      { path: 'history', component: History },
+
+      // ðŸ”¹ Stock & LocalizaÃ§Ãµes
+      { path: 'stock', component: Stock },
+      { path: 'stock-locations', component: Stock },
+
+      // ðŸ”¹ Clientes e Vendas
+      { path: 'clients', component: Clients },
+      { path: 'sales', component: Sales },
+
+      // ðŸ”¹ FaturaÃ§Ã£o
+      { path: 'invoices', component: Invoices },
+      { path: 'credit-notes', component: CreditNotes },
+      { path: 'delivery-notes', component: DeliveryNotes },
+      { path: 'payments', component: Payments },
+
+      // ðŸ”¹ RelatÃ³rios e GestÃ£o
+      { path: 'reports', component: Reports },
+      { path: 'users', component: Users },
+      { path: 'settings', component: Settings },
+      { path: 'branches', component: Settings },
+      { path: 'taxes', component: Settings },
+      { path: 'cost-centers', component: Settings },
+      { path: 'notifications', component: Notifications },
+      { path: 'profile', component: Profile },
+
+      // ðŸ”¹ Suporte
+      { path: 'support', component: Support },
+      { path: 'help', component: Help },
+      { path: 'faq', component: FAQ },
+      { path: 'technical-support', component: TechnicalSupport },
+      { path: 'contact', component: Contact },
+
+      // ðŸ”¹ Legal
+      { path: 'terms', component: Terms },
+      { path: 'privacy', component: Privacy },
+      { path: 'cookies', component: Cookies },
+    ]
+  }
+];
+
+
+
+============================================================
+===== src/app/modules/jecuzStockManagement/components/layout/stock-layout/stock-layout.ts
+============================================================
+import { Component, HostListener, OnInit, OnDestroy, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
+import { filter } from 'rxjs';
+import { Navbar } from '../navbar/navbar';
+import { Footer } from '../footer/footer';
+import { StockHttpService } from '../../../core/api/stock-http.service';
+
+@Component({
+  selector: 'app-stock-layout',
+  standalone: true,
+  imports: [CommonModule, RouterOutlet, Navbar, Footer],
+  templateUrl: './stock-layout.html',
+  styleUrls: ['./stock-layout.scss']
+})
+export class StockLayout implements OnInit, OnDestroy {
+  private readonly stockHttp = inject(StockHttpService);
+
+  isCollapsed: boolean = false;
+  isHidden: boolean = false;
+  isMobile: boolean = false;
+
+  constructor(private router: Router) {
+    this.checkScreenSize();
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd)
+    ).subscribe(() => {
+      if (this.isMobile && !this.isHidden) {
+        this.isHidden = true;
+      }
+    });
+  }
+
+  ngOnInit(): void {
+    // Propaga a sessÃ£o para o backend stkm com o access token
+    this.stockHttp.ensureSession().subscribe({
+      error: () => {}
+    });
+  }
+  ngOnDestroy(): void {}
+
+  @HostListener('window:resize')
+  onResize() {
+    this.checkScreenSize();
+  }
+
+  checkScreenSize(): void {
+    this.isMobile = window.innerWidth < 992;
+    if (this.isMobile) {
+      this.isHidden = true;
+      this.isCollapsed = false;
+    } else {
+      this.isHidden = false;
+      const savedState = localStorage.getItem('sidebarCollapsed');
+      this.isCollapsed = savedState === 'true';
+    }
+  }
+
+  onSidebarStateChanged(event: { collapsed: boolean; hidden: boolean }): void {
+    this.isCollapsed = event.collapsed;
+    this.isHidden = event.hidden;
+    if (!this.isMobile) {
+      localStorage.setItem('sidebarCollapsed', String(this.isCollapsed));
+    }
+  }
+}
+
+
+
+============================================================
+===== src/app/modules/jecuzStockManagement/components/layout/stock-layout/stock-layout.html
+============================================================
+<div class="stk-app-wrapper" [class.collapsed]="isCollapsed" [class.mobile]="isMobile">
+  <!-- Sidebar -->
+  <!--<app-sidebar
+    (sidebarStateChanged)="onSidebarStateChanged($event)">
+  </app-sidebar>-->
+
+  <!-- Main area (navbar + content + footer) -->
+  <div class="stk-main-area" [class.sidebar-collapsed]="isCollapsed && !isMobile">
+    <app-navbar></app-navbar>
+
+    <main class="stk-content">
+      <router-outlet></router-outlet>
+    </main>
+
+    <app-footer></app-footer>
+  </div>
+</div>
+
+
+
+============================================================
+===== src/app/modules/jecuzStockManagement/components/layout/dashboard/dashboard.ts
+============================================================
+import { Component, OnInit, AfterViewInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import Chart from 'chart.js/auto';
+import { WarehouseService } from '../../../core/services/warehouse.service';
+import { ProductService } from '../../../core/services/product.service';
+import { StockLocationService } from '../../../core/services/stock-location.service';
+import { BranchService } from '../../../core/services/branch.service';
+import { TokenStorageService } from '../../../../../core/services/token-storage.service';
+import { WarehouseModel } from '../../../core/models/warehouse.model';
+import { ProductModel } from '../../../core/models/product.model';
+import { StockLocationModel } from '../../../core/models/stock-location.model';
+import { BranchModel } from '../../../core/models/branch.model';
+
+@Component({
+  selector: 'app-dashboard',
+  standalone: true,
+  imports: [CommonModule, RouterLink],
+  templateUrl: './dashboard.html',
+  styleUrls: ['./dashboard.scss'],
+})
+export class Dashboard implements OnInit, AfterViewInit {
+  private readonly warehouseService = inject(WarehouseService);
+  private readonly productService = inject(ProductService);
+  private readonly stockLocationService = inject(StockLocationService);
+  private readonly branchService = inject(BranchService);
+  private readonly tokenStorage = inject(TokenStorageService);
+
+  // User
+  userName = 'Utilizador';
+  todayFormatted = '';
+
+  // Indicadores principais
+  totalWarehouses = 0;
+  activeWarehouses = 0;
+  totalProducts = 0;
+  totalStockUnits = 0;
+  totalAllocations = 0;
+
+  // Listas de dados do sistema
+  warehouses: WarehouseModel[] = [];
+  branches: BranchModel[] = [];
+  recentProducts: ProductModel[] = [];
+  stockLocations: StockLocationModel[] = [];
+
+  isLoading = true;
+
+  ngOnInit(): void {
+    this.initUserInfo();
+    this.loadDashboardData();
+  }
+
+  ngAfterViewInit(): void {
+    this.initMovementsChart();
+  }
+
+  private initUserInfo(): void {
+    const email = this.tokenStorage.userEmail;
+    if (email) {
+      this.userName = email.split('@')[0];
+    }
+    const now = new Date();
+    this.todayFormatted = now.toLocaleDateString('pt-PT', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  }
+
+  loadDashboardData(): void {
+    this.isLoading = true;
+
+    // 1. ArmazÃ©ns
+    this.warehouseService.load({ size: 10 }).subscribe({
+      next: (res) => {
+        this.warehouses = res.content || [];
+        this.totalWarehouses = res.totalElements || this.warehouses.length;
+        this.activeWarehouses = this.warehouses.filter((w) => w.isActive).length;
+      },
+      error: () => {},
+    });
+
+    // 2. Produtos
+    this.productService.load({ size: 5 }).subscribe({
+      next: (res) => {
+        this.recentProducts = res.content || [];
+        this.totalProducts = res.totalElements || this.recentProducts.length;
+      },
+      error: () => {},
+    });
+
+    // 3. Stock e AlocaÃ§Ãµes
+    this.stockLocationService.load({ size: 10 }).subscribe({
+      next: (res) => {
+        this.stockLocations = res.content || [];
+        this.totalAllocations = res.totalElements || this.stockLocations.length;
+        this.totalStockUnits = this.stockLocations.reduce((sum, s) => sum + (Number(s.quantity) || 0), 0);
+        this.isLoading = false;
+      },
+      error: () => {
+        this.isLoading = false;
+      },
+    });
+
+    // 4. Filiais
+    this.branchService.load({ size: 50 }).subscribe({
+      next: (res) => {
+        this.branches = res.content || [];
+      },
+      error: () => {},
+    });
+  }
+
+  getBranchName(id?: number): string {
+    if (!id) return 'Filial Principal';
+    const b = this.branches.find((x) => x.id === id);
+    return b ? b.branchName : 'Filial Principal';
+  }
+
+  getProductName(id?: number): string {
+    if (!id) return 'Produto';
+    const p = this.recentProducts.find((x) => x.id === id);
+    return p ? p.productName : 'Produto em Stock';
+  }
+
+  initMovementsChart(): void {
+    const canvas = document.getElementById('movementsChart') as HTMLCanvasElement;
+    if (!canvas) return;
+
+    new Chart(canvas, {
+      type: 'line',
+      data: {
+        labels: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'SÃ¡b', 'Dom'],
+        datasets: [
+          {
+            label: 'Entradas',
+            data: [12, 19, 15, 25, 22, 30, 28],
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+            tension: 0.4,
+            fill: true,
+            pointBackgroundColor: '#10b981',
+            pointBorderColor: '#ffffff',
+            pointRadius: 4,
+            pointHoverRadius: 6,
+          },
+          {
+            label: 'SaÃ­das',
+            data: [8, 11, 13, 18, 14, 20, 16],
+            borderColor: '#ef4444',
+            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+            tension: 0.4,
+            fill: true,
+            pointBackgroundColor: '#ef4444',
+            pointBorderColor: '#ffffff',
+            pointRadius: 4,
+            pointHoverRadius: 6,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'top', labels: { usePointStyle: true } },
+        },
+        scales: {
+          y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+          x: { grid: { display: false } },
+        },
+      },
+    });
+  }
+}
+
+
+
+============================================================
+===== src/app/modules/jecuzHCM/jecuzHCM.routes.ts
+============================================================
+import { Routes } from '@angular/router';
+import { Layout } from './admin/layout/layout';
+import { Dashboard } from './admin/dashboard/dashboard';
+import { authGuard } from '../../core/guards/auth.guard';
+import { ManagementEmployees } from './admin/management-employees/management-employees';
+import { employeeResolver } from './admin/management-employees/employee-profile/resolvers/employee.resolver';
+
+export const routes: Routes = [
+  {
+    path: '',
+    component: Layout,
+    canActivate: [authGuard],
+    children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'dashboard', component: Dashboard },
+      { path: 'gestao/colaboradores', component: ManagementEmployees },
+      {
+        path: 'colaboradores/criar',
+        loadComponent: () =>
+          import('./admin/management-employees/employee/employee-wizard/employee-wizard').then(
+            (c) => c.EmployeeWizard,
+          ),
+      },
+      {
+        path: 'colaboradores/perfil/:id',
+        loadComponent: () =>
+          import('./admin/management-employees/employee-profile/employee-profile').then(
+            (c) => c.EmployeeProfile,
+          ),
+        resolve: { employeeData: employeeResolver },
+      },
+      {
+        path: 'processamento',
+        loadComponent: () =>
+          import('./admin/processing-management/processing-management').then(
+            (c) => c.ProcessingManagement,
+          ),
+      },
+      {
+        path: 'processamento/agendar',
+        loadComponent: () =>
+          import('./admin/processing-management/schedule-processing/schedule-processing').then(
+            (c) => c.ScheduleProcessing,
+          ),
+      },
+      {
+        path: 'assiduidade',
+        loadComponent: () =>
+          import('./admin/payroll-attendance/payroll-attendance').then(
+            (m) => m.PayrollAttendance,
+          ),
+      },
+      {
+        path: 'assiduidade/criar',
+        loadComponent: () =>
+          import('./admin/payroll-attendance/create-payroll-attendance/create-payroll-attendance').then(
+            (m) => m.CreatePayrollAttendance,
+          ),
+      },
+      {
+        path: 'folha/pagamento',
+        loadChildren: () =>
+          import('./admin/payroll/payroll.routes').then((m) => m.routes),
+      },
+      {
+        path: 'ferias',
+        loadComponent: () =>
+          import('./admin/vacation/vacation').then((c) => c.Vacation),
+      },
+      {
+        path: 'ferias/criar',
+        loadComponent: () =>
+          import('./admin/vacation/create-vacation/create-vacation').then(
+            (c) => c.CreateVacation,
+          ),
+      },
+      {
+        path: 'ferias/editar/:id',
+        loadComponent: () =>
+          import('./admin/vacation/create-vacation/create-vacation').then(
+            (c) => c.CreateVacation,
+          ),
+      },
+      {
+        path: 'horas-extraordinarias',
+        loadComponent: () =>
+          import('./admin/overtime/overtime').then((c) => c.Overtime),
+      },
+      {
+        path: 'horas-extraordinarias/criar',
+        loadComponent: () =>
+          import('./admin/overtime/create-overtime/create-overtime').then(
+            (c) => c.CreateOvertime,
+          ),
+      },
+      {
+        path: 'horas-extraordinarias/editar/:id',
+        loadComponent: () =>
+          import('./admin/overtime/create-overtime/create-overtime').then(
+            (c) => c.CreateOvertime,
+          ),
+      },
+      {
+        path: 'bonus',
+        loadComponent: () => import('./admin/bonus/bonus').then((c) => c.Bonus),
+      },
+      {
+        path: 'bonus/criar',
+        loadComponent: () =>
+          import('./admin/bonus/create-bonus/create-bonus').then(
+            (c) => c.CreateBonus,
+          ),
+      },
+      {
+        path: 'bonus/editar/:id',
+        loadComponent: () =>
+          import('./admin/bonus/create-bonus/create-bonus').then(
+            (c) => c.CreateBonus,
+          ),
+      },
+      {
+        path: 'incentivos',
+        loadComponent: () =>
+          import('./admin/incentive/incentive').then((c) => c.Incentive),
+      },
+      {
+        path: 'incentivos/criar',
+        loadComponent: () =>
+          import('./admin/incentive/create-incentive/create-incentive').then(
+            (c) => c.CreateIncentive,
+          ),
+      },
+      {
+        path: 'incentivos/editar/:id',
+        loadComponent: () =>
+          import('./admin/incentive/create-incentive/create-incentive').then(
+            (c) => c.CreateIncentive,
+          ),
+      },
+      {
+        path: 'justificacoes-ausencia',
+        loadComponent: () =>
+          import('./admin/absence-justification/absence-justification').then(
+            (c) => c.AbsenceJustification,
+          ),
+      },
+      {
+        path: 'justificacoes-ausencia/criar',
+        loadComponent: () =>
+          import('./admin/absence-justification/create-absence-justification/create-absence-justification').then(
+            (c) => c.CreateAbsenceJustification,
+          ),
+      },
+      {
+        path: 'justificacoes-ausencia/editar/:id',
+        loadComponent: () =>
+          import('./admin/absence-justification/create-absence-justification/create-absence-justification').then(
+            (c) => c.CreateAbsenceJustification,
+          ),
+      },
+      {
+        path: 'configuracoes',
+        loadComponent: () =>
+          import('./admin/settings/settings').then((c) => c.Settings),
+        children: [
+          { path: '', redirectTo: 'estrutura-organica', pathMatch: 'full' },
+
+          {
+            path: 'estrutura-organica',
+            loadComponent: () =>
+              import('./admin/settings/organic-structure-list/organic-structure-list').then(
+                (c) => c.OrganicStructureList,
+              ),
+          },
+          {
+            path: 'estrutura-organica/criar',
+            loadComponent: () =>
+              import('./admin/settings/organic-structure-form/organic-structure-form').then(
+                (c) => c.OrganicStructureForm,
+              ),
+          },
+          {
+            path: 'estrutura-organica/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/organic-structure-form/organic-structure-form').then(
+                (c) => c.OrganicStructureForm,
+              ),
+          },
+          {
+            path: 'categorias',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/categories/categories').then(
+                (c) => c.Categories,
+              ),
+          },
+          {
+            path: 'categorias/criar',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/categories/create-category/create-category').then(
+                (c) => c.CreateCategory,
+              ),
+          },
+          {
+            path: 'categorias/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/categories/create-category/create-category').then(
+                (c) => c.CreateCategory,
+              ),
+          },
+          {
+            path: 'tipos-estrutura-organica',
+            loadComponent: () =>
+              import('./admin/settings/organic-structure-types/organic-structure-types').then(
+                (c) => c.OrganicStructureTypes,
+              ),
+          },
+          {
+            path: 'tipos-estrutura-organica/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/organic-structure-types/create-organic-structure-types/create-organic-structure-types').then(
+                (c) => c.CreateOrganicStructureTypes,
+              ),
+          },
+          {
+            path: 'tipos-estrutura-organica/criar',
+            loadComponent: () =>
+              import('./admin/settings/organic-structure-types/create-organic-structure-types/create-organic-structure-types').then(
+                (c) => c.CreateOrganicStructureTypes,
+              ),
+          },
+          {
+            path: 'funcoes',
+            loadComponent: () =>
+              import('./admin/settings/jobs/jobs').then((c) => c.Jobs),
+          },
+          {
+            path: 'funcoes/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/jobs/create-jobs/create-jobs').then(
+                (c) => c.CreateJobs,
+              ),
+          },
+          {
+            path: 'funcoes/criar',
+            loadComponent: () =>
+              import('./admin/settings/jobs/create-jobs/create-jobs').then(
+                (c) => c.CreateJobs,
+              ),
+          },
+          {
+            path: 'tipos-contratos',
+            loadComponent: () =>
+              import('./admin/settings/contract-types/contract-types').then(
+                (c) => c.ContractTypes,
+              ),
+          },
+          {
+            path: 'tipos-contratos/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/contract-types/create-contract-type/create-contract-type').then(
+                (c) => c.CreateContractType,
+              ),
+          },
+          {
+            path: 'tipos-contratos/criar',
+            loadComponent: () =>
+              import('./admin/settings/contract-types/create-contract-type/create-contract-type').then(
+                (c) => c.CreateContractType,
+              ),
+          },
+          {
+            path: 'tipos-colaboradores',
+            loadComponent: () =>
+              import('./admin/settings/employee-types/employee-types').then(
+                (c) => c.EmployeeTypes,
+              ),
+          },
+          {
+            path: 'tipos-colaboradores/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/employee-types/create-employee-type/create-employee-type').then(
+                (c) => c.CreateEmployeeType,
+              ),
+          },
+          {
+            path: 'tipos-colaboradores/criar',
+            loadComponent: () =>
+              import('./admin/settings/employee-types/create-employee-type/create-employee-type').then(
+                (c) => c.CreateEmployeeType,
+              ),
+          },
+          {
+            path: 'estado-civil',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/marital-status/marital-status').then(
+                (c) => c.MaritalStatus,
+              ),
+          },
+          {
+            path: 'estados-civis/criar',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/marital-status/create-marital-status/create-marital-status').then(
+                (c) => c.CreateMaritalStatus,
+              ),
+          },
+          {
+            path: 'estados-civis/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/marital-status/create-marital-status/create-marital-status').then(
+                (c) => c.CreateMaritalStatus,
+              ),
+          },
+          {
+            path: 'instituicao-academicas',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/academic-institution/academic-institution').then(
+                (c) => c.AcademicInstitution,
+              ),
+          },
+          {
+            path: 'instituicoes-academicas/criar',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/academic-institution/create-academic-institution/create-academic-institution').then(
+                (c) => c.CreateAcademicInstitution,
+              ),
+          },
+          {
+            path: 'instituicoes-academicas/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/academic-institution/create-academic-institution/create-academic-institution').then(
+                (c) => c.CreateAcademicInstitution,
+              ),
+          },
+          {
+            path: 'niveis-academicos',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/academic-level/academic-level').then(
+                (c) => c.AcademicLevel,
+              ),
+          },
+          {
+            path: 'niveis-academicos/criar',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/academic-level/create-academic-level/create-academic-level').then(
+                (c) => c.CreateAcademicLevel,
+              ),
+          },
+          {
+            path: 'niveis-academicos/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/academic-level/create-academic-level/create-academic-level').then(
+                (c) => c.CreateAcademicLevel,
+              ),
+          },
+          {
+            path: 'categorias-pagamento',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/category-levels/category-levels').then(
+                (c) => c.CategoryLevels,
+              ),
+          },
+          {
+            path: 'categorias-pagamento/criar',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/category-levels/create-category-level/create-category-level').then(
+                (c) => c.CreateCategoryLevel,
+              ),
+          },
+          {
+            path: 'categorias-pagamento/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/category-levels/create-category-level/create-category-level').then(
+                (c) => c.CreateCategoryLevel,
+              ),
+          },
+          {
+            path: 'parametros-niveis',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/category-level-params/category-level-params').then(
+                (c) => c.CategoryLevelParams,
+              ),
+          },
+          {
+            path: 'parametros-niveis/criar',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/category-level-params/create-category-level-param/create-category-level-param').then(
+                (c) => c.CreateCategoryLevelParam,
+              ),
+          },
+          {
+            path: 'parametros-niveis/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/category-level-params/create-category-level-param/create-category-level-param').then(
+                (c) => c.CreateCategoryLevelParam,
+              ),
+          },
+          {
+            path: 'tipos-parametros-folha',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/payroll-param-types/payroll-param-types').then(
+                (c) => c.PayrollParamTypes,
+              ),
+          },
+          {
+            path: 'tipos-parametros-folha/criar',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/payroll-param-types/create-payroll-param-type/create-payroll-param-type').then(
+                (c) => c.CreatePayrollParamType,
+              ),
+          },
+          {
+            path: 'tipos-parametros-folha/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/payroll-param-types/create-payroll-param-type/create-payroll-param-type').then(
+                (c) => c.CreatePayrollParamType,
+              ),
+          },
+          {
+            path: 'parametros-folha',
+            loadComponent: () =>
+              import('./admin/settings/payroll-params/payroll-params').then(
+                (c) => c.PayrollParams,
+              ),
+          },
+          {
+            path: 'parametros-folha/criar',
+            loadComponent: () =>
+              import('./admin/settings/payroll-params/create-payroll-param/create-payroll-param').then(
+                (c) => c.CreatePayrollParam,
+              ),
+          },
+          {
+            path: 'parametros-folha/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/payroll-params/create-payroll-param/create-payroll-param').then(
+                (c) => c.CreatePayrollParam,
+              ),
+          },
+          {
+            path: 'tipos-documentos',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/document-type/document-type').then(
+                (c) => c.DocumentType,
+              ),
+          },
+          {
+            path: 'tipos-documentos/criar',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/document-type/create-document-type/create-document-type').then(
+                (c) => c.CreateDocumentType,
+              ),
+          },
+          {
+            path: 'tipos-documentos/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/document-type/create-document-type/create-document-type').then(
+                (c) => c.CreateDocumentType,
+              ),
+          },
+          {
+            path: 'tipos-status',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/status-type/status-type').then(
+                (c) => c.StatusType,
+              ),
+          },
+          {
+            path: 'tipos-status/criar',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/status-type/create-status-type/create-status-type').then(
+                (c) => c.CreateStatusType,
+              ),
+          },
+          {
+            path: 'tipos-status/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/status-type/create-status-type/create-status-type').then(
+                (c) => c.CreateStatusType,
+              ),
+          },
+          {
+            path: 'status',
+            loadComponent: () =>
+              import('./admin/settings/status/status').then((c) => c.Status),
+          },
+          {
+            path: 'status/criar',
+            loadComponent: () =>
+              import('./admin/settings/status/create-status/create-status').then(
+                (c) => c.CreateStatus,
+              ),
+          },
+          {
+            path: 'status/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/status/create-status/create-status').then(
+                (c) => c.CreateStatus,
+              ),
+          },
+          {
+            path: 'tipos-renovacao',
+            loadComponent: () =>
+              import('./admin/settings/renewal-type/renewal-type').then(
+                (c) => c.RenewalType,
+              ),
+          },
+          {
+            path: 'tipos-renovacao/criar',
+            loadComponent: () =>
+              import('./admin/settings/renewal-type/create-renewal-type/create-renewal-type').then(
+                (c) => c.CreateRenewalType,
+              ),
+          },
+          {
+            path: 'tipos-renovacao/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/renewal-type/create-renewal-type/create-renewal-type').then(
+                (c) => c.CreateRenewalType,
+              ),
+          },
+          {
+            path: 'tipo-dependente',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/dependent-type/dependent-type').then(
+                (c) => c.DependentType,
+              ),
+          },
+          {
+            path: 'tipo-dependente/criar',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/dependent-type/create-dependent-type/create-dependent-type').then(
+                (c) => c.CreateDependentType,
+              ),
+          },
+          {
+            path: 'tipo-dependente/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/dependent-type/create-dependent-type/create-dependent-type').then(
+                (c) => c.CreateDependentType,
+              ),
+          },
+          {
+            path: 'centros-custo',
+            loadComponent: () =>
+              import('./admin/settings/branch-cost-center/branch-cost-center').then(
+                (c) => c.BranchCostCenter,
+              ),
+          },
+          {
+            path: 'centros-custo/criar',
+            loadComponent: () =>
+              import('./admin/settings/branch-cost-center/create-branch-cost-center/create-branch-cost-center').then(
+                (c) => c.CreateBranchCostCenter,
+              ),
+          },
+          {
+            path: 'centros-custo/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/branch-cost-center/create-branch-cost-center/create-branch-cost-center').then(
+                (c) => c.CreateBranchCostCenter,
+              ),
+          },
+          {
+            path: 'tipos-assiduidade',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/payroll-attendance-type/payroll-attendance-type').then(
+                (c) => c.PayrollAttendanceType,
+              ),
+          },
+          {
+            path: 'tipos-assiduidade/criar',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/payroll-attendance-type/create-payroll-attendance-type/create-payroll-attendance-type').then(
+                (c) => c.CreatePayrollAttendanceType,
+              ),
+          },
+          {
+            path: 'tipos-assiduidade/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/payroll-attendance-type/create-payroll-attendance-type/create-payroll-attendance-type').then(
+                (c) => c.CreatePayrollAttendanceType,
+              ),
+          },
+          {
+            path: 'moedas',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/currency/currency').then(
+                (c) => c.Currency,
+              ),
+          },
+          {
+            path: 'moedas/criar',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/currency/create-currency/create-currency').then(
+                (c) => c.CreateCurrency,
+              ),
+          },
+          {
+            path: 'moedas/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/currency/create-currency/create-currency').then(
+                (c) => c.CreateCurrency,
+              ),
+          },
+          {
+            path: 'tipos-horas-extras',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/overtime-type/overtime-type').then(
+                (c) => c.OvertimeType,
+              ),
+          },
+          {
+            path: 'tipos-horas-extras/criar',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/overtime-type/create-overtime-type/create-overtime-type').then(
+                (c) => c.CreateOvertimeType,
+              ),
+          },
+          {
+            path: 'tipos-horas-extras/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/overtime-type/create-overtime-type/create-overtime-type').then(
+                (c) => c.CreateOvertimeType,
+              ),
+          },
+          {
+            path: 'tipos-encargos-fiscais',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/tax-charge-type/tax-charge-type').then(
+                (c) => c.TaxChargeType,
+              ),
+          },
+          {
+            path: 'tipos-encargos-fiscais/criar',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/tax-charge-type/create-tax-charge-type/create-tax-charge-type').then(
+                (c) => c.CreateTaxChargeType,
+              ),
+          },
+          {
+            path: 'tipos-encargos-fiscais/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/support-tables/tax-charge-type/create-tax-charge-type/create-tax-charge-type').then(
+                (c) => c.CreateTaxChargeType,
+              ),
+          },
+          {
+            path: 'status-ferias',
+            loadComponent: () =>
+              import('./admin/settings/vacation-status/vacation-status').then(
+                (c) => c.VacationStatus,
+              ),
+          },
+          {
+            path: 'status-ferias/criar',
+            loadComponent: () =>
+              import('./admin/settings/vacation-status/create-vacation-status/create-vacation-status').then(
+                (c) => c.CreateVacationStatus,
+              ),
+          },
+          {
+            path: 'status-ferias/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/vacation-status/create-vacation-status/create-vacation-status').then(
+                (c) => c.CreateVacationStatus,
+              ),
+          },
+          {
+            path: 'tabela-irt',
+            loadComponent: () =>
+              import('./admin/settings/irt-tax/irt-tax').then((c) => c.IrtTax),
+          },
+          {
+            path: 'tabela-irt/criar',
+            loadComponent: () =>
+              import('./admin/settings/irt-tax/create-irt-tax/create-irt-tax').then(
+                (c) => c.CreateIrtTax,
+              ),
+          },
+          {
+            path: 'tabela-irt/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/irt-tax/create-irt-tax/create-irt-tax').then(
+                (c) => c.CreateIrtTax,
+              ),
+          },
+          {
+            path: 'taxas-encargos',
+            loadComponent: () =>
+              import('./admin/settings/tax-charge/tax-charge').then(
+                (c) => c.TaxCharge,
+              ),
+          },
+          {
+            path: 'taxas-encargos/criar',
+            loadComponent: () =>
+              import('./admin/settings/tax-charge/create-tax-charge/create-tax-charge').then(
+                (c) => c.CreateTaxCharge,
+              ),
+          },
+          {
+            path: 'taxas-encargos/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/tax-charge/create-tax-charge/create-tax-charge').then(
+                (c) => c.CreateTaxCharge,
+              ),
+          },
+          {
+            path: 'itens-parametros-folha',
+            loadComponent: () =>
+              import('./admin/settings/payroll-param-item/payroll-param-item').then(
+                (c) => c.PayrollParamItem,
+              ),
+          },
+          {
+            path: 'itens-parametros-folha/criar',
+            loadComponent: () =>
+              import('./admin/settings/payroll-param-item/create-payroll-param-item/create-payroll-param-item').then(
+                (c) => c.CreatePayrollParamItem,
+              ),
+          },
+          {
+            path: 'itens-parametros-folha/editar/:id',
+            loadComponent: () =>
+              import('./admin/settings/payroll-param-item/create-payroll-param-item/create-payroll-param-item').then(
+                (c) => c.CreatePayrollParamItem,
+              ),
+          },
+        ],
+      },
+    ],
+  },
+];
+
+
+
+============================================================
+===== src/app/modules/jecuzRecons/admin/components/jecuzRecons.routes.ts
+============================================================
+import { Routes } from '@angular/router';
+import { authGuard } from '../../../../core/guards/auth.guard';
+import { LayoutRecons } from './layout/layout';
+import { DashboardRecons } from './dashboard/dashboard';
+import { Transacoes } from './transacoes/transacoes';
+import { Relatorios } from './relatorios/relatorios';
+// import { Cards } from './cards/cards';
+import { Match } from './match/match';
+import { Reconciliacoes } from './reconciliacoes/reconciliacoes';
+import { User } from './user/user';
+import { Configuracoes } from './configuracoes/configuracoes';
+import { Perfil } from './perfil/perfil';
+import { Aml } from './aml/aml';
+import { BankAccounts } from './bank-accounts/bank-accounts';
+
+export const reconsRoutes: Routes = [
+  {
+    path: '',
+    component: LayoutRecons,
+    canActivate: [authGuard],
+    children: [
+      { path: 'dashboard', component: DashboardRecons },
+      { path: 'transacoes', component: Transacoes },
+      { path: 'relatorios', component: Relatorios },
+      // { path: 'cards', component: Cards },
+      { path: 'reconciliacoes', component: Reconciliacoes },
+      { path: 'match', component: Match },
+      // { path: 'match/perfect', component: PerfectMatch },
+      // { path: 'match/split', component: SplitMatch },
+      // { path: 'match/partial', component: PartialMatch },
+      // { path: 'match/merge', component: MergeMatch },
+      // { path: 'match/bank-fee', component: BankMatch },
+      { path: 'perfis', component: Perfil },
+      { path: 'users', component: User },
+      { path: 'configuracoes', component: Configuracoes },
+      { path: 'aml', component: Aml },
+      { path: 'bank-accounts', component: BankAccounts },
+    ],
+  },
+];
+
+
+
+============================================================
+===== src/app/modules/employeePortal/portal/jecuzEmployeePortal.routes.ts
+============================================================
+import { Routes } from '@angular/router';
+import { Layout } from './layout/layout';
+
+export const routes: Routes = [
+  {
+    path: '',
+    component: Layout,
+    children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'dashboard', loadComponent: () => import('./pages/dashboard/dashboard').then(m => m.Dashboard) },
+
+      // ===== ASSIDUIDADE =====
+      { path: 'attendance/time', loadComponent: () => import('./pages/attendance/time-entry/time-entry').then(m => m.TimeEntry) },
+      { path: 'attendance/exit', loadComponent: () => import('./pages/attendance/time-exit/time-exit').then(m => m.TimeExit) },
+      { path: 'attendance/intervals', loadComponent: () => import('./pages/attendance/time-intervals/time-intervals').then(m => m.TimeIntervals) },
+      { path: 'attendance/time-history', loadComponent: () => import('./pages/attendance/time-history/time-history').then(m => m.TimeHistory) },
+      { path: 'attendance/schedules', loadComponent: () => import('./pages/attendance/schedules/schedules').then(m => m.Schedules) },
+      { path: 'attendance/time-mirror', loadComponent: () => import('./pages/attendance/time-mirror/time-mirror').then(m => m.TimeMirror) },
+      { path: 'attendance/time-correction', loadComponent: () => import('./pages/attendance/time-correction/time-correction').then(m => m.TimeCorrection) },
+
+      { path: 'attendance/my-faults', loadComponent: () => import('./pages/attendance/my-faults/my-faults').then(m => m.MyFaults) },
+      { path: 'attendance/justify-fault', loadComponent: () => import('./pages/attendance/justify-fault/justify-fault').then(m => m.JustifyFault) },
+      { path: 'attendance/attach-fault-proof', loadComponent: () => import('./pages/attendance/attach-fault-proof/attach-fault-proof').then(m => m.AttachFaultProof) },
+      { path: 'attendance/faults-history', loadComponent: () => import('./pages/attendance/faults-history/faults-history').then(m => m.FaultsHistory) },
+
+      { path: 'attendance/request-absence', loadComponent: () => import('./pages/attendance/request-absence/request-absence').then(m => m.RequestAbsence) },
+      { path: 'attendance/my-absences', loadComponent: () => import('./pages/attendance/my-absences/my-absences').then(m => m.MyAbsences) },
+      { path: 'attendance/attach-absence-proof', loadComponent: () => import('./pages/attendance/attach-absence-proof/attach-absence-proof').then(m => m.AttachAbsenceProof) },
+      { path: 'attendance/absences-history', loadComponent: () => import('./pages/attendance/absences-history/absences-history').then(m => m.AbsencesHistory) },
+
+      { path: 'attendance/my-overtime', loadComponent: () => import('./pages/attendance/my-overtime/my-overtime').then(m => m.MyOvertime) },
+      { path: 'attendance/request-overtime', loadComponent: () => import('./pages/attendance/request-overtime/request-overtime').then(m => m.RequestOvertime) },
+      { path: 'attendance/overtime-history', loadComponent: () => import('./pages/attendance/overtime-history/overtime-history').then(m => m.OvertimeHistory) },
+
+      { path: 'attendance/bank-balance', loadComponent: () => import('./pages/attendance/bank-balance/bank-balance').then(m => m.BankBalance) },
+      { path: 'attendance/bank-movements', loadComponent: () => import('./pages/attendance/bank-movements/bank-movements').then(m => m.BankMovements) },
+      { path: 'attendance/bank-compensations', loadComponent: () => import('./pages/attendance/bank-compensations/bank-compensations').then(m => m.BankCompensations) },
+
+      { path: 'attendance/calendar', loadComponent: () => import('./pages/attendance/attendance-calendar/attendance-calendar').then(m => m.AttendanceCalendar) },
+      { path: 'attendance/history', loadComponent: () => import('./pages/attendance/attendance-history/attendance-history').then(m => m.AttendanceHistory) },
+
+      // ===== PERFIL =====
+      { path: 'profile', loadComponent: () => import('./pages/my-profile/my-profile').then(m => m.MyProfile) },
+      { path: 'profile/personal', loadComponent: () => import('./pages/profile/personal/personal').then(m => m.ProfilePersonal) },
+      { path: 'profile/professional', loadComponent: () => import('./pages/profile/professional/professional').then(m => m.ProfileProfessional) },
+      { path: 'profile/bank', loadComponent: () => import('./pages/profile/bank/bank').then(m => m.ProfileBank) },
+      { path: 'profile/dependents', loadComponent: () => import('./pages/profile/dependents/dependents').then(m => m.ProfileDependents) },
+      { path: 'profile/contacts', loadComponent: () => import('./pages/profile/contacts/contacts').then(m => m.ProfileContacts) },
+      { path: 'profile/emergency', loadComponent: () => import('./pages/profile/emergency/emergency').then(m => m.ProfileEmergency) },
+      { path: 'profile/history', loadComponent: () => import('./pages/profile/history/history').then(m => m.ProfileHistory) },
+      { path: 'profile/edit', loadComponent: () => import('./pages/profile/edit/edit').then(m => m.ProfileEdit) },
+
+      // ===== FÃ‰RIAS =====
+      { path: 'vacation/request', loadComponent: () => import('./pages/vacation-request/vacation-request').then(m => m.VacationRequest) },
+      { path: 'vacation/calendar', loadComponent: () => import('./pages/vacation-calendar/vacation-calendar').then(m => m.VacationCalendar) },
+      { path: 'vacation/team', loadComponent: () => import('./pages/team-vacations/team-vacations').then(m => m.TeamVacations) },
+      { path: 'vacation/approvals', loadComponent: () => import('./pages/vacation-approvals/vacation-approvals').then(m => m.VacationApprovals) },
+      { path: 'vacation/absence', loadComponent: () => import('./pages/vacation-absence/vacation-absence').then(m => m.VacationAbsence) },
+      { path: 'vacation/mine', loadComponent: () => import('./pages/vacation/mine/mine').then(m => m.VacationMine) },
+      { path: 'vacation/balance', loadComponent: () => import('./pages/vacation/balance/balance').then(m => m.VacationBalance) },
+      { path: 'vacation/cancel', loadComponent: () => import('./pages/vacation/cancel/cancel').then(m => m.VacationCancel) },
+      { path: 'vacation/edit', loadComponent: () => import('./pages/vacation/edit/edit').then(m => m.VacationEdit) },
+      { path: 'vacation/holidays', loadComponent: () => import('./pages/vacation/holidays/holidays').then(m => m.VacationHolidays) },
+
+      // ===== FORMAÃ‡ÃƒO =====
+      { path: 'training/catalog', loadComponent: () => import('./pages/training-catalog/training-catalog').then(m => m.TrainingCatalog) },
+      { path: 'training/completed', loadComponent: () => import('./pages/training-completed/training-completed').then(m => m.TrainingCompleted) },
+      { path: 'training/in-progress', loadComponent: () => import('./pages/training-in-progress/training-in-progress').then(m => m.TrainingInProgress) },
+      { path: 'training/mine', loadComponent: () => import('./pages/training/mine/mine').then(m => m.TrainingMine) },
+      { path: 'training/development-plan', loadComponent: () => import('./pages/training/development-plan/development-plan').then(m => m.TrainingDevelopmentPlan) },
+      { path: 'training/enroll/:courseId', loadComponent: () => import('./pages/training/enroll/enroll').then(m => m.TrainingEnroll) },
+      { path: 'training/goal/new', loadComponent: () => import('./pages/training/goal-form/goal-form').then(m => m.TrainingGoalForm) },
+      { path: 'training/goal/:id/edit', loadComponent: () => import('./pages/training/goal-form/goal-form').then(m => m.TrainingGoalForm) },
+      { path: 'training/current', loadComponent: () => import('./pages/training/current/current').then(m => m.TrainingCurrent) },
+
+      // ===== AVALIAÃ‡Ã•ES =====
+      { path: 'evaluations', loadComponent: () => import('./pages/performance-evaluations/performance-evaluations').then(m => m.PerformanceEvaluations) },
+      { path: 'evaluations/objectives', loadComponent: () => import('./pages/evaluations/objectives/objectives').then(m => m.EvaluationsObjectives) },
+      { path: 'evaluations/performance', loadComponent: () => import('./pages/evaluations/performance/performance').then(m => m.EvaluationsPerformance) },
+      { path: 'evaluations/self', loadComponent: () => import('./pages/evaluations/self/self').then(m => m.EvaluationsSelf) },
+      { path: 'evaluations/manager', loadComponent: () => import('./pages/evaluations/manager/manager').then(m => m.EvaluationsManager) },
+      { path: 'evaluations/feedback', loadComponent: () => import('./pages/evaluations/feedback/feedback').then(m => m.EvaluationsFeedback) },
+      { path: 'evaluations/history', loadComponent: () => import('./pages/evaluations/history/history').then(m => m.EvaluationsHistory) },
+      { path: 'evaluations/competences', loadComponent: () => import('./pages/evaluations/competences/competences').then(m => m.EvaluationsCompetences) },
+      { path: 'evaluations/goals', loadComponent: () => import('./pages/evaluations/goals/goals').then(m => m.EvaluationsGoals) },
+      { path: 'evaluations/development-plan', loadComponent: () => import('./pages/evaluations/development-plan/development-plan').then(m => m.EvaluationsDevelopmentPlan) },
+
+      // ===== CARREIRA =====
+      { path: 'career', loadComponent: () => import('./pages/career-progressions/career-progressions').then(m => m.CareerProgressions) },
+      { path: 'career/promotions', loadComponent: () => import('./pages/career/promotions/promotions').then(m => m.CareerPromotions) },
+      { path: 'career/progressions', loadComponent: () => import('./pages/career/progressions/progressions').then(m => m.CareerProgressions) },
+      { path: 'career/current-role', loadComponent: () => import('./pages/career/current-role/current-role').then(m => m.CareerCurrentRole) },
+      { path: 'career/role-history', loadComponent: () => import('./pages/career/role-history/role-history').then(m => m.CareerRoleHistory) },
+      { path: 'career/salary-evolution', loadComponent: () => import('./pages/career/salary-evolution/salary-evolution').then(m => m.CareerSalaryEvolution) },
+      { path: 'career/level-changes', loadComponent: () => import('./pages/career/level-changes/level-changes').then(m => m.CareerLevelChanges) },
+      { path: 'career/required-competences', loadComponent: () => import('./pages/career/required-competences/required-competences').then(m => m.CareerRequiredCompetences) },
+      { path: 'career/plan', loadComponent: () => import('./pages/career/plan/plan').then(m => m.CareerPlan) },
+      { path: 'career/internal-vacancies', loadComponent: () => import('./pages/career/internal-vacancies/internal-vacancies').then(m => m.CareerInternalVacancies) },
+
+      // ===== PAGAMENTOS =====
+      { path: 'payments/salary', loadComponent: () => import('./pages/salary-payroll/salary-payroll').then(m => m.SalaryPayroll) },
+      { path: 'payments/advances', loadComponent: () => import('./pages/salary-advances/salary-advances').then(m => m.SalaryAdvances) },
+      { path: 'payments/bonuses', loadComponent: () => import('./pages/bonuses/bonuses').then(m => m.Bonuses) },
+      { path: 'payments/receipts', loadComponent: () => import('./pages/payments/receipts/receipts').then(m => m.PaymentsReceipts) },
+      { path: 'payments/reimbursements', loadComponent: () => import('./pages/payments/reimbursements/reimbursements').then(m => m.PaymentsReimbursements) },
+      { path: 'payments/history', loadComponent: () => import('./pages/payments/history/history').then(m => m.PaymentsHistory) },
+      { path: 'payments/advances/request', loadComponent: () => import('./pages/payments/advances/request/request').then(m => m.PaymentsAdvancesRequest) },
+      { path: 'payments/advances/history', loadComponent: () => import('./pages/payments/advances/history/history').then(m => m.PaymentsAdvancesHistory) },
+      { path: 'payments/advances/pending', loadComponent: () => import('./pages/payments/advances/pending/pending').then(m => m.PaymentsAdvancesPending) },
+      { path: 'payments/advances/approved', loadComponent: () => import('./pages/payments/advances/approved/approved').then(m => m.PaymentsAdvancesApproved) },
+      { path: 'payments/advances/rejected', loadComponent: () => import('./pages/payments/advances/rejected/rejected').then(m => m.PaymentsAdvancesRejected) },
+      { path: 'payments/bonuses/bonus', loadComponent: () => import('./pages/payments/bonuses/bonus/bonus').then(m => m.PaymentsBonusesBonus) },
+      { path: 'payments/bonuses/awards', loadComponent: () => import('./pages/payments/bonuses/awards/awards').then(m => m.PaymentsBonusesAwards) },
+      { path: 'payments/bonuses/commissions', loadComponent: () => import('./pages/payments/bonuses/commissions/commissions').then(m => m.PaymentsBonusesCommissions) },
+      { path: 'payments/bonuses/history', loadComponent: () => import('./pages/payments/bonuses/history/history').then(m => m.PaymentsBonusesHistory) },
+      { path: 'payments/receipts/monthly', loadComponent: () => import('./pages/payments/receipts/monthly/monthly').then(m => m.PaymentsReceiptsMonthly) },
+      { path: 'payments/receipts/history', loadComponent: () => import('./pages/payments/receipts/history/history').then(m => m.PaymentsReceiptsHistory) },
+      { path: 'payments/current-salary', loadComponent: () => import('./pages/payments/current-salary/current-salary').then(m => m.PaymentsCurrentSalary) },
+      { path: 'payments/gross-salary', loadComponent: () => import('./pages/payments/gross-salary/gross-salary').then(m => m.PaymentsGrossSalary) },
+      { path: 'payments/net-salary', loadComponent: () => import('./pages/payments/net-salary/net-salary').then(m => m.PaymentsNetSalary) },
+      { path: 'payments/deductions', loadComponent: () => import('./pages/payments/deductions/deductions').then(m => m.PaymentsDeductions) },
+      { path: 'payments/taxes', loadComponent: () => import('./pages/payments/taxes/taxes').then(m => m.PaymentsTaxes) },
+      { path: 'payments/subsidies', loadComponent: () => import('./pages/payments/subsidies/subsidies').then(m => m.PaymentsSubsidies) },
+      { path: 'payments/salary-history', loadComponent: () => import('./pages/payments/salary-history/salary-history').then(m => m.PaymentsSalaryHistory) },
+
+      // ===== BENEFÃCIOS =====
+      { path: 'benefits', loadComponent: () => import('./pages/benefits/benefits').then(m => m.Benefits) },
+      { path: 'benefits/mine', loadComponent: () => import('./pages/benefits/mine/mine').then(m => m.BenefitsMine) },
+      { path: 'benefits/available', loadComponent: () => import('./pages/benefits/available/available').then(m => m.BenefitsAvailable) },
+      { path: 'benefits/history', loadComponent: () => import('./pages/benefits/history/history').then(m => m.BenefitsHistory) },
+      { path: 'benefits/health-insurance', loadComponent: () => import('./pages/benefits/health-insurance/health-insurance').then(m => m.BenefitsHealthInsurance) },
+      { path: 'benefits/life-insurance', loadComponent: () => import('./pages/benefits/life-insurance/life-insurance').then(m => m.BenefitsLifeInsurance) },
+      { path: 'benefits/meal-allowance', loadComponent: () => import('./pages/benefits/meal-allowance/meal-allowance').then(m => m.BenefitsMealAllowance) },
+      { path: 'benefits/transport-allowance', loadComponent: () => import('./pages/benefits/transport-allowance/transport-allowance').then(m => m.BenefitsTransportAllowance) },
+
+      // ===== PEDIDOS =====
+      { path: 'requests', loadComponent: () => import('./pages/hr-requests/hr-requests').then(m => m.HrRequests) },
+      { path: 'requests/new', loadComponent: () => import('./pages/requests/new/new').then(m => m.RequestsNew) },
+      { path: 'requests/ongoing', loadComponent: () => import('./pages/requests/ongoing/ongoing').then(m => m.RequestsOngoing) },
+      { path: 'requests/pending', loadComponent: () => import('./pages/requests/pending/pending').then(m => m.RequestsPending) },
+      { path: 'requests/history', loadComponent: () => import('./pages/requests/history/history').then(m => m.RequestsHistory) },
+      { path: 'requests/completed', loadComponent: () => import('./pages/requests/completed/completed').then(m => m.RequestsCompleted) },
+      { path: 'requests/rh', loadComponent: () => import('./pages/requests/rh/rh').then(m => m.RequestsRH) },
+      { path: 'requests/documents', loadComponent: () => import('./pages/requests/documents/documents').then(m => m.RequestsDocuments) },
+      { path: 'requests/administrative', loadComponent: () => import('./pages/requests/administrative/administrative').then(m => m.RequestsAdministrative) },
+
+      // ===== DOCUMENTOS =====
+      { path: 'documents', loadComponent: () => import('./pages/documents/documents').then(m => m.Documents) },
+      { path: 'documents/personal', loadComponent: () => import('./pages/documents/personal/personal').then(m => m.DocumentsPersonal) },
+      { path: 'documents/declarations', loadComponent: () => import('./pages/documents/declarations/declarations').then(m => m.DocumentsDeclarations) },
+      { path: 'documents/certificates', loadComponent: () => import('./pages/documents/certificates/certificates').then(m => m.DocumentsCertificates) },
+      { path: 'documents/contracts', loadComponent: () => import('./pages/documents/contracts/contracts').then(m => m.DocumentsContracts) },
+      { path: 'documents/policies', loadComponent: () => import('./pages/documents/policies/policies').then(m => m.DocumentsPolicies) },
+      { path: 'documents/regulations', loadComponent: () => import('./pages/documents/regulations/regulations').then(m => m.DocumentsRegulations) },
+      { path: 'documents/signature', loadComponent: () => import('./pages/documents/signature/signature').then(m => m.DocumentsSignature) },
+      { path: 'documents/upload', loadComponent: () => import('./pages/documents/upload/upload').then(m => m.DocumentsUpload) },
+      { path: 'documents/pending', loadComponent: () => import('./pages/documents/pending/pending').then(m => m.DocumentsPending) },
+      { path: 'documents/expired', loadComponent: () => import('./pages/documents/expired/expired').then(m => m.DocumentsExpired) },
+
+      // ===== ATENDIMENTO =====
+      { path: 'helpdesk', loadComponent: () => import('./pages/helpdesk/helpdesk').then(m => m.Helpdesk) },
+      { path: 'helpdesk/new', loadComponent: () => import('./pages/helpdesk/new/new').then(m => m.HelpdeskNew) },
+      { path: 'helpdesk/mine', loadComponent: () => import('./pages/helpdesk/mine/mine').then(m => m.HelpdeskMine) },
+      { path: 'helpdesk/history', loadComponent: () => import('./pages/helpdesk/history/history').then(m => m.HelpdeskHistory) },
+
+      // ===== JURÃDICO =====
+      { path: 'legal/disciplinary', loadComponent: () => import('./pages/disciplinary-proceedings/disciplinary-proceedings').then(m => m.DisciplinaryProceedings) },
+      { path: 'legal/disciplinary-active', loadComponent: () => import('./pages/legal/disciplinary-active/disciplinary-active').then(m => m.LegalDisciplinaryActive) },
+      { path: 'legal/disciplinary-history', loadComponent: () => import('./pages/legal/disciplinary-history/disciplinary-history').then(m => m.LegalDisciplinaryHistory) },
+      { path: 'legal/disciplinary-notifications', loadComponent: () => import('./pages/legal/disciplinary-notifications/disciplinary-notifications').then(m => m.LegalDisciplinaryNotifications) },
+
+      // ===== COMUNICAÃ‡ÃƒO =====
+      { path: 'communication', loadComponent: () => import('./pages/communication/communication').then(m => m.Communication) },
+      { path: 'communication/announcements', loadComponent: () => import('./pages/communication/announcements/announcements').then(m => m.CommunicationAnnouncements) },
+      { path: 'communication/news-list', loadComponent: () => import('./pages/communication/news-list/news-list').then(m => m.CommunicationNewsList) },
+      { path: 'communication/events', loadComponent: () => import('./pages/communication/events/events').then(m => m.CommunicationEvents) },
+      { path: 'communication/ads', loadComponent: () => import('./pages/communication/ads/ads').then(m => m.CommunicationAds) },
+
+      // ===== EQUIPA E ORGANIZAÃ‡ÃƒO =====
+      { path: 'my-team', loadComponent: () => import('./pages/my-team/my-team').then(m => m.MyTeam) },
+      { path: 'organogram', loadComponent: () => import('./pages/organogram/organogram').then(m => m.Organogram) },
+
+      // ===== OUTROS =====
+      { path: 'notifications', loadComponent: () => import('./pages/notifications/notifications').then(m => m.Notifications) },
+      { path: 'employee-directory', loadComponent: () => import('./pages/employee-directory/employee-directory').then(m => m.EmployeeDirectory) },
+      { path: 'employee-directory', loadComponent: () => import('./pages/employee-directory/employee-directory').then(m => m.EmployeeDirectory) },
+    ],
+  },
+];
+
+
+
+
+
+
+
+============================================================
+===== tsconfig.json
+============================================================
+/* To learn more about Typescript configuration file: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
+/* To learn more about Angular compiler options: https://angular.dev/reference/configs/angular-compiler-options. */
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "paths": {
+      "@core/*": ["./src/app/modules/jecuzHCM/core/*"],
+      "@modules/*": ["./src/app/modules/jecuzHCM/*"],
+      "@shared/*": ["./src/app/modules/jecuzHCM/core/shared/*"],
+      "@environments/*": ["./src/environments/*"]
+    },
+    "strict": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "preserve"
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "typeCheckHostBindings": true,
+    "strictTemplates": true
+  },
+  "files": [],
+  "references": [
+    {
+      "path": "./tsconfig.app.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ]
+}
+
+
+
+============================================================
+===== src/environments/environment.ts
+============================================================
+export const environment = {
+  hcmApiUrl: 'http://10.20.30.20:8081/jerphcm/api',
+  jaipApiUrl: 'http://10.20.30.20:8080/jaip/api',
+  production: false,
+
+  auth: {
+    mode: 'REAL',
+    realm: 'default',
+    clientId: '',
+    ipAddress: '172.16.1.3',
+  },
+};
+
+
+
+============================================================
+===== package.json
+============================================================
+{
+  "name": "jecuz-erp",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "sass:watch": "sass --no-source-map --load-path=src/styles --watch src:tmp-sass-out",
+    "test": "ng test"
+  },
+  "prettier": {
+    "overrides": [
+      {
+        "files": "*.html",
+        "options": {
+          "parser": "angular"
+        }
+      }
+    ]
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/cdk": "^20.2.14",
+    "@angular/common": "^21.2.23",
+    "@angular/compiler": "^21.2.23",
+    "@angular/core": "^21.2.23",
+    "@angular/forms": "^21.2.23",
+    "@angular/localize": "^21.2.23",
+    "@angular/material": "^20.2.14",
+    "@angular/platform-browser": "^21.2.23",
+    "@angular/platform-browser-dynamic": "^21.2.23",
+    "@angular/router": "^21.2.23",
+    "@popperjs/core": "^2.11.8",
+    "apexcharts": "^5.3.6",
+    "archiver": "^6.0.1",
+    "bootstrap": "^5.3.8",
+    "bootstrap-icons": "^1.13.1",
+    "chart.js": "^4.5.1",
+    "exceljs": "^4.4.0",
+    "jquery": "^4.0.0",
+    "ng-apexcharts": "^2.0.3",
+    "primeicons": "^7.0.0",
+    "rxjs": "~7.8.0",
+    "select2": "^4.1.0-rc.0",
+    "tslib": "^2.3.0",
+    "xlsx": "^0.18.5",
+    "zone.js": "~0.15.0"
+  },
+  "devDependencies": {
+    "@angular-devkit/core": "^21.2.24",
+    "@angular-devkit/schematics": "^21.2.24",
+    "@angular/build": "^21.2.24",
+    "@angular/cli": "^21.2.24",
+    "@angular/compiler-cli": "^21.2.23",
+    "@schematics/angular": "^21.1.4",
+    "@trivago/prettier-plugin-sort-imports": "^6.0.2",
+    "@types/jasmine": "~5.1.0",
+    "@types/xlsx": "^0.0.35",
+    "jasmine-core": "^6.0.0",
+    "karma": "^6.4.2",
+    "karma-chrome-launcher": "~3.2.0",
+    "karma-coverage": "^2.2.0",
+    "karma-jasmine": "^5.1.0",
+    "karma-jasmine-html-reporter": "^2.2.0",
+    "prettier": "^3.9.5",
+    "prettier-plugin-organize-imports": "^4.3.0",
+    "sass": "^1.97.3",
+    "typescript": "~5.9.3"
+  }
+}
+

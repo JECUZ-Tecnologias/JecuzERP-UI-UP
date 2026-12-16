@@ -1,0 +1,30 @@
+<nav class="navbar">
+  <div class="navbar-left">
+    <button class="hamburger-btn" (click)="toggleMenu()">
+      <i class="bi bi-list"></i>
+    </button>
+
+    <div class="page-info">
+      <h2 class="page-title">{{ currentPageTitle }}</h2>
+      <p class="page-subtitle" *ngIf="!isMobile">{{ currentPageSubtitle }}</p>
+    </div>
+  </div>
+
+  <div class="navbar-right">
+    <!-- Botão Notificações -->
+    <button class="notif-bell-btn" routerLink="/notificacoes" title="Notificações">
+      <i class="bi bi-bell"></i>
+      <span class="notif-bell-badge" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+    </button>
+
+    <!-- Avatar -->
+    <div class="user-avatar-simple" routerLink="/profile" title="Perfil">
+      <img src="img/user001.jpg" alt="Avatar">
+    </div>
+  </div>
+</nav>
+<!-- Menu Modal -->
+<app-menu-modal *ngIf="showMenu" (close)="showMenu = false"></app-menu-modal>
+
+
+

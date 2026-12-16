@@ -1,0 +1,44 @@
+﻿<div class="pagamentos-page">
+  <div class="page-header">
+    <div><h1>Pagamentos</h1><p>Gestão de pagamentos recebidos</p></div>
+    <button class="btn-primary" (click)="openModal()"><i class="bi bi-plus-lg"></i> Novo Pagamento</button>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="kpi-icon c-blue"><i class="bi bi-credit-card"></i></div><div><b>{{ totalPayments }}</b><span>Total Pagamentos</span></div></div>
+    <div class="kpi-card"><div class="kpi-icon c-green"><i class="bi bi-cash-stack"></i></div><div><b>{{ formatCurrency(totalAmount) }}</b><span>Valor Total</span></div></div>
+    <div class="kpi-card"><div class="kpi-icon c-orange"><i class="bi bi-check-circle"></i></div><div><b>{{ completedPayments }}</b><span>Concluídos</span></div></div>
+    <div class="kpi-card"><div class="kpi-icon c-pink"><i class="bi bi-clock"></i></div><div><b>{{ pendingPayments }}</b><span>Pendentes</span></div></div>
+  </div>
+  <div class="filters-bar">
+    <div class="search-box"><i class="bi bi-search"></i><input type="text" placeholder="Buscar..." class="search-input" [(ngModel)]="searchTerm" (input)="applyFilters()"></div>
+    <select class="filter-select" [(ngModel)]="statusFilter" (change)="applyFilters()"><option value="all">Todos Status</option><option value="completed">Concluído</option><option value="pending">Pendente</option></select>
+    <select class="filter-select" [(ngModel)]="methodFilter" (change)="applyFilters()"><option value="all">Todos Métodos</option><option value="cash">Dinheiro</option><option value="card">Cartão</option><option value="transfer">Transferência</option></select>
+    <button class="btn-clear" (click)="resetFilters()"><i class="bi bi-x-lg"></i> Limpar</button>
+  </div>
+  <div class="card">
+    <div class="table-scroll">
+      <table class="tbl">
+        <thead><tr><th>Nº Pagamento</th><th>Fatura</th><th>Cliente</th><th>Data</th><th>Método</th><th>Valor</th><th>Referência</th><th>Status</th><th>Ações</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let p of filteredPayments">
+            <td><span class="code">{{ p.number }}</span></td><td>{{ p.invoiceNumber }}</td><td><b>{{ p.clientName }}</b></td><td>{{ p.date }}</td><td>{{ getMethod(p.method) }}</td><td>{{ formatCurrency(p.amount) }}</td><td><span class="code" *ngIf="p.reference">{{ p.reference }}</span></td>
+            <td><span class="tg" [class.tg-ok]="p.status==='completed'" [class.tg-pen]="p.status==='pending'">{{ p.status === 'completed' ? 'Concluído' : 'Pendente' }}</span></td>
+            <td><div class="actions"><button class="btn-icon" (click)="openModal(p)"><i class="bi bi-pencil"></i></button><button class="btn-icon" (click)="deletePayment(p)"><i class="bi bi-trash"></i></button></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header"><h3>{{ isEditing ? 'Editar' : 'Novo' }} Pagamento</h3><button class="modal-close" (click)="closeModal()">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-row"><div class="form-group"><label>Fatura</label><input type="text" class="form-input" [(ngModel)]="current.invoiceNumber"></div><div class="form-group"><label>Cliente</label><select class="form-input" [(ngModel)]="current.clientId" (change)="onClientSelect()"><option value="">Selecionar</option><option *ngFor="let c of clients" [value]="c.id">{{ c.name }}</option></select></div><div class="form-group"><label>Data</label><input type="date" class="form-input" [(ngModel)]="current.date"></div></div>
+      <div class="form-row"><div class="form-group"><label>Valor (Kz)</label><input type="number" class="form-input" [(ngModel)]="current.amount"></div><div class="form-group"><label>Método</label><select class="form-input" [(ngModel)]="current.method"><option value="cash">Dinheiro</option><option value="card">Cartão</option><option value="transfer">Transferência</option></select></div><div class="form-group"><label>Referência</label><input type="text" class="form-input" [(ngModel)]="current.reference"></div></div>
+      <div class="form-row"><div class="form-group"><label>Status</label><select class="form-input" [(ngModel)]="current.status"><option value="completed">Concluído</option><option value="pending">Pendente</option></select></div></div>
+    </div>
+    <div class="modal-footer"><button class="btn-clear" (click)="closeModal()">Cancelar</button><button class="btn-primary" (click)="save()">Salvar</button></div>
+  </div>
+</div>

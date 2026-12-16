@@ -1,0 +1,72 @@
+<!-- Overlay -->
+<div class="menu-overlay" (click)="closeModal()"></div>
+
+<!-- Modal -->
+<div class="menu-modal">
+  <div class="menu-header">
+    <div class="menu-logo">
+      <img src="logo-icon/logo.png" alt="Logo">
+      <div>
+        <h2>Stock Manager</h2>
+        <span>v2.0 Jecuz Tecnologias</span>
+      </div>
+    </div>
+    <button class="menu-close" (click)="closeModal()"><i class="bi bi-x-lg"></i></button>
+  </div>
+
+  <div class="menu-nav">
+    <ng-container *ngFor="let item of menuItems">
+      <!-- Item Simples -->
+      <a *ngIf="item.path && !item.children"
+         [routerLink]="item.path"
+         routerLinkActive="active-link"
+         class="menu-link"
+         (click)="closeModal()">
+        <i [class]="item.icon"></i>
+        <span>{{ translate(item.labelKey) }}</span>
+      </a>
+
+      <!-- Item com Submenu -->
+      <div *ngIf="!item.path && item.children" class="menu-submenu">
+        <div class="menu-link"
+             [class.active-parent]="isSubmenuActive(item)"
+             (click)="toggleSubmenu(item)">
+          <i [class]="item.icon"></i>
+          <span>{{ translate(item.labelKey) }}</span>
+          <i class="bi" [class.bi-chevron-down]="!item.open" [class.bi-chevron-up]="item.open"></i>
+        </div>
+        <div class="submenu-items" *ngIf="item.open || isSubmenuActive(item)">
+          <a *ngFor="let child of item.children"
+             [routerLink]="child.path"
+             routerLinkActive="active-link"
+             [routerLinkActiveOptions]="{exact: true}"
+             class="submenu-link"
+             (click)="closeModal()">
+            <i [class]="child.icon"></i>
+            <span>{{ translate(child.labelKey) }}</span>
+          </a>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+  <div class="menu-footer">
+    <div class="menu-user" routerLink="/profile" (click)="closeModal()">
+      <img src="img/user001.jpg" alt="User">
+      <div>
+        <strong>José Machado</strong>
+        <span>jose.machado@jecuz.com</span>
+      </div>
+    </div>
+
+    <button class="menu-theme-btn" (click)="toggleTheme()">
+      <i class="bi" [class.bi-moon-stars]="!isDarkMode" [class.bi-sun]="isDarkMode"></i>
+      <span>{{ isDarkMode ? ('theme.light' | translate) : ('theme.dark' | translate) }}</span>
+    </button>
+
+    <button class="menu-logout-btn" (click)="logout()">
+      <i class="bi bi-box-arrow-right"></i>
+      <span>{{ 'auth.logout' | translate }}</span>
+    </button>
+  </div>
+</div>

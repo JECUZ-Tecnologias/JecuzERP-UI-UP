@@ -1,0 +1,493 @@
+<div class="settings-page">
+  <div class="page-header">
+    <div>
+      <h1>Configurações do Sistema</h1>
+      <p>Gerencie as definições globais, filiais, impostos e centros de custo</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-primary" *ngIf="activeTab === 'general'" (click)="saveAll()">
+        <i class="bi bi-check-lg"></i> Salvar Gerais
+      </button>
+      <button class="btn-primary" *ngIf="activeTab === 'branches'" (click)="openBranchModal()">
+        <i class="bi bi-plus-lg"></i> Nova Filial
+      </button>
+      <button class="btn-primary" *ngIf="activeTab === 'taxes'" (click)="openTaxModal()">
+        <i class="bi bi-plus-lg"></i> Nova Taxa / Imposto
+      </button>
+      <button class="btn-primary" *ngIf="activeTab === 'costCenters'" (click)="openCostCenterModal()">
+        <i class="bi bi-plus-lg"></i> Novo Centro de Custo
+      </button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab" [class.active]="activeTab === 'general'" (click)="activeTab = 'general'">
+      <i class="bi bi-sliders"></i> Gerais
+    </button>
+    <button class="tab" [class.active]="activeTab === 'branches'" (click)="activeTab = 'branches'">
+      <i class="bi bi-diagram-3"></i> Filiais / Branches ({{ branchTotalElements }})
+    </button>
+    <button class="tab" [class.active]="activeTab === 'taxes'" (click)="activeTab = 'taxes'">
+      <i class="bi bi-percent"></i> Impostos / Taxas ({{ taxes.length }})
+    </button>
+    <button class="tab" [class.active]="activeTab === 'costCenters'" (click)="activeTab = 'costCenters'">
+      <i class="bi bi-pie-chart"></i> Centros de Custo ({{ costCenters.length }})
+    </button>
+    <button class="tab" [class.active]="activeTab === 'notifications'" (click)="activeTab = 'notifications'">
+      <i class="bi bi-bell"></i> Notificações
+    </button>
+  </div>
+
+  <!-- TAB 1: GERAIS -->
+  <div class="card" *ngIf="activeTab === 'general'">
+    <div class="card-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nome da Empresa</label>
+          <input type="text" class="form-input" [(ngModel)]="settings.companyName" />
+        </div>
+        <div class="form-group">
+          <label>NIF / NIPC</label>
+          <input type="text" class="form-input" [(ngModel)]="settings.nif" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Email de Contato</label>
+          <input type="email" class="form-input" [(ngModel)]="settings.email" />
+        </div>
+        <div class="form-group">
+          <label>Telefone</label>
+          <input type="text" class="form-input" [(ngModel)]="settings.phone" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: FILIAIS / BRANCHES -->
+  <div *ngIf="activeTab === 'branches'">
+    <!-- KPIs de Filiais -->
+    <div class="kpi-row kpi-row-3">
+      <div class="kpi-card">
+        <div class="kpi-icon c-blue"><i class="bi bi-diagram-3"></i></div>
+        <div>
+          <b>{{ totalBranchesCount }}</b>
+          <span>Total de Filiais</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-green"><i class="bi bi-building-check"></i></div>
+        <div>
+          <b>{{ headquarterBranchesCount }}</b>
+          <span>Sedes / Matrizes</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-orange"><i class="bi bi-shop"></i></div>
+        <div>
+          <b>{{ regularBranchesCount }}</b>
+          <span>Filiais Regionais</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtros de Filial -->
+    <div class="filters-bar">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Buscar filial por nome..." class="search-input" [(ngModel)]="branchSearchTerm"
+          (keyup.enter)="loadBranches()" (input)="loadBranches()" />
+      </div>
+      <button class="btn-clear" (click)="resetBranchFilters()">
+        <i class="bi bi-arrow-clockwise"></i> Recarregar
+      </button>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-state" *ngIf="isLoadingBranches">
+      <i class="bi bi-arrow-repeat spin"></i> A carregar filiais...
+    </div>
+
+    <!-- Tabela de Filiais -->
+    <div class="card" *ngIf="!isLoadingBranches && branches.length > 0">
+      <div class="table-scroll">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Nome da Filial</th>
+              <th>Endereço</th>
+              <th>Telefone</th>
+              <th>Email</th>
+              <th>Nº Fiscal</th>
+              <th>Tipo</th>
+              <th class="text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let b of branches">
+              <td><b>{{ b.branchName }}</b></td>
+              <td>{{ b.address || '-' }}</td>
+              <td>{{ b.phone || '-' }}</td>
+              <td>{{ b.email || '-' }}</td>
+              <td><span class="code">{{ b.taxNumber || '-' }}</span></td>
+              <td>
+                <span class="tg" [ngClass]="b.isHeadquarter ? 'tg-ok' : 'tg-in'">
+                  {{ b.isHeadquarter ? 'Sede / Matriz' : 'Filial' }}
+                </span>
+              </td>
+              <td class="text-right">
+                <div class="actions">
+                  <button class="btn-icon" title="Editar" (click)="openBranchModal(b)">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button class="btn-icon btn-danger" title="Excluir" (click)="deleteBranch(b)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Paginação de Filiais -->
+      <div class="pagination-bar" *ngIf="branchTotalPages > 1">
+        <span>Página {{ branchCurrentPage + 1 }} de {{ branchTotalPages }} ({{ totalBranchesCount }} filiais)</span>
+        <div class="pagination-actions">
+          <button class="btn-page" [disabled]="branchCurrentPage === 0"
+            (click)="changeBranchPage(branchCurrentPage - 1)">
+            <i class="bi bi-chevron-left"></i> Anterior
+          </button>
+          <button class="btn-page" [disabled]="branchCurrentPage >= branchTotalPages - 1"
+            (click)="changeBranchPage(branchCurrentPage + 1)">
+            Próxima <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State Filiais -->
+    <div class="empty-state" *ngIf="!isLoadingBranches && branches.length === 0">
+      <i class="bi bi-diagram-3"></i>
+      <p>Nenhuma filial cadastrada.</p>
+      <button class="btn-primary" (click)="openBranchModal()">Criar Primeira Filial</button>
+    </div>
+  </div>
+
+  <!-- TAB 3: IMPOSTOS & TAXAS -->
+  <div *ngIf="activeTab === 'taxes'">
+    <!-- KPIs de Impostos -->
+    <div class="kpi-row kpi-row-3">
+      <div class="kpi-card">
+        <div class="kpi-icon c-blue"><i class="bi bi-percent"></i></div>
+        <div>
+          <b>{{ taxes.length }}</b>
+          <span>Total de Impostos / Taxas</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-orange"><i class="bi bi-layers"></i></div>
+        <div>
+          <b>{{ compoundTaxesCount }}</b>
+          <span>Impostos Compostos</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-green"><i class="bi bi-graph-up"></i></div>
+        <div>
+          <b>{{ averageTaxRate }}%</b>
+          <span>Taxa Média</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtros de Impostos -->
+    <div class="filters-bar">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Buscar imposto por nome, tipo ou taxa..." class="search-input"
+          [(ngModel)]="taxSearchTerm" />
+      </div>
+      <select class="filter-select" [(ngModel)]="taxCompoundFilter">
+        <option value="all">Todos os Regimes</option>
+        <option value="simple">Simples</option>
+        <option value="compound">Composto</option>
+      </select>
+      <button class="btn-clear" (click)="resetTaxFilters()">
+        <i class="bi bi-arrow-clockwise"></i> Recarregar
+      </button>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-state" *ngIf="isLoadingTaxes">
+      <i class="bi bi-arrow-repeat spin"></i> A carregar impostos e taxas...
+    </div>
+
+    <!-- Tabela de Impostos -->
+    <div class="card" *ngIf="!isLoadingTaxes && filteredTaxes.length > 0">
+      <div class="table-scroll">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Nome do Imposto</th>
+              <th>Tipo</th>
+              <th>Taxa (%)</th>
+              <th>Composto</th>
+              <th class="text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let t of filteredTaxes">
+              <td><b>{{ t.taxName }}</b></td>
+              <td><span class="code">{{ translateTaxType(t.taxType) }}</span></td>
+              <td><strong>{{ t.rate }}%</strong></td>
+              <td>
+                <span class="tg" [ngClass]="t.isCompound ? 'tg-warn' : 'tg-ok'">
+                  {{ t.isCompound ? 'Sim' : 'Não' }}
+                </span>
+              </td>
+              <td class="text-right">
+                <div class="actions">
+                  <button class="btn-icon" title="Editar" (click)="openTaxModal(t)">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button class="btn-icon btn-danger" title="Excluir" (click)="deleteTax(t)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Empty State Impostos -->
+    <div class="empty-state" *ngIf="!isLoadingTaxes && filteredTaxes.length === 0">
+      <i class="bi bi-percent"></i>
+      <p>Nenhum imposto/taxa encontrado.</p>
+      <button class="btn-primary" (click)="openTaxModal()">Criar Primeira Taxa / Imposto</button>
+    </div>
+  </div>
+
+  <!-- TAB 4: CENTROS DE CUSTO -->
+  <div *ngIf="activeTab === 'costCenters'">
+    <!-- KPIs de Centros de Custo -->
+    <div class="kpi-row kpi-row-2">
+      <div class="kpi-card">
+        <div class="kpi-icon c-blue"><i class="bi bi-pie-chart"></i></div>
+        <div>
+          <b>{{ costCenters.length }}</b>
+          <span>Total de Centros de Custo</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-purple"><i class="bi bi-funnel"></i></div>
+        <div>
+          <b>{{ filteredCostCenters.length }}</b>
+          <span>Resultados Exibidos</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtros de Centros de Custo -->
+    <div class="filters-bar">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Buscar centro de custo por código ou descrição..." class="search-input"
+          [(ngModel)]="costCenterSearchTerm" />
+      </div>
+      <button class="btn-clear" (click)="resetCostCenterFilters()">
+        <i class="bi bi-arrow-clockwise"></i> Recarregar
+      </button>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-state" *ngIf="isLoadingCostCenters">
+      <i class="bi bi-arrow-repeat spin"></i> A carregar centros de custo...
+    </div>
+
+    <!-- Tabela de Centros de Custo -->
+    <div class="card" *ngIf="!isLoadingCostCenters && filteredCostCenters.length > 0">
+      <div class="table-scroll">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Descrição</th>
+              <th class="text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of filteredCostCenters">
+              <td><span class="code">{{ c.code }}</span></td>
+              <td><b>{{ c.description }}</b></td>
+              <td class="text-right">
+                <div class="actions">
+                  <button class="btn-icon" title="Editar" (click)="openCostCenterModal(c)">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button class="btn-icon btn-danger" title="Excluir" (click)="deleteCostCenter(c)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Empty State Centros de Custo -->
+    <div class="empty-state" *ngIf="!isLoadingCostCenters && filteredCostCenters.length === 0">
+      <i class="bi bi-pie-chart"></i>
+      <p>Nenhum centro de custo encontrado.</p>
+      <button class="btn-primary" (click)="openCostCenterModal()">Criar Primeiro Centro de Custo</button>
+    </div>
+  </div>
+
+  <!-- TAB 5: NOTIFICAÇÕES -->
+  <div class="card" *ngIf="activeTab === 'notifications'">
+    <div class="card-body">
+      <div class="form-row">
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="settings.emailAlerts" />
+          <span>Alertas de stock por Email</span>
+        </label>
+      </div>
+      <div class="form-row">
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="settings.lowStockAlerts" />
+          <span>Notificações quando o stock atingir o nível mínimo</span>
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL FILIAL ==================== -->
+<div class="modal-overlay" *ngIf="showBranchModal" (click)="closeBranchModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ isEditingBranch ? 'Editar' : 'Nova' }} Filial (Branch)</h3>
+      <button class="modal-close" (click)="closeBranchModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label>Nome da Filial *</label>
+          <input type="text" class="form-input" [(ngModel)]="currentBranch.branchName"
+            placeholder="Ex: Filial Sede Luanda, Filial Benguela" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Telefone</label>
+          <input type="text" class="form-input" [(ngModel)]="currentBranch.phone" placeholder="+244 9..." />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" class="form-input" [(ngModel)]="currentBranch.email" placeholder="filial@empresa.com" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label>Endereço / Localização</label>
+          <input type="text" class="form-input" [(ngModel)]="currentBranch.address" placeholder="Rua, Zona, Cidade" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Número Fiscal (taxNumber)</label>
+          <input type="text" class="form-input" [(ngModel)]="currentBranch.taxNumber" placeholder="Ex: 876" />
+        </div>
+        <div class="form-group">
+          <label>Número NISA (nisaNumber)</label>
+          <input type="text" class="form-input" [(ngModel)]="currentBranch.nisaNumber" placeholder="Ex: 89" />
+        </div>
+      </div>
+      <div class="form-row mt-3">
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="currentBranch.isHeadquarter" />
+          <span>É Sede / Matriz Principal (Headquarter)</span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeBranchModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveBranch()">Salvar Filial</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL TAXA / IMPOSTO ==================== -->
+<div class="modal-overlay" *ngIf="showTaxModal" (click)="closeTaxModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ isEditingTax ? 'Editar' : 'Nova' }} Taxa / Imposto</h3>
+      <button class="modal-close" (click)="closeTaxModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label>Nome do Imposto / Taxa *</label>
+          <input type="text" class="form-input" [(ngModel)]="currentTax.taxName"
+            placeholder="Ex: IVA 14%, Retenção na Fonte" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Tipo de Imposto *</label>
+          <select class="form-input" [(ngModel)]="currentTax.taxType">
+            <option value="percentage">Percentagem</option>
+            <option value="fixed">Fixo</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Taxa (%) *</label>
+          <input type="number" class="form-input" [(ngModel)]="currentTax.rate" min="0" step="0.5" />
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="currentTax.isCompound" />
+          <span>Imposto Composto (incide sobre outros impostos)</span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeTaxModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveTax()">Salvar Taxa</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL CENTRO DE CUSTO ==================== -->
+<div class="modal-overlay" *ngIf="showCostCenterModal" (click)="closeCostCenterModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ isEditingCostCenter ? 'Editar' : 'Novo' }} Centro de Custo</h3>
+      <button class="modal-close" (click)="closeCostCenterModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label>Código do Centro de Custo *</label>
+          <input type="text" class="form-input" [(ngModel)]="currentCostCenter.code"
+            placeholder="Ex: CC-001, CC-LOGISTICA" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label>Descrição *</label>
+          <input type="text" class="form-input" [(ngModel)]="currentCostCenter.description"
+            placeholder="Ex: Setor de Operações e Armazenagem" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeCostCenterModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveCostCenter()">Salvar Centro de Custo</button>
+    </div>
+  </div>
+</div>

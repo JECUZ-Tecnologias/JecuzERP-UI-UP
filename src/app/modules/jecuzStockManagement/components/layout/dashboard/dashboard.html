@@ -1,0 +1,193 @@
+<div class="dash">
+  <!-- Header -->
+  <div class="dash-top">
+    <div>
+      <h1>Bem-vindo, {{ userName }}</h1>
+      <p>Visão geral do sistema de Stock Manager • {{ todayFormatted }}</p>
+    </div>
+    <div class="dash-date">
+      <i class="bi bi-calendar3"></i> <span>{{ todayFormatted }}</span>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="dash-kpis">
+    <div class="kpi" [routerLink]="['/stk/warehouses']" style="cursor: pointer;">
+      <div class="kpi-icon c-blue"><i class="bi bi-building"></i></div>
+      <div>
+        <b>{{ totalWarehouses }}</b>
+        <span>Armazéns Cadastrados</span>
+        <small class="up">{{ activeWarehouses }} ativos</small>
+      </div>
+    </div>
+    <div class="kpi" [routerLink]="['/stk/products']" style="cursor: pointer;">
+      <div class="kpi-icon c-green"><i class="bi bi-box-seam"></i></div>
+      <div>
+        <b>{{ totalProducts }}</b>
+        <span>Produtos no Catálogo</span>
+        <small class="up">Sincronizado</small>
+      </div>
+    </div>
+    <div class="kpi" [routerLink]="['/stk/stock']" style="cursor: pointer;">
+      <div class="kpi-icon c-orange"><i class="bi bi-geo-alt"></i></div>
+      <div>
+        <b>{{ totalAllocations }}</b>
+        <span>Posições em Stock</span>
+        <small class="up">{{ totalStockUnits }} unidades</small>
+      </div>
+    </div>
+    <div class="kpi" [routerLink]="['/stk/stock']" style="cursor: pointer;">
+      <div class="kpi-icon c-pink"><i class="bi bi-boxes"></i></div>
+      <div>
+        <b>{{ totalStockUnits }}</b>
+        <span>Unidades Totais</span>
+        <small class="up">Armazenadas</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grid Principal -->
+  <div class="dash-main">
+    <!-- Coluna Esquerda -->
+    <div class="dash-left">
+      <!-- Gráfico -->
+      <div class="card">
+        <div class="card-head">
+          <h3>Movimentações Recentes</h3>
+          <span class="badge">Últimos dias</span>
+        </div>
+        <div class="card-body">
+          <canvas id="movementsChart" style="max-height:250px; width:100%"></canvas>
+        </div>
+      </div>
+
+      <!-- Tabela Produtos Recentes -->
+      <div class="card">
+        <div class="card-head">
+          <h3>Produtos no Sistema</h3>
+          <a [routerLink]="['/stk/products']">Ver Todos os Produtos →</a>
+        </div>
+        <div class="table-scroll">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Nome do Produto</th>
+                <th>Código de Barras</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let p of recentProducts">
+                <td><span class="code">{{ p.sku || 'N/A' }}</span></td>
+                <td><b>{{ p.productName }}</b></td>
+                <td><code>{{ p.barcode || '-' }}</code></td>
+                <td>
+                  <span class="tg" [class.tg-ok]="p.isActive" [class.tg-out]="!p.isActive">
+                    {{ p.isActive ? 'Ativo' : 'Inativo' }}
+                  </span>
+                </td>
+              </tr>
+              <tr *ngIf="recentProducts.length === 0">
+                <td colspan="4" class="text-center py-4 text-muted">
+                  Nenhum produto registado no sistema.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Coluna Direita -->
+    <div class="dash-right">
+      <!-- Acesso Rápido -->
+      <div class="card">
+        <div class="card-head">
+          <h3><i class="bi bi-lightning-charge"></i> Gestão do Módulo</h3>
+        </div>
+        <div class="card-body">
+          <div class="quick-links">
+            <a [routerLink]="['/stk/warehouses']" class="quick-item">
+              <i class="bi bi-building"></i>
+              <div>
+                <b>Armazéns & Bins</b>
+                <span>Gerenciar centros de estocagem</span>
+              </div>
+            </a>
+            <a [routerLink]="['/stk/products']" class="quick-item">
+              <i class="bi bi-box-seam"></i>
+              <div>
+                <b>Catálogo de Artigos</b>
+                <span>Produtos, categorias e marcas</span>
+              </div>
+            </a>
+            <a [routerLink]="['/stk/stock']" class="quick-item">
+              <i class="bi bi-pie-chart"></i>
+              <div>
+                <b>Posições de Stock</b>
+                <span>Alocação por bin e quantidade</span>
+              </div>
+            </a>
+            <a [routerLink]="['/stk/settings']" class="quick-item">
+              <i class="bi bi-diagram-3"></i>
+              <div>
+                <b>Filiais (Branches)</b>
+                <span>Configurar sedes e sucursais</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumo de Alocações Recentes -->
+      <div class="card">
+        <div class="card-head">
+          <h3>Posições de Stock Ativas</h3>
+          <a [routerLink]="['/stk/stock']">Ver Todas →</a>
+        </div>
+        <div class="card-body">
+          <div class="stock-item" *ngFor="let s of stockLocations.slice(0, 5)">
+            <div class="stock-info">
+              <b>{{ getProductName(s.productId) }}</b>
+              <span>Posição Alocada • {{ s.lotId ? 'Com Lote' : 'Sem lote' }}</span>
+            </div>
+            <div class="stock-qty">
+              <b>{{ s.quantity }} un</b>
+            </div>
+          </div>
+          <div *ngIf="stockLocations.length === 0" class="text-center text-muted py-3">
+            Nenhuma posição alocada.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Armazéns do Sistema -->
+  <div class="card">
+    <div class="card-head">
+      <h3>Armazéns do Sistema</h3>
+      <a [routerLink]="['/stk/warehouses']">Gerenciar Armazéns →</a>
+    </div>
+    <div class="card-body">
+      <div class="wh-grid" *ngIf="warehouses.length > 0">
+        <div class="wh-card" *ngFor="let w of warehouses">
+          <div class="wh-top">
+            <b>{{ w.warehouseName }}</b>
+            <span class="tg" [class.tg-ok]="w.isActive" [class.tg-pen]="!w.isActive">
+              {{ w.isActive ? 'Ativo' : 'Inativo' }}
+            </span>
+          </div>
+          <div class="wh-info">
+            <span><i class="bi bi-geo-alt"></i> Filial: <b>{{ getBranchName(w.branchId) }}</b></span>
+            <span>{{ w.isActive ? 'Em Operação' : 'Desativado' }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="empty-wh text-center text-muted py-4" *ngIf="warehouses.length === 0">
+        Nenhum armazém registado. Registe o primeiro em <a [routerLink]="['/stk/warehouses']">Armazéns</a>.
+      </div>
+    </div>
+  </div>
+</div>

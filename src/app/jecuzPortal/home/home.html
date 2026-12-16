@@ -65,17 +65,21 @@
         class="card-compact border-0 rounded-3 d-flex flex-column align-items-center cursor-pointer transition-hover"
         (click)="navigateToModule(mod)"
       >
+
         <div
           class="icon-box rounded-2 d-flex align-items-center justify-content-center mb-1"
           [ngClass]="mod.color"
         >
+
           <i class="bi bi-{{ mod.icon }}" style="font-size: 1rem"></i>
         </div>
+
         <span
           class="fw-medium text-dark text-center"
           style="font-size: 0.7rem; line-height: 1.1"
           >{{ mod.label }}</span
         >
+        
       </div>
     }
   </div>

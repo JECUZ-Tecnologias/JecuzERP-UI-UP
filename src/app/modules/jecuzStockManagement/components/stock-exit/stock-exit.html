@@ -1,0 +1,324 @@
+<div class="saida-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1>Saída de Stock (Expedição & Baixas)</h1>
+      <p>Registo de saídas de produtos por venda, requisição interna ou ajuste de inventário</p>
+    </div>
+    <button class="btn-primary" (click)="openModal()">
+      <i class="bi bi-plus-lg"></i> Nova Saída
+    </button>
+  </div>
+
+  <!-- KPI Row -->
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-icon c-blue"><i class="bi bi-arrow-up-circle"></i></div>
+      <div><b>{{ totalOutputs }}</b><span>Total de Saídas</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon c-green"><i class="bi bi-box-seam"></i></div>
+      <div><b>{{ totalUnitsDispatched }}</b><span>Unidades Expedidas</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon c-orange"><i class="bi bi-cart-check"></i></div>
+      <div><b>{{ salesOrderOutputs }}</b><span>Saídas por Venda</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon c-purple"><i class="bi bi-building-gear"></i></div>
+      <div><b>{{ internalAdjustOutputs }}</b><span>Consumo Interno / Ajustes</span></div>
+    </div>
+  </div>
+
+  <!-- Filters Bar -->
+  <div class="filters-bar">
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Buscar por ID, produto, armazém ou tipo..."
+        [(ngModel)]="searchTerm"
+        (input)="applyFilters()"
+      />
+    </div>
+    <select class="filter-select" [(ngModel)]="warehouseFilter" (change)="applyFilters()">
+      <option value="all">Todos os Armazéns</option>
+      <option *ngFor="let w of warehouses" [ngValue]="w.id">{{ w.warehouseName }}</option>
+    </select>
+    <select class="filter-select" [(ngModel)]="referenceFilter" (change)="applyFilters()">
+      <option value="all">Todos os Motivos</option>
+      <option value="SALE">Saída por Venda</option>
+      <option value="SERVICE">Serviço / Consumo</option>
+      <option value="RETURN">Devolução</option>
+      <option value="TRANSFER">Transferência</option>
+      <option value="ADJUSTMENT">Ajuste de Inventário</option>
+      <option value="PURCHASE_ORDER">Ordem de Compra</option>
+    </select>
+    <button class="btn-clear" (click)="resetFilters()">
+      <i class="bi bi-arrow-clockwise"></i> Limpar Filtros
+    </button>
+  </div>
+
+  <!-- Tabela Principal -->
+  <div class="card" *ngIf="filteredOutputs.length > 0">
+    <div class="table-scroll">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>Nº Saída</th>
+            <th>Produto</th>
+            <th>Armazém de Origem</th>
+            <th>Lote</th>
+            <th>Qtd Expedida</th>
+            <th>Motivo / Origem</th>
+            <th>Data</th>
+            <th class="text-right">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let s of filteredOutputs">
+            <td><span class="code font-bold">SAI-#{{ s.id }}</span></td>
+            <td><b>{{ getProductName(s.productId) }}</b></td>
+            <td>{{ getWarehouseName(s.warehouseId) }}</td>
+            <td>
+              <span class="tg tg-neutral">{{ getLotNumber(s.lotId) }}</span>
+            </td>
+            <td>
+              <b style="color: #dc2626">-{{ s.quantityChange < 0 ? -s.quantityChange : s.quantityChange }} un</b>
+            </td>
+            <td>
+              <span
+                class="tg"
+                [ngClass]="{
+                  'tg-ok': s.referenceType === 'SALE',
+                  'tg-in': s.referenceType === 'SERVICE' || s.referenceType === 'TRANSFER',
+                  'tg-warn': s.referenceType === 'ADJUSTMENT' || s.referenceType === 'RETURN'
+                }"
+              >
+                {{ translateReferenceType(s.referenceType) }}
+              </span>
+            </td>
+            <td>{{ formatDate(s.transactionDate) }}</td>
+            <td class="text-right">
+              <div class="actions">
+                <button class="btn-icon" title="Editar / Ver Detalhes" (click)="openModal(s)">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn-icon btn-danger" title="Excluir" (click)="deleteOutput(s)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="filteredOutputs.length === 0">
+    <i class="bi bi-box-arrow-up"></i>
+    <h3>Nenhuma saída de mercadoria encontrada</h3>
+    <p>Registe saídas de stock por expedição de vendas, requisições internas ou baixas de inventário.</p>
+    <button class="btn-primary" (click)="openModal()">
+      <i class="bi bi-plus-lg"></i> Registar Primeira Saída
+    </button>
+  </div>
+</div>
+
+<!-- ==================== MODAL DE SAÍDA DE STOCK ==================== -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        <i class="bi bi-arrow-up-circle"></i>
+        {{ isEditing ? 'Editar Saída de Mercadoria' : 'Nova Saída de Mercadoria' }}
+      </h3>
+      <button class="modal-close" (click)="closeModal()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <h4 class="form-section-title">
+        <i class="bi bi-info-circle"></i> Dados Gerais da Saída
+      </h4>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nº Documento / Referência *</label>
+          <input
+            type="text"
+            class="form-input"
+            [(ngModel)]="current.exitNumber"
+            placeholder="Ex: SAI-2026-0001"
+          />
+        </div>
+        <div class="form-group">
+          <label>Armazém de Origem *</label>
+          <select class="form-input" [(ngModel)]="current.warehouseId">
+            <option *ngFor="let w of warehouses" [ngValue]="w.id">{{ w.warehouseName }}</option>
+            <option *ngIf="warehouses.length === 0" [ngValue]="1">Armazém Principal #1</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Data da Saída *</label>
+          <input type="date" class="form-input" [(ngModel)]="current.exitDate" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Motivo / Tipo de Referência *</label>
+          <select class="form-input" [(ngModel)]="current.referenceType">
+            <option value="SALE">Saída por Venda</option>
+            <option value="SERVICE">Serviço / Consumo</option>
+            <option value="RETURN">Devolução</option>
+            <option value="TRANSFER">Transferência</option>
+            <option value="ADJUSTMENT">Ajuste de Inventário</option>
+            <option value="PURCHASE_ORDER">Ordem de Compra</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Centro de Custo / Ref. Documento</label>
+          <select class="form-input" [(ngModel)]="current.referenceId">
+            <option [ngValue]="1">Referência Padrão #1</option>
+            <option *ngFor="let cc of costCenters" [ngValue]="cc.id">
+              {{ cc.code }} - {{ cc.description }}
+            </option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Responsável / Operador (ID)</label>
+          <input type="number" class="form-input" [(ngModel)]="current.createdBy" min="1" />
+        </div>
+      </div>
+
+      <!-- Consulta de Disponibilidade de Crédito (Customer Credit Account) quando Saída por Venda -->
+      <div class="form-row" *ngIf="current.referenceType === 'SALE'">
+        <div class="form-group full-width">
+          <label><i class="bi bi-credit-card"></i> Consultar Conta de Crédito do Cliente (Opcional - Venda a Crédito)</label>
+          <select class="form-input" [(ngModel)]="selectedCreditAccountId">
+            <option [ngValue]="null">Venda a Pronto / Sem verificação de Conta de Crédito</option>
+            <option *ngFor="let acc of creditAccounts" [ngValue]="acc.id">
+              Cliente #{{ acc.customerId }} — Limite: {{ formatCurrency(acc.creditLimit) }} | Disponível: {{ formatCurrency(getAvailableCredit(acc)) }} ({{ acc.isActive ? 'Ativa' : 'Bloqueada' }})
+            </option>
+          </select>
+          <div
+            *ngIf="getSelectedCreditAccount() as creditAcc"
+            style="margin-top: 8px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-surface-alt); font-size: 0.82rem; display: flex; flex-wrap: wrap; gap: 16px; align-items: center;"
+          >
+            <span><b>Limite:</b> {{ formatCurrency(creditAcc.creditLimit) }}</span>
+            <span><b>Utilizado:</b> {{ formatCurrency(creditAcc.currentBalance) }}</span>
+            <span>
+              <b>Disponível:</b>
+              <strong [style.color]="getAvailableCredit(creditAcc) >= calculateTotal() ? '#16a34a' : '#dc2626'">
+                {{ formatCurrency(getAvailableCredit(creditAcc)) }}
+              </strong>
+            </span>
+            <span><b>Prazo:</b> {{ creditAcc.paymentDueDays }} dias</span>
+            <span class="tg" [ngClass]="creditAcc.isActive ? 'tg-ok' : 'tg-err'">
+              {{ creditAcc.isActive ? 'Conta Ativa' : 'Bloqueada: ' + (creditAcc.blockedReason || 'Inadimplência') }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Secção de Produtos para Saída -->
+      <div class="items-section-header">
+        <h4><i class="bi bi-box-seam"></i> Produtos para Saída ({{ currentItems.length }})</h4>
+        <button
+          type="button"
+          class="btn-add-item"
+          *ngIf="!isEditing"
+          (click)="addItem()"
+        >
+          <i class="bi bi-plus-lg"></i> Adicionar Produto
+        </button>
+      </div>
+
+      <div class="modal-items-box">
+        <table class="modal-tbl" *ngIf="currentItems.length > 0">
+          <thead>
+            <tr>
+              <th>Produto *</th>
+              <th>Lote (Opcional)</th>
+              <th style="width: 110px">Qtd *</th>
+              <th style="width: 140px">Valor Unit. (Kz)</th>
+              <th style="width: 130px">Subtotal</th>
+              <th style="width: 48px" class="text-right" *ngIf="!isEditing"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of currentItems; let idx = index">
+              <td>
+                <select class="form-input" [(ngModel)]="item.productId">
+                  <option *ngFor="let p of products" [ngValue]="p.id">
+                    {{ p.productName }} ({{ p.sku }})
+                  </option>
+                </select>
+              </td>
+              <td>
+                <select class="form-input" [(ngModel)]="item.lotId">
+                  <option [ngValue]="null">Sem lote</option>
+                  <option *ngFor="let l of lots" [ngValue]="l.id">{{ l.lotNumber }}</option>
+                </select>
+              </td>
+              <td>
+                <input
+                  type="number"
+                  class="form-input"
+                  [(ngModel)]="item.quantity"
+                  min="1"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  class="form-input"
+                  [(ngModel)]="item.unitPrice"
+                  min="0"
+                />
+              </td>
+              <td>
+                <b>{{ formatCurrency(item.quantity * item.unitPrice) }}</b>
+              </td>
+              <td class="text-right" *ngIf="!isEditing">
+                <button
+                  type="button"
+                  class="btn-icon btn-danger"
+                  title="Remover produto"
+                  (click)="removeItem(idx)"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="modal-items-empty" *ngIf="currentItems.length === 0">
+          Nenhum produto adicionado a esta saída. Clique em <b>+ Adicionar Produto</b> acima.
+        </div>
+      </div>
+
+      <!-- Resumo de Totais -->
+      <div class="modal-totals-bar">
+        <div class="totals-meta">
+          Total de Itens: <b>{{ currentItems.length }}</b> | Unidades a Expedir: <b>{{ calculateTotalQuantity() }}</b>
+        </div>
+        <div class="totals-grand">
+          <span>Valor Total Estimado:</span>
+          <b>{{ formatCurrency(calculateTotal()) }}</b>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeModal()">Cancelar</button>
+      <button class="btn-primary" (click)="save()" [disabled]="isLoading">
+        <i class="bi bi-check-lg"></i>
+        {{ isLoading ? 'Gravando...' : isEditing ? 'Atualizar Saída' : 'Registar Saída de Stock' }}
+      </button>
+    </div>
+  </div>
+</div>

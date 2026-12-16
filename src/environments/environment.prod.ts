@@ -1,6 +1,7 @@
 export const environment = {
    production: false,
    hcmApiUrl: '/jerphcm/api',
+   stkmApiUrl: '/stkm/api',
    jaipApiUrl: '/jaip/api',
 
    auth: {

@@ -1,0 +1,8 @@
+﻿.legal-page { padding: 24px; max-width: 800px; margin: 0 auto; width: 100%; }
+.page-header { margin-bottom: 32px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+.page-header h1 { font-size: 1.8rem; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
+.page-header p { font-size: 0.85rem; color: var(--text-muted); }
+.legal-content h3 { font-size: 1.05rem; font-weight: 600; color: var(--text-primary); margin: 24px 0 8px; }
+.legal-content p { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.7; margin-bottom: 12px; }
+.legal-content strong { color: var(--text-primary); }
+@media (max-width: 600px) { .legal-page { padding: 16px; } .page-header h1 { font-size: 1.4rem; } }

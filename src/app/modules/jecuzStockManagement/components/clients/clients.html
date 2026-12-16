@@ -1,0 +1,655 @@
+<div class="clientes-page">
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div>
+      <h1>{{ 'clients.title' | translate }}</h1>
+      <p>{{ 'clients.subtitle' | translate }}</p>
+    </div>
+    <div>
+      <button *ngIf="activeTab === 'suppliers'" class="btn-primary" (click)="openSupplierModal()">
+        <i class="bi bi-plus-lg"></i> {{ 'clients.new_supplier' | translate }}
+      </button>
+      <button *ngIf="activeTab === 'clients'" class="btn-primary" (click)="openClientModal()">
+        <i class="bi bi-plus-lg"></i> {{ 'clients.new_client' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <!-- SECTION TABS -->
+  <div class="tabs">
+    <button class="tab" [class.active]="activeTab === 'suppliers'" (click)="activeTab = 'suppliers'">
+      <i class="bi bi-truck me-1"></i> {{ 'clients.suppliers' | translate }} ({{ totalSuppliers }})
+    </button>
+    <button class="tab" [class.active]="activeTab === 'clients'" (click)="activeTab = 'clients'">
+      <i class="bi bi-people me-1"></i> {{ 'clients.clients' | translate }} ({{ totalClients }})
+    </button>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- TAB: FORNECEDORES (CONSUMINDO BACKEND api/supplier)                       -->
+  <!-- ========================================================================= -->
+  <div *ngIf="activeTab === 'suppliers'">
+    <!-- KPIS -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon c-blue"><i class="bi bi-truck"></i></div>
+        <div>
+          <b>{{ totalSuppliers }}</b>
+          <span>Total Fornecedores</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-green"><i class="bi bi-check-circle"></i></div>
+        <div>
+          <b>{{ activeSuppliers }}</b>
+          <span>Fornecedores Ativos</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-purple"><i class="bi bi-patch-check"></i></div>
+        <div>
+          <b>{{ homologatedSuppliers }}</b>
+          <span>Homologados</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-orange"><i class="bi bi-speedometer2"></i></div>
+        <div>
+          <b>{{ avgIqfScore }}</b>
+          <span>IQF Médio (0-100)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILTERS BAR -->
+    <div class="filters-bar">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Buscar por nome, NIF, e-mail, telefone..." class="search-input"
+          [(ngModel)]="supplierSearchTerm" (input)="applySupplierFilters()" />
+      </div>
+
+      <select class="filter-select" [(ngModel)]="supplierStatusFilter" (change)="applySupplierFilters()">
+        <option value="all">Todos os Status</option>
+        <option value="active">Apenas Ativos</option>
+        <option value="inactive">Apenas Inativos</option>
+      </select>
+
+      <select class="filter-select" [(ngModel)]="supplierHomologatedFilter" (change)="applySupplierFilters()">
+        <option value="all">Todas Homologações</option>
+        <option value="homologated">Homologados</option>
+        <option value="pending">Não Homologados</option>
+      </select>
+
+      <button class="btn-clear" (click)="resetSupplierFilters()">
+        <i class="bi bi-arrow-counterclockwise"></i> Limpar
+      </button>
+    </div>
+
+    <!-- SUPPLIERS TABLE -->
+    <div class="card">
+      <div class="table-scroll">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Fornecedor</th>
+              <th>NIF / Documento</th>
+              <th>Contacto / Telefone</th>
+              <th>Prazo Pagamento</th>
+              <th>Score IQF</th>
+              <th>Homologação</th>
+              <th>Status</th>
+              <th class="text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let s of filteredSuppliers">
+              <td>
+                <div class="name-col">
+                  <b>{{ s.supplierName }}</b>
+                  <span class="subtext" *ngIf="s.email">{{ s.email }}</span>
+                  <span class="subtext" *ngIf="s.address"><i class="bi bi-geo-alt"></i> {{ s.address }}</span>
+                </div>
+              </td>
+              <td>
+                <span class="code">{{ s.taxNumber || '-' }}</span>
+              </td>
+              <td>
+                <div><b>{{ s.contact || '-' }}</b></div>
+                <span class="subtext" *ngIf="s.phone">{{ s.phone }}</span>
+              </td>
+              <td>
+                <span class="badge-neutral">
+                  <i class="bi bi-calendar-check"></i> {{ s.paymentTermDays ? s.paymentTermDays + ' dias' : 'À vista' }}
+                </span>
+              </td>
+              <td>
+                <span class="tg-score" [class.score-high]="(s.iqfScore || 0) >= 80"
+                  [class.score-mid]="(s.iqfScore || 0) >= 50 && (s.iqfScore || 0) < 80"
+                  [class.score-low]="(s.iqfScore || 0) < 50 && (s.iqfScore || 0) > 0">
+                  <i class="bi bi-star-fill" *ngIf="(s.iqfScore || 0) > 0"></i>
+                  {{ s.iqfScore !== undefined && s.iqfScore !== null ? s.iqfScore : '-' }}
+                </span>
+              </td>
+              <td>
+                <span *ngIf="s.isHomologated" class="tg tg-ok" title="Homologado em {{ s.homologationDate }}">
+                  <i class="bi bi-patch-check-fill"></i> Homologado
+                </span>
+                <span *ngIf="!s.isHomologated" class="tg tg-pending">
+                  <i class="bi bi-hourglass-split"></i> Pendente
+                </span>
+              </td>
+              <td>
+                <button class="tg tg-btn" [class.tg-ok]="s.isActive" [class.tg-out]="!s.isActive"
+                  (click)="toggleSupplierStatus(s, $event)" title="Clique para alternar status">
+                  {{ s.isActive ? 'Ativo' : 'Inativo' }}
+                </button>
+              </td>
+              <td class="text-right">
+                <div class="actions">
+                  <button class="btn-icon" (click)="openRatingModal(s)" title="Avaliações / Ratings">
+                    <i class="bi bi-star"></i>
+                  </button>
+                  <button class="btn-icon" (click)="openDocumentModal(s)" title="Documentos e Certidões">
+                    <i class="bi bi-file-earmark-text"></i>
+                  </button>
+                  <button class="btn-icon" (click)="openSupplierModal(s)" title="Editar">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button class="btn-icon btn-danger" (click)="deleteSupplier(s)" title="Excluir">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <tr *ngIf="filteredSuppliers.length === 0">
+              <td colspan="8" class="text-center py-5 text-muted">
+                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                Nenhum fornecedor encontrado.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- PAGINATION -->
+      <div class="pagination-bar" *ngIf="supplierTotalPages > 1">
+        <span>
+          Página {{ supplierCurrentPage + 1 }} de {{ supplierTotalPages }} (Total: {{ supplierTotalElements }}
+          fornecedores)
+        </span>
+        <div class="pagination-actions">
+          <button class="btn-page" [disabled]="supplierCurrentPage === 0" (click)="onSupplierPageChange(-1)">
+            <i class="bi bi-chevron-left"></i> Anterior
+          </button>
+          <button class="btn-page" [disabled]="supplierCurrentPage >= supplierTotalPages - 1"
+            (click)="onSupplierPageChange(1)">
+            Próxima <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- TAB: CLIENTES (MOCK LOCAL / PREPARADO PARA CLIENT API)                    -->
+  <!-- ========================================================================= -->
+  <div *ngIf="activeTab === 'clients'">
+    <!-- KPIS -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon c-blue"><i class="bi bi-people"></i></div>
+        <div>
+          <b>{{ totalClients }}</b>
+          <span>Total Clientes</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-green"><i class="bi bi-check-circle"></i></div>
+        <div>
+          <b>{{ activeClients }}</b>
+          <span>Clientes Ativos</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILTERS BAR -->
+    <div class="filters-bar">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Buscar por nome, documento..." class="search-input"
+          [(ngModel)]="clientSearchTerm" (input)="applyClientFilters()" />
+      </div>
+    </div>
+
+    <!-- CLIENTS TABLE -->
+    <div class="card">
+      <div class="table-scroll">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Nome / Empresa</th>
+              <th>Documento</th>
+              <th>Email</th>
+              <th>Telefone</th>
+              <th>Cidade</th>
+              <th>Status</th>
+              <th class="text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of filteredClients">
+              <td><b>{{ c.name }}</b></td>
+              <td><span class="code">{{ c.document }}</span></td>
+              <td>{{ c.email }}</td>
+              <td>{{ c.phone }}</td>
+              <td>{{ c.city }}</td>
+              <td>
+                <span class="tg" [class.tg-ok]="c.status === 'active'" [class.tg-out]="c.status === 'inactive'">
+                  {{ c.status === 'active' ? 'Ativo' : 'Inativo' }}
+                </span>
+              </td>
+              <td class="text-right">
+                <div class="actions">
+                  <button class="btn-icon" (click)="openCreditModal(c)" title="Conta de Crédito">
+                    <i class="bi bi-credit-card"></i>
+                  </button>
+                  <button class="btn-icon" (click)="openClientModal(c)"><i class="bi bi-pencil"></i></button>
+                  <button class="btn-icon btn-danger" (click)="deleteClient(c)"><i class="bi bi-trash"></i></button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="filteredClients.length === 0">
+              <td colspan="7" class="text-center py-4 text-muted">Nenhum cliente encontrado.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL: FORNECEDOR (api/supplier)                                          -->
+<!-- ========================================================================= -->
+<div class="modal-overlay" *ngIf="showSupplierModal" (click)="closeSupplierModal()">
+  <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        <i class="bi bi-truck me-2"></i>
+        {{ isEditingSupplier ? 'Editar Fornecedor' : 'Novo Fornecedor' }}
+      </h3>
+      <button class="modal-close" (click)="closeSupplierModal()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Section: Dados Gerais -->
+      <h4 class="form-section-title"><i class="bi bi-info-circle"></i> Identificação & Contato</h4>
+      <div class="form-row">
+        <div class="form-group flex-2">
+          <label>Nome do Fornecedor / Razão Social *</label>
+          <input type="text" class="form-input" [(ngModel)]="currentSupplier.supplierName"
+            placeholder="Ex: Dell Technologies Angola Lda" />
+        </div>
+        <div class="form-group">
+          <label>NIF / Número Fiscal</label>
+          <input type="text" class="form-input" [(ngModel)]="currentSupplier.taxNumber" placeholder="Ex: 5001234567" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Pessoa de Contacto</label>
+          <input type="text" class="form-input" [(ngModel)]="currentSupplier.contact"
+            placeholder="Ex: João Silva (Gerente Comercial)" />
+        </div>
+        <div class="form-group">
+          <label>Telefone</label>
+          <input type="text" class="form-input" [(ngModel)]="currentSupplier.phone"
+            placeholder="Ex: +244 923 000 111" />
+        </div>
+        <div class="form-group">
+          <label>E-mail</label>
+          <input type="email" class="form-input" [(ngModel)]="currentSupplier.email"
+            placeholder="Ex: vendas@fornecedor.ao" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label>Endereço / Localização</label>
+          <input type="text" class="form-input" [(ngModel)]="currentSupplier.address"
+            placeholder="Ex: Zona Industrial de Viana, Luanda" />
+        </div>
+      </div>
+
+      <!-- Section: Qualificação & Comercial -->
+      <h4 class="form-section-title mt-4"><i class="bi bi-patch-check"></i> Qualificação & Condições Comerciais</h4>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Prazo de Pagamento (dias)</label>
+          <input type="number" class="form-input" [(ngModel)]="currentSupplier.paymentTermDays" placeholder="Ex: 30" />
+        </div>
+        <div class="form-group">
+          <label>Score IQF (0-100)</label>
+          <input type="number" class="form-input" [(ngModel)]="currentSupplier.iqfScore" placeholder="Ex: 95" min="0"
+            max="100" />
+        </div>
+        <div class="form-group">
+          <label>Data de Homologação</label>
+          <input type="date" class="form-input" [(ngModel)]="currentSupplier.homologationDate" />
+        </div>
+        <div class="form-group">
+          <label>Último Cálculo IQF</label>
+          <input type="date" class="form-input" [(ngModel)]="currentSupplier.iqfLastCalculation" />
+        </div>
+      </div>
+
+      <div class="form-row align-center">
+        <div class="form-group-checkbox">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="currentSupplier.isHomologated" />
+            <span>Fornecedor Homologado (Qualificado)</span>
+          </label>
+        </div>
+        <div class="form-group-checkbox">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="currentSupplier.isActive" />
+            <span>Fornecedor Ativo no Sistema</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Section: Dados Bancários -->
+      <h4 class="form-section-title mt-4"><i class="bi bi-bank"></i> Dados Bancários</h4>
+      <div class="form-row">
+        <div class="form-group flex-2">
+          <label>IBAN</label>
+          <input type="text" class="form-input" [(ngModel)]="currentSupplier.bankIban"
+            placeholder="Ex: AO06 0000 0000 0000 0000 0" />
+        </div>
+        <div class="form-group">
+          <label>SWIFT / BIC</label>
+          <input type="text" class="form-input" [(ngModel)]="currentSupplier.bankSwift" placeholder="Ex: BFAAAO22" />
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeSupplierModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveSupplier()" [disabled]="isLoading">
+        <i class="bi bi-check-lg"></i> {{ isEditingSupplier ? 'Atualizar Fornecedor' : 'Salvar Fornecedor' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL: CLIENTE                                                            -->
+<!-- ========================================================================= -->
+<div class="modal-overlay" *ngIf="showClientModal" (click)="closeClientModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ isEditingClient ? 'Editar Cliente' : 'Novo Cliente' }}</h3>
+      <button class="modal-close" (click)="closeClientModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nome / Empresa *</label>
+          <input type="text" class="form-input" [(ngModel)]="currentClient.name" placeholder="Ex: Empresa ABC" />
+        </div>
+        <div class="form-group">
+          <label>Documento / NIF</label>
+          <input type="text" class="form-input" [(ngModel)]="currentClient.document" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" class="form-input" [(ngModel)]="currentClient.email" />
+        </div>
+        <div class="form-group">
+          <label>Telefone</label>
+          <input type="text" class="form-input" [(ngModel)]="currentClient.phone" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Cidade</label>
+          <input type="text" class="form-input" [(ngModel)]="currentClient.city" />
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select class="form-input" [(ngModel)]="currentClient.status">
+            <option value="active">Ativo</option>
+            <option value="inactive">Inativo</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeClientModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveClient()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL: AVALIAÇÃO DE FORNECEDOR (Supplier Rating)                          -->
+<!-- ========================================================================= -->
+<div class="modal-overlay" *ngIf="showRatingModal" (click)="closeRatingModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Avaliar Fornecedor: {{ selectedSupplierForRating?.supplierName }}</h3>
+      <button class="modal-close" (click)="closeRatingModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group mb-3">
+        <label>Data da Avaliação</label>
+        <input type="date" class="form-input" [(ngModel)]="currentRating.evaluationDate" />
+      </div>
+
+      <div class="form-row mb-3" style="display:grid; grid-template-columns: 1fr 1fr; gap:12px">
+        <div class="form-group">
+          <label>Pontualidade de Entrega (1 a 10)</label>
+          <input type="number" class="form-input" [(ngModel)]="currentRating.deliveryPunctualityScore" min="1" max="10" />
+        </div>
+        <div class="form-group">
+          <label>Precisão de Quantidade (1 a 10)</label>
+          <input type="number" class="form-input" [(ngModel)]="currentRating.quantityAccuracyScore" min="1" max="10" />
+        </div>
+        <div class="form-group">
+          <label>Qualidade do Produto (1 a 10)</label>
+          <input type="number" class="form-input" [(ngModel)]="currentRating.productQualityScore" min="1" max="10" />
+        </div>
+        <div class="form-group">
+          <label>Documentação / Faturas (1 a 10)</label>
+          <input type="number" class="form-input" [(ngModel)]="currentRating.documentationScore" min="1" max="10" />
+        </div>
+      </div>
+
+      <div class="form-row mb-3" style="display:grid; grid-template-columns: 1fr 1fr; gap:12px">
+        <div class="form-group">
+          <label>Resposta a Reclamações (1 a 10)</label>
+          <input type="number" class="form-input" [(ngModel)]="currentRating.complaintResponseScore" min="1" max="10" />
+        </div>
+        <div class="form-group">
+          <label>Avaliado por (ID Utilizador)</label>
+          <input type="number" class="form-input" [(ngModel)]="currentRating.evaluatedBy" min="1" />
+        </div>
+      </div>
+
+      <div class="form-group mb-3">
+        <label>Notas e Observações</label>
+        <textarea class="form-input" [(ngModel)]="currentRating.notes" rows="2" placeholder="Observações sobre a avaliação..."></textarea>
+      </div>
+
+      <h4 *ngIf="supplierRatings.length > 0" class="mt-4 mb-2">Histórico de Avaliações</h4>
+      <div *ngIf="supplierRatings.length > 0" class="table-scroll">
+        <table class="tbl">
+          <thead>
+            <tr><th>Data</th><th>Qualidade</th><th>Pontualidade</th><th>Notas</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of supplierRatings">
+              <td>{{ r.evaluationDate }}</td>
+              <td><b>{{ r.productQualityScore }}/10</b></td>
+              <td><b>{{ r.deliveryPunctualityScore }}/10</b></td>
+              <td>{{ r.notes || '-' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeRatingModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveRating()">Salvar Avaliação</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL: DOCUMENTOS DO FORNECEDOR (Supplier Document)                       -->
+<!-- ========================================================================= -->
+<div class="modal-overlay" *ngIf="showDocumentModal" (click)="closeDocumentModal()">
+  <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Documentos de: {{ selectedSupplierForDoc?.supplierName }}</h3>
+      <button class="modal-close" (click)="closeDocumentModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <h4>Novo Documento</h4>
+      <div class="form-row mb-3" style="display:grid; grid-template-columns: 1fr 1fr; gap:12px">
+        <div class="form-group">
+          <label>Tipo de Documento *</label>
+          <select class="form-input" [(ngModel)]="currentDoc.documentType">
+            <option value="CERTIDAO_COMERCIAL">Certidão Comercial</option>
+            <option value="ALVARA">Alvará Comercial</option>
+            <option value="CERTIDAO_FISCAL">Certidão de Quitação Fiscal</option>
+            <option value="CONTRATO">Contrato de Fornecimento</option>
+            <option value="OUTRO">Outro Documento</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Número do Documento *</label>
+          <input type="text" class="form-input" [(ngModel)]="currentDoc.documentNumber" placeholder="Ex: DOC-2026-99" />
+        </div>
+      </div>
+
+      <div class="form-row mb-3" style="display:grid; grid-template-columns: 2fr 1fr; gap:12px">
+        <div class="form-group">
+          <label>URL do Arquivo / Documento *</label>
+          <input type="text" class="form-input" [(ngModel)]="currentDoc.documentUrl" placeholder="https://..." />
+        </div>
+        <div class="form-group">
+          <label>Data de Validade</label>
+          <input type="date" class="form-input" [(ngModel)]="currentDoc.expiryDate" />
+        </div>
+      </div>
+
+      <div class="form-row mb-3" style="display:grid; grid-template-columns: 2fr 1fr; gap:12px">
+        <div class="form-group">
+          <label>Observações / Notas do Documento</label>
+          <input type="text" class="form-input" [(ngModel)]="currentDoc.notes" placeholder="Ex: Documento autenticado em cartório..." />
+        </div>
+        <div class="form-group">
+          <label>Enviado por (ID Utilizador)</label>
+          <input type="number" class="form-input" [(ngModel)]="currentDoc.uploadedBy" min="1" />
+        </div>
+      </div>
+
+      <div class="form-group mb-3">
+        <label class="check-item">
+          <input type="checkbox" [(ngModel)]="currentDoc.isValid" />
+          <span>Documento Válido / Homologado</span>
+        </label>
+      </div>
+
+      <button class="btn-primary mb-4" (click)="saveDocument()">
+        <i class="bi bi-upload"></i> Salvar Documento
+      </button>
+
+      <h4 class="mt-4 mb-2">Documentos Cadastrados</h4>
+      <div class="table-scroll">
+        <table class="tbl">
+          <thead>
+            <tr><th>Tipo</th><th>Número</th><th>Validade</th><th>Status</th><th>Link</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let d of supplierDocuments">
+              <td><b>{{ d.documentType }}</b></td>
+              <td><span class="code">{{ d.documentNumber }}</span></td>
+              <td>{{ d.expiryDate || '-' }}</td>
+              <td><span class="tg" [ngClass]="d.isValid ? 'tg-ok' : 'tg-err'">{{ d.isValid ? 'Válido' : 'Inválido' }}</span></td>
+              <td><a [href]="d.documentUrl" target="_blank" class="code"><i class="bi bi-link-45deg"></i> Abrir</a></td>
+            </tr>
+            <tr *ngIf="supplierDocuments.length === 0">
+              <td colspan="5" class="text-center text-muted py-3">Nenhum documento arquivado.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeDocumentModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- MODAL: CONTA DE CRÉDITO DE CLIENTE (Customer Credit Account)              -->
+<!-- ========================================================================= -->
+<div class="modal-overlay" *ngIf="showCreditModal" (click)="closeCreditModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Conta de Crédito: {{ selectedClientForCredit?.name }}</h3>
+      <button class="modal-close" (click)="closeCreditModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row mb-3" style="display:grid; grid-template-columns: 1fr 1fr; gap:12px">
+        <div class="form-group">
+          <label>Limite de Crédito (Kz) *</label>
+          <input type="number" class="form-input" [(ngModel)]="currentCredit.creditLimit" />
+        </div>
+        <div class="form-group">
+          <label>Saldo Devedor Atual (Kz)</label>
+          <input type="number" class="form-input" [(ngModel)]="currentCredit.currentBalance" />
+        </div>
+      </div>
+
+      <div class="form-row mb-3" style="display:grid; grid-template-columns: 1fr 1fr; gap:12px">
+        <div class="form-group">
+          <label>Total Gasto Histórico (Kz)</label>
+          <input type="number" class="form-input" [(ngModel)]="currentCredit.totalSpent" />
+        </div>
+        <div class="form-group">
+          <label>Prazo de Pagamento (Dias)</label>
+          <input type="number" class="form-input" [(ngModel)]="currentCredit.paymentDueDays" />
+        </div>
+      </div>
+
+      <div class="form-group mb-3">
+        <label>Taxa de Juros de Mora (% ao mês)</label>
+        <input type="number" class="form-input" [(ngModel)]="currentCredit.interestRate" />
+      </div>
+
+      <div class="form-group mb-3">
+        <label class="check-item">
+          <input type="checkbox" [(ngModel)]="currentCredit.isActive" />
+          <span>Conta Corrente Ativa</span>
+        </label>
+      </div>
+
+      <div class="form-group mb-3" *ngIf="!currentCredit.isActive">
+        <label>Motivo do Bloqueio</label>
+        <input type="text" class="form-input" [(ngModel)]="currentCredit.blockedReason" placeholder="Ex: Inadimplência superior a 60 dias" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeCreditModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveCredit()">Salvar Conta de Crédito</button>
+    </div>
+  </div>
+</div>

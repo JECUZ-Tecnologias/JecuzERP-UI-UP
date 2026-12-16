@@ -1,0 +1,17 @@
+<div class="stk-app-wrapper" [class.collapsed]="isCollapsed" [class.mobile]="isMobile">
+  <!-- Sidebar -->
+  <!--<app-sidebar
+    (sidebarStateChanged)="onSidebarStateChanged($event)">
+  </app-sidebar>-->
+
+  <!-- Main area (navbar + content + footer) -->
+  <div class="stk-main-area" [class.sidebar-collapsed]="isCollapsed && !isMobile">
+    <app-navbar></app-navbar>
+
+    <main class="stk-content">
+      <router-outlet></router-outlet>
+    </main>
+
+    <app-footer></app-footer>
+  </div>
+</div>

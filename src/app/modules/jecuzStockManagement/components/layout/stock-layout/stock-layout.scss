@@ -1,0 +1,47 @@
+/* ======================================================
+   StockLayout — Wrapper principal do módulo de stock
+   ====================================================== */
+
+$sidebar-width: 0;
+$sidebar-collapsed-width: 72px;
+$navbar-height: 64px;
+
+.stk-app-wrapper {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg-body);
+}
+
+/* ===== MAIN AREA ===== */
+.stk-main-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin-left: $sidebar-width;
+  min-width: 0;
+  transition: margin-left 0.3s ease;
+
+  &.sidebar-collapsed {
+    margin-left: $sidebar-collapsed-width;
+  }
+}
+
+/* ===== CONTENT ===== */
+.stk-content {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+  background: var(--bg-body);
+  min-height: calc(100vh - #{$navbar-height} - 60px);
+}
+
+/* ===== MOBILE ===== */
+@media (max-width: 991px) {
+  .stk-main-area {
+    margin-left: 0 !important;
+  }
+
+  .stk-content {
+    padding: 16px;
+  }
+}

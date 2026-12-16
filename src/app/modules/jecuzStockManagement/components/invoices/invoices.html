@@ -1,0 +1,55 @@
+﻿<div class="faturas-page">
+  <div class="page-header">
+    <div><h1>Faturas</h1><p>Gestão de faturas e pagamentos</p></div>
+    <button class="btn-primary" (click)="openModal()"><i class="bi bi-plus-lg"></i> Nova Fatura</button>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="kpi-icon c-blue"><i class="bi bi-receipt"></i></div><div><b>{{ totalInvoices }}</b><span>Total Faturas</span></div></div>
+    <div class="kpi-card"><div class="kpi-icon c-green"><i class="bi bi-cash-stack"></i></div><div><b>{{ formatCurrency(totalValue) }}</b><span>Valor Total</span></div></div>
+    <div class="kpi-card"><div class="kpi-icon c-orange"><i class="bi bi-check-circle"></i></div><div><b>{{ paidInvoices }}</b><span>Pagas</span></div></div>
+    <div class="kpi-card"><div class="kpi-icon c-pink"><i class="bi bi-clock"></i></div><div><b>{{ pendingInvoices }}</b><span>Pendentes</span></div></div>
+  </div>
+  <div class="filters-bar">
+    <div class="search-box"><i class="bi bi-search"></i><input type="text" placeholder="Buscar..." class="search-input" [(ngModel)]="searchTerm" (input)="applyFilters()"></div>
+    <select class="filter-select" [(ngModel)]="statusFilter" (change)="applyFilters()"><option value="all">Todos Status</option><option value="paid">Pago</option><option value="pending">Pendente</option><option value="overdue">Vencida</option></select>
+    <button class="btn-clear" (click)="resetFilters()"><i class="bi bi-x-lg"></i> Limpar</button>
+  </div>
+  <div class="card">
+    <div class="table-scroll">
+      <table class="tbl">
+        <thead><tr><th>Nº Fatura</th><th>Cliente</th><th>Data</th><th>Vencimento</th><th>Pagamento</th><th>Total</th><th>Status</th><th>Ações</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let i of filteredInvoices">
+            <td><span class="code">{{ i.number }}</span></td><td><b>{{ i.clientName }}</b></td><td>{{ i.date }}</td><td>{{ i.dueDate }}</td><td>{{ getPaymentMethod(i.paymentMethod) }}</td><td>{{ formatCurrency(i.total) }}</td>
+            <td><span class="tg" [class.tg-ok]="i.paymentStatus==='paid'" [class.tg-pen]="i.paymentStatus==='pending'" [class.tg-out]="i.paymentStatus==='overdue'">{{ getStatus(i.paymentStatus) }}</span></td>
+            <td><div class="actions"><button class="btn-icon" (click)="openModal(i)"><i class="bi bi-pencil"></i></button><button class="btn-icon" (click)="deleteInvoice(i)"><i class="bi bi-trash"></i></button></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header"><h3>{{ isEditing ? 'Editar' : 'Nova' }} Fatura</h3><button class="modal-close" (click)="closeModal()">&times;</button></div>
+    <div class="modal-body">
+      <div class="form-row"><div class="form-group"><label>Cliente</label><select class="form-input" [(ngModel)]="current.clientId" (change)="onClientSelect()"><option value="">Selecionar</option><option *ngFor="let c of clients" [value]="c.id">{{ c.name }}</option></select></div><div class="form-group"><label>Data</label><input type="date" class="form-input" [(ngModel)]="current.date"></div><div class="form-group"><label>Vencimento</label><input type="date" class="form-input" [(ngModel)]="current.dueDate"></div></div>
+      <div class="form-row"><div class="form-group"><label>Método Pagamento</label><select class="form-input" [(ngModel)]="current.paymentMethod"><option value="cash">Dinheiro</option><option value="card">Cartão</option><option value="transfer">Transferência</option></select></div><div class="form-group"><label>Status</label><select class="form-input" [(ngModel)]="current.paymentStatus"><option value="paid">Pago</option><option value="pending">Pendente</option><option value="overdue">Vencida</option></select></div><div class="form-group"><label>Desconto (Kz)</label><input type="number" class="form-input" [(ngModel)]="current.discount" (input)="calculateTotals()"></div></div>
+      <h4>Itens</h4>
+      <table class="tbl"><thead><tr><th>Produto</th><th>Qtd</th><th>Preço</th><th>Total</th><th></th></tr></thead><tbody>
+        <tr *ngFor="let item of currentItems; let idx = index">
+          <td><select class="form-input" [(ngModel)]="item.productCode" (change)="onProductSelect(item)"><option value="">Selecionar</option><option *ngFor="let p of products" [value]="p.code">{{ p.name }}</option></select></td>
+          <td><input type="number" class="form-input" [(ngModel)]="item.quantity" (input)="calculateTotals()" style="width:80px"></td>
+          <td>{{ formatCurrency(item.unitPrice) }}</td>
+          <td>{{ formatCurrency(item.total) }}</td>
+          <td><button class="btn-icon" (click)="removeItem(idx)"><i class="bi bi-trash"></i></button></td>
+        </tr>
+      </tbody></table>
+      <button class="btn-primary" (click)="addItem()"><i class="bi bi-plus"></i> Adicionar Item</button>
+      <div class="totals"><div><span>Subtotal</span><b>{{ formatCurrency(current.subtotal) }}</b></div><div><span>IVA (14%)</span><b>{{ formatCurrency(current.tax) }}</b></div><div><span>Desconto</span><b>-{{ formatCurrency(current.discount) }}</b></div><div class="grand"><span>Total</span><b>{{ formatCurrency(current.total) }}</b></div></div>
+    </div>
+    <div class="modal-footer"><button class="btn-clear" (click)="closeModal()">Cancelar</button><button class="btn-primary" (click)="save()">Salvar</button></div>
+  </div>
+</div>

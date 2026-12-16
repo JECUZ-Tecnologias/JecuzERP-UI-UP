@@ -55,6 +55,13 @@ export class Home implements OnInit {
       color: 'teal',
     },
     {
+      id: 5,
+      label: 'Gestão de Stock',
+      icon: 'box-seam',
+      route: '/stock-management/dashboard',
+      color: 'green',
+    },
+    {
       id: 3,
       label: 'Portal do Colaborador',
       icon: 'person-badge',

@@ -1,0 +1,214 @@
+<div class="transferencia-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1>Transferência de Stock</h1>
+      <p>Gestão de transferências logísticas de produtos e lotes entre armazéns</p>
+    </div>
+    <button class="btn-primary" (click)="openModal()">
+      <i class="bi bi-plus-lg"></i> Nova Transferência
+    </button>
+  </div>
+
+  <!-- KPI Row -->
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-icon c-blue"><i class="bi bi-shuffle"></i></div>
+      <div><b>{{ totalTransfers }}</b><span>Total Transferências</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon c-green"><i class="bi bi-box-seam"></i></div>
+      <div><b>{{ totalQuantity }}</b><span>Qtd Total Transferida</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon c-orange"><i class="bi bi-clock-history"></i></div>
+      <div><b>{{ pendingTransfers }}</b><span>Pendentes / Em Trânsito</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon c-purple"><i class="bi bi-check2-circle"></i></div>
+      <div><b>{{ completedTransfers }}</b><span>Concluídas</span></div>
+    </div>
+  </div>
+
+  <!-- Filters Bar -->
+  <div class="filters-bar">
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Buscar por ID da transferência ou número do lote..."
+        [(ngModel)]="searchTerm"
+        (input)="applyFilters()"
+      />
+    </div>
+    <select class="filter-select" [(ngModel)]="statusFilter" (change)="applyFilters()">
+      <option value="all">Todos os Status</option>
+      <option value="PENDING">Pendente</option>
+      <option value="IN_TRANSIT">Em Trânsito</option>
+      <option value="COMPLETED">Concluída</option>
+      <option value="CANCELLED">Cancelada</option>
+    </select>
+    <button class="btn-clear" (click)="resetFilters()">
+      <i class="bi bi-arrow-clockwise"></i> Limpar Filtros
+    </button>
+  </div>
+
+  <!-- Tabela Principal -->
+  <div class="card" *ngIf="filteredTransfers.length > 0">
+    <div class="table-scroll">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>Nº Transferência</th>
+            <th>Armazém Origem</th>
+            <th>Armazém Destino</th>
+            <th>Produto / Lote</th>
+            <th>Quantidade</th>
+            <th>Data de Transferência</th>
+            <th>Status</th>
+            <th class="text-right">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let t of filteredTransfers">
+            <td><span class="code font-bold">TRF-#{{ t.id }}</span></td>
+            <td>{{ getWarehouseName(t.fromWarehouseId) }}</td>
+            <td><b>{{ getWarehouseName(t.toWarehouseId) }}</b></td>
+            <td><b>{{ getProductName(t) }}</b></td>
+            <td><b>{{ t.quantity }}</b> un</td>
+            <td>{{ formatDate(t.transferDate) }}</td>
+            <td>
+              <span
+                class="tg"
+                [ngClass]="{
+                  'tg-ok': t.status === 'COMPLETED',
+                  'tg-warn': t.status === 'PENDING' || t.status === 'IN_TRANSIT',
+                  'tg-err': t.status === 'CANCELLED'
+                }"
+              >
+                {{ translateStatus(t.status) }}
+              </span>
+            </td>
+            <td class="text-right">
+              <div class="actions">
+                <button
+                  class="btn-icon btn-success"
+                  title="Concluir Transferência"
+                  *ngIf="t.status !== 'COMPLETED'"
+                  (click)="updateStatus(t, 'COMPLETED')"
+                >
+                  <i class="bi bi-check-lg"></i>
+                </button>
+                <button class="btn-icon" title="Editar" (click)="openModal(t)">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn-icon btn-danger" title="Excluir" (click)="deleteTransfer(t)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="filteredTransfers.length === 0">
+    <i class="bi bi-shuffle"></i>
+    <h3>Nenhuma transferência de stock encontrada</h3>
+    <p>Movimente lotes de mercadorias entre armazéns ou posições de armazenamento.</p>
+    <button class="btn-primary" (click)="openModal()">
+      <i class="bi bi-plus-lg"></i> Registar Primeira Transferência
+    </button>
+  </div>
+</div>
+
+<!-- ==================== MODAL DE TRANSFERÊNCIA ==================== -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        <i class="bi bi-shuffle"></i>
+        {{ isEditing ? 'Editar Transferência de Stock' : 'Nova Transferência de Stock' }}
+      </h3>
+      <button class="modal-close" (click)="closeModal()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <h4 class="form-section-title">
+        <i class="bi bi-info-circle"></i> Dados da Transferência
+      </h4>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Armazém de Origem *</label>
+          <select class="form-input" [(ngModel)]="current.fromWarehouseId">
+            <option *ngFor="let w of warehouses" [ngValue]="w.id">{{ w.warehouseName }}</option>
+            <option *ngIf="warehouses.length === 0" [ngValue]="1">Armazém Principal #1</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Armazém de Destino *</label>
+          <select class="form-input" [(ngModel)]="current.toWarehouseId">
+            <option *ngFor="let w of warehouses" [ngValue]="w.id">{{ w.warehouseName }}</option>
+            <option *ngIf="warehouses.length === 0" [ngValue]="1">Armazém Destino #1</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Produto *</label>
+          <select class="form-input" [(ngModel)]="current.productId" (change)="onProductChange()">
+            <option *ngFor="let p of products" [ngValue]="p.id">
+              {{ p.productName }} ({{ p.sku }})
+            </option>
+            <option *ngIf="products.length === 0" [ngValue]="1">Produto Padrão #1</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Lote do Produto *</label>
+          <select class="form-input" [(ngModel)]="current.lotId" (change)="onLotChange()">
+            <option *ngFor="let l of lots" [ngValue]="l.id">
+              Lote: {{ l.lotNumber }} (Produto #{{ l.productId }}) - Validade: {{ l.expiryDate || 'N/A' }}
+            </option>
+            <option *ngIf="lots.length === 0" [ngValue]="1">Lote Padrão #1</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Quantidade a Transferir *</label>
+          <input type="number" class="form-input" [(ngModel)]="current.quantity" min="1" />
+        </div>
+        <div class="form-group">
+          <label>Data de Transferência *</label>
+          <input type="date" class="form-input" [(ngModel)]="current.transferDate" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label>Status da Transferência</label>
+          <select class="form-input" [(ngModel)]="current.status">
+            <option value="PENDING">Pendente</option>
+            <option value="IN_TRANSIT">Em Trânsito</option>
+            <option value="COMPLETED">Concluída</option>
+            <option value="CANCELLED">Cancelada</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeModal()">Cancelar</button>
+      <button class="btn-primary" (click)="save()" [disabled]="isLoading">
+        <i class="bi bi-check-lg"></i>
+        {{ isLoading ? 'Gravando...' : isEditing ? 'Atualizar Transferência' : 'Salvar Transferência' }}
+      </button>
+    </div>
+  </div>
+</div>

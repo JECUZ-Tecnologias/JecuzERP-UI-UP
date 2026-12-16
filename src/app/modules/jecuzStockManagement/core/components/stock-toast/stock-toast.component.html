@@ -1,0 +1,18 @@
+<div class="stock-toast-card" [ngClass]="data.type" role="alert" aria-live="assertive">
+  <div class="stock-toast-icon-wrap">
+    <i class="bi" [ngClass]="iconClass"></i>
+  </div>
+  <div class="stock-toast-body">
+    <div class="stock-toast-title" *ngIf="data.title">{{ data.title }}</div>
+    <div class="stock-toast-message">{{ data.message }}</div>
+  </div>
+  <button
+    type="button"
+    class="stock-toast-close"
+    (click)="dismiss()"
+    aria-label="Fechar notificação"
+  >
+    <i class="bi bi-x-lg"></i>
+  </button>
+</div>
+

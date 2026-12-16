@@ -1,0 +1,20 @@
+﻿.suporte-page { padding: 24px; max-width: 800px; margin: 0 auto; width: 100%; }
+.page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 28px; flex-wrap: wrap; gap: 16px; }
+.page-header h1 { font-size: 1.5rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+.page-header p { font-size: 0.85rem; color: var(--text-muted); }
+.btn-primary { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; }
+.btn-primary:hover { background: var(--primary-hover); }
+.ticket-list { display: flex; flex-direction: column; gap: 14px; }
+.ticket-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: var(--shadow); }
+.ticket-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.ticket-header h3 { font-size: 0.95rem; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 8px; margin: 0; }
+.status { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.status.open { background: #3b82f6; }
+.status.progress { background: #f59e0b; }
+.status.closed { background: #10b981; }
+.badge { font-size: 0.65rem; padding: 3px 8px; border-radius: 12px; background: #eff6ff; color: #3b82f6; font-weight: 500; white-space: nowrap; }
+.badge-warn { background: #fffbeb; color: #d97706; }
+.badge-ok { background: #f0fdf4; color: #16a34a; }
+.ticket-card p { font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 10px; }
+.ticket-footer { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); }
+@media (max-width: 600px) { .suporte-page { padding: 16px; } .ticket-card { padding: 16px; } }

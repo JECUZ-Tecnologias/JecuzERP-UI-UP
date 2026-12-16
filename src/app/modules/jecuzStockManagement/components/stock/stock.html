@@ -1,0 +1,176 @@
+<div class="stock-page">
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h1>Stock por Localização (Stock Location)</h1>
+      <p>Gerenciamento de posições de stock, bins, lotes e quantidades em armazém</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-primary" (click)="openModal()">
+        <i class="bi bi-plus-lg"></i> Nova Alocação de Stock
+      </button>
+    </div>
+  </div>
+
+  <!-- KPI Row -->
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-icon c-blue"><i class="bi bi-geo-alt"></i></div>
+      <div><b>{{ totalAllocations }}</b><span>Posições Alocadas</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon c-green"><i class="bi bi-box-seam"></i></div>
+      <div><b>{{ totalUnits }}</b><span>Total Unidades em Stock</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon c-orange"><i class="bi bi-boxes"></i></div>
+      <div><b>{{ distinctProducts }}</b><span>Produtos Distintos</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon c-pink"><i class="bi bi-exclamation-triangle"></i></div>
+      <div><b>{{ lowStockPositions }}</b><span>Posições com Stock Baixo (&lt;=5)</span></div>
+    </div>
+  </div>
+
+  <!-- Filters Bar -->
+  <div class="filters-bar">
+    <select class="filter-select" [(ngModel)]="productFilter" (change)="applyFilters()">
+      <option value="all">Todos os Produtos</option>
+      <option *ngFor="let p of products" [value]="p.id">{{ p.productName }} ({{ p.sku }})</option>
+    </select>
+    <select class="filter-select" [(ngModel)]="binFilter" (change)="applyFilters()">
+      <option value="all">Todas as Localizações</option>
+      <option *ngFor="let b of bins" [value]="b.id">{{ b.locationName ? b.locationName + ' - ' : '' }}{{ b.binCode }}
+        (Zona {{ b.zoneCode }})</option>
+    </select>
+    <button class="btn-clear" (click)="resetFilters()">
+      <i class="bi bi-arrow-clockwise"></i> Recarregar
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-state" *ngIf="isLoading">
+    <i class="bi bi-arrow-repeat spin"></i> A carregar posições de stock...
+  </div>
+
+  <!-- Tabela de Alocações -->
+  <div class="card" *ngIf="!isLoading && stockLocations.length > 0">
+    <div class="table-scroll">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>Produto</th>
+            <th>Localização / Bin</th>
+            <th>Lote</th>
+            <th>Quantidade</th>
+            <th>Último Movimento</th>
+            <th class="text-right">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of stockLocations">
+            <td>
+              <div class="prod-cell">
+                <b>{{ getProductName(item.productId) }}</b>
+                <span class="code" *ngIf="getProductSku(item.productId)">{{ getProductSku(item.productId) }}</span>
+              </div>
+            </td>
+            <td>
+              <span class="badge-bin"><i class="bi bi-geo-alt"></i> {{ getBinDetails(item.locationBinId) }}</span>
+            </td>
+            <td>
+              <span class="badge-lot" *ngIf="item.lotId">{{ getLotNumber(item.lotId) }}</span>
+              <span class="text-muted" *ngIf="!item.lotId">Sem Lote</span>
+            </td>
+            <td>
+              <b class="qty-badge" [class.qty-low]="item.quantity <= 5">{{ item.quantity }} un</b>
+            </td>
+            <td>{{ formatDate(item.lastMoved) }}</td>
+            <td class="text-right">
+              <div class="actions">
+                <button class="btn-icon" title="Editar" (click)="openModal(item)">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn-icon btn-danger" title="Excluir" (click)="deleteAllocation(item)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="!isLoading && stockLocations.length === 0">
+    <i class="bi bi-inboxes"></i>
+    <p>Nenhuma posição de stock alocada.</p>
+    <button class="btn-primary" (click)="openModal()">Alocar Primeiro Produto</button>
+  </div>
+
+  <!-- Paginação -->
+  <div class="pagination-bar" *ngIf="totalPages > 1">
+    <button class="btn-page" [disabled]="currentPage === 0" (click)="changePage(currentPage - 1)">
+      <i class="bi bi-chevron-left"></i> Anterior
+    </button>
+    <span>Página {{ currentPage + 1 }} de {{ totalPages }} ({{ totalElements }} alocações)</span>
+    <button class="btn-page" [disabled]="currentPage >= totalPages - 1" (click)="changePage(currentPage + 1)">
+      Próxima <i class="bi bi-chevron-right"></i>
+    </button>
+  </div>
+</div>
+
+<!-- ==================== MODAL ALOCAÇÃO DE STOCK ==================== -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ isEditing ? 'Editar' : 'Nova' }} Alocação de Stock</h3>
+      <button class="modal-close" (click)="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label>Produto *</label>
+          <select class="form-input" [(ngModel)]="currentAllocation.productId">
+            <option *ngFor="let p of products" [ngValue]="p.id">{{ p.productName }}</option>
+            <option *ngIf="products.length === 0" [ngValue]="1">Produto Principal</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Localização / Bin *</label>
+          <select class="form-input" [(ngModel)]="currentAllocation.locationBinId">
+            <option *ngFor="let b of bins" [ngValue]="b.id">
+              {{ b.locationName ? b.locationName + ' - ' : '' }}{{ b.binCode }} (Zona {{ b.zoneCode }} - Prateleira {{
+              b.shelfCode }})
+            </option>
+            <option *ngIf="bins.length === 0" [ngValue]="1">Localização Principal</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Lote (Opcional)</label>
+          <select class="form-input" [(ngModel)]="currentAllocation.lotId">
+            <option [ngValue]="null">Sem lote específico</option>
+            <option *ngFor="let l of lots" [ngValue]="l.id">{{ l.lotNumber }} (Validade: {{ l.expiryDate }})</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Quantidade *</label>
+          <input type="number" class="form-input" [(ngModel)]="currentAllocation.quantity" min="0" />
+        </div>
+        <div class="form-group">
+          <label>Data / Hora do Movimento</label>
+          <input type="text" class="form-input" [(ngModel)]="currentAllocation.lastMoved" placeholder="ISO Timestamp" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveAllocation()">Salvar Alocação</button>
+    </div>
+  </div>
+</div>

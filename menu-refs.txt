@@ -1,0 +1,13 @@
+﻿
+src\app\jecuzPortal\home\home.ts:47:      route: '/hcm/dashboard',
+src\app\jecuzPortal\home\home.ts:54:      route: '/recons/dashboard',
+src\app\jecuzPortal\home\home.ts:61:      route: '/portal/dashboard',
+src\app\jecuzPortal\home\home.ts:68:      route: '/staff-website',
+src\app\core\api\http\api-http.service.ts:8:export type ApiTarget = 'JAIP' | 'HCM';
+src\app\core\api\http\api-http.service.ts:21:    return target === 'JAIP' ? environment.jaipApiUrl : 
+environment.hcmApiUrl;
+src\app\core\interceptors\auth.interceptor.ts:19:  const isHcmRequest = 
+req.url.startsWith(environment.hcmApiUrl);
+src\app\core\interceptors\auth.interceptor.ts:21:  const isApiRequest = isJaipRequest || isHcmRequest;
+
+

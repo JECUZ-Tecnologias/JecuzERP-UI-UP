@@ -1,0 +1,27 @@
+﻿.notif-page { padding: 24px; max-width: 800px; margin: 0 auto; width: 100%; }
+.page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+.page-header h1 { font-size: 1.5rem; font-weight: 700; color: var(--text-primary); margin: 0; }
+.page-header p { font-size: 0.85rem; color: var(--text-muted); margin: 0; }
+.btn-primary { display: flex; align-items: center; gap: 8px; padding: 10px 20px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; }
+.btn-primary:hover { background: var(--primary-hover); }
+
+.notif-list { display: flex; flex-direction: column; gap: 10px; }
+.notif-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px; display: flex; align-items: center; gap: 16px; cursor: pointer; transition: all 0.15s; box-shadow: var(--shadow); }
+.notif-card:hover { border-color: var(--primary); }
+.notif-card.unread { border-left: 4px solid var(--primary); background: var(--bg-surface-alt); }
+
+.notif-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.2rem; flex-shrink: 0; }
+.notif-content { flex: 1; min-width: 0; }
+.notif-title { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); margin-bottom: 3px; display: flex; align-items: center; gap: 8px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); display: inline-block; }
+.notif-message { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.4; margin-bottom: 3px; }
+.notif-time { font-size: 0.72rem; color: var(--text-muted); }
+.notif-actions { display: flex; gap: 6px; }
+.btn-icon { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-surface-alt); color: var(--text-secondary); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+.btn-icon:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+.empty-state { text-align: center; padding: 80px 20px; color: var(--text-muted); }
+.empty-state i { font-size: 64px; display: block; margin-bottom: 16px; color: var(--border); }
+.empty-state h3 { font-size: 1.2rem; color: var(--text-primary); margin-bottom: 4px; }
+
+@media (max-width: 500px) { .notif-page { padding: 12px; } .notif-card { flex-wrap: wrap; } .notif-actions { width: 100%; justify-content: flex-end; } }

@@ -1,0 +1,55 @@
+<!-- FAQ Section -->
+<div class="faq-section" *ngIf="activeTab === 'faq'">
+  <div class="section-header">
+    <h3><i class="bi bi-question-circle"></i> {{ 'support.faq_title' | translate }}</h3>
+  </div>
+
+  <!-- FAQ Filters -->
+  <div class="filters-bar">
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input type="text" [placeholder]="'support.faq_search_placeholder' | translate" [(ngModel)]="faqSearchTerm" (input)="applyFaqFilters()">
+    </div>
+    <div class="filters">
+      <select class="filter-select" [(ngModel)]="faqCategoryFilter" (change)="applyFaqFilters()">
+        <option value="all">{{ 'support.category_all' | translate }}</option>
+        <option *ngFor="let cat of faqCategories" [value]="cat.value">{{ translate(cat.labelKey) }}</option>
+      </select>
+      <button class="btn-clear" (click)="resetFaqFilters()"><i class="bi bi-x-circle"></i> {{ 'common.clear_filters' | translate }}</button>
+    </div>
+  </div>
+
+  <!-- FAQ Accordion -->
+  <div class="faq-list" *ngIf="filteredFaqs.length > 0">
+    <div class="faq-item" *ngFor="let faq of filteredFaqs">
+      <div class="faq-question" (click)="toggleFaq(faq)">
+        <i class="bi bi-question-circle-fill"></i>
+        <span>{{ translate(faq.questionKey) }}</span>
+        <i class="bi" [class.bi-chevron-down]="!faq.open" [class.bi-chevron-up]="faq.open"></i>
+      </div>
+      <div class="faq-answer" [class.open]="faq.open">
+        <p>{{ translate(faq.answerKey) }}</p>
+        <div class="faq-meta">
+          <span><i class="bi bi-eye"></i> {{ faq.views }} {{ 'support.views' | translate }}</span>
+          <div class="faq-feedback">
+            <span>{{ 'support.was_helpful' | translate }}</span>
+            <button class="btn-helpful" (click)="markHelpful(faq)">
+              <i class="bi bi-hand-thumbs-up"></i> {{ faq.helpful }}
+            </button>
+            <button class="btn-not-helpful" (click)="markNotHelpful(faq)">
+              <i class="bi bi-hand-thumbs-down"></i> {{ faq.notHelpful }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="filteredFaqs.length === 0">
+    <i class="bi bi-question-circle"></i>
+    <h3>{{ 'support.no_faq_title' | translate }}</h3>
+    <p>{{ 'support.no_faq_message' | translate }}</p>
+    <button class="btn-primary" (click)="resetFaqFilters()">{{ 'common.clear_filters' | translate }}</button>
+  </div>
+</div>

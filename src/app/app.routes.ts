@@ -51,6 +51,13 @@ export const routes: Routes = [
         (m) => m.routes,
       ),
   },
+  {
+    path: 'stock-management',
+    loadChildren: () =>
+      import('./modules/jecuzStockManagement/jecuzStockManagement.routes').then(
+        (m) => m.stockRoutes,
+      ),
+  },
 
   // ===== Fallback =====
   { path: '**', redirectTo: 'login' },

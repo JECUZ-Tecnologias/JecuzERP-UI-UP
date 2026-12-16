@@ -1,0 +1,1221 @@
+<div class="compras-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1>Gestão de Compras & Suprimentos</h1>
+      <p>Requisições de compra, cotações, ordens de compra, faturas de fornecedor e cronograma financeiro</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-primary" *ngIf="activeTab === 'orders'" (click)="openOrderModal()">
+        <i class="bi bi-plus-lg"></i> Nova Ordem de Compra
+      </button>
+      <button class="btn-primary" *ngIf="activeTab === 'requisitions'" (click)="openReqModal()">
+        <i class="bi bi-plus-lg"></i> Nova Requisição
+      </button>
+      <button class="btn-primary" *ngIf="activeTab === 'quotations'" (click)="openQuotModal()">
+        <i class="bi bi-plus-lg"></i> Nova Cotação
+      </button>
+      <button class="btn-primary" *ngIf="activeTab === 'invoices'" (click)="openInvoiceModal()">
+        <i class="bi bi-plus-lg"></i> Nova Fatura
+      </button>
+      <button class="btn-primary" *ngIf="activeTab === 'schedules'" (click)="openScheduleModal()">
+        <i class="bi bi-plus-lg"></i> Novo Pagamento Programado
+      </button>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="section-tabs">
+    <button class="tab-btn" [class.active]="activeTab === 'orders'" (click)="activeTab = 'orders'; resetFilters()">
+      <i class="bi bi-cart-check"></i> Ordens de Compra ({{ orders.length }})
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'requisitions'" (click)="activeTab = 'requisitions'; resetFilters()">
+      <i class="bi bi-file-earmark-text"></i> Requisições ({{ requisitions.length }})
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'quotations'" (click)="activeTab = 'quotations'; resetFilters()">
+      <i class="bi bi-clipboard-data"></i> Cotações ({{ quotations.length }})
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'invoices'" (click)="activeTab = 'invoices'; resetFilters()">
+      <i class="bi bi-receipt"></i> Faturas Fornecedor ({{ invoices.length }})
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'schedules'" (click)="activeTab = 'schedules'; resetFilters()">
+      <i class="bi bi-calendar-check"></i> Cronograma de Pagamentos ({{ schedules.length }})
+    </button>
+  </div>
+
+  <!-- ==================== TAB 1: ORDENS DE COMPRA ==================== -->
+  <div *ngIf="activeTab === 'orders'">
+    <!-- KPI Row -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon c-blue"><i class="bi bi-cart-check"></i></div>
+        <div><b>{{ orders.length }}</b><span>Total de Pedidos</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-green"><i class="bi bi-cash-stack"></i></div>
+        <div><b>{{ formatCurrency(getOrderTotalAmount()) }}</b><span>Valor Total Emitido</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-orange"><i class="bi bi-clock-history"></i></div>
+        <div><b>{{ getPendingOrdersCount() }}</b><span>Pendentes / Rascunho</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-purple"><i class="bi bi-check2-circle"></i></div>
+        <div><b>{{ getConfirmedOrdersCount() }}</b><span>Confirmadas / Recebidas</span></div>
+      </div>
+    </div>
+
+    <!-- Filters Bar -->
+    <div class="filters-bar">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input
+          type="text"
+          placeholder="Buscar por nº da ordem, fornecedor ou armazém..."
+          class="search-input"
+          [(ngModel)]="searchTerm"
+        />
+      </div>
+      <select class="filter-select" [(ngModel)]="statusFilter">
+        <option value="all">Todos os Status</option>
+        <option value="DRAFT">Rascunho</option>
+        <option value="PENDING">Pendente</option>
+        <option value="CONFIRMED">Confirmada</option>
+        <option value="RECEIVED">Recebida</option>
+        <option value="CANCELLED">Cancelada</option>
+      </select>
+      <button class="btn-clear" (click)="resetFilters()">
+        <i class="bi bi-arrow-clockwise"></i> Limpar Filtros
+      </button>
+    </div>
+
+    <!-- Tabela / Empty State -->
+    <div class="card" *ngIf="getFilteredOrders().length > 0">
+      <div class="table-scroll">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Nº Ordem</th>
+              <th>Fornecedor</th>
+              <th>Armazém Destino</th>
+              <th>Data Emissão</th>
+              <th>Previsão Entrega</th>
+              <th>Recepção (Enc. / Rec. / Pend.)</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th class="text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let o of getFilteredOrders()">
+              <td><span class="code font-bold">{{ o.orderNumber }}</span></td>
+              <td><b>{{ getSupplierName(o.supplierId) }}</b></td>
+              <td>{{ getWarehouseName(o.warehouseId) }}</td>
+              <td>{{ o.orderDate }}</td>
+              <td>{{ o.expectedDeliveryDate || '-' }}</td>
+              <td>
+                <ng-container *ngIf="getOrderReceptionSummary(o.id) as rec">
+                  <span class="code" title="Encomendado / Recebido / Pendente">
+                    {{ rec.ordered }} enc. | {{ rec.received }} rec. | {{ rec.pending }} pend.
+                  </span>
+                </ng-container>
+              </td>
+              <td><b>{{ formatCurrency(o.totalAmount) }}</b></td>
+              <td>
+                <span
+                  class="tg"
+                  [ngClass]="{
+                    'tg-ok': o.status === 'CONFIRMED' || o.status === 'RECEIVED',
+                    'tg-warn': o.status === 'PENDING' || o.status === 'DRAFT',
+                    'tg-err': o.status === 'CANCELLED'
+                  }"
+                >
+                  {{ translateStatus(o.status) }}
+                </span>
+              </td>
+              <td class="text-right">
+                <div class="actions">
+                  <button class="btn-icon" title="Editar / Ver Itens" (click)="openOrderModal(o)"><i class="bi bi-pencil"></i></button>
+                  <button class="btn-icon btn-danger" title="Excluir" (click)="deleteOrder(o)"><i class="bi bi-trash"></i></button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="getFilteredOrders().length === 0">
+      <i class="bi bi-cart-x"></i>
+      <h3>Nenhuma ordem de compra encontrada</h3>
+      <p>Emita e controle ordens de compra para reabastecer seus estoques com fornecedores qualificados.</p>
+      <button class="btn-primary" (click)="openOrderModal()">
+        <i class="bi bi-plus-lg"></i> Criar Primeira Ordem de Compra
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 2: REQUISIÇÕES ==================== -->
+  <div *ngIf="activeTab === 'requisitions'">
+    <!-- KPI Row -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon c-blue"><i class="bi bi-file-earmark-text"></i></div>
+        <div><b>{{ requisitions.length }}</b><span>Total Requisições</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-green"><i class="bi bi-check2-square"></i></div>
+        <div><b>{{ getApprovedRequisitionsCount() }}</b><span>Aprovadas</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-orange"><i class="bi bi-hourglass-split"></i></div>
+        <div><b>{{ getPendingRequisitionsCount() }}</b><span>Aguardando Aprovação</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-purple"><i class="bi bi-exclamation-triangle"></i></div>
+        <div><b>{{ getUrgentRequisitionsCount() }}</b><span>Alta Prioridade / Urgentes</span></div>
+      </div>
+    </div>
+
+    <!-- Filters Bar -->
+    <div class="filters-bar">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input
+          type="text"
+          placeholder="Buscar por nº da requisição ou justificativa..."
+          class="search-input"
+          [(ngModel)]="searchTerm"
+        />
+      </div>
+      <select class="filter-select" [(ngModel)]="statusFilter">
+        <option value="all">Todos os Status</option>
+        <option value="PENDING">Pendente</option>
+        <option value="APPROVED">Aprovada</option>
+        <option value="REJECTED">Rejeitada</option>
+      </select>
+      <button class="btn-clear" (click)="resetFilters()">
+        <i class="bi bi-arrow-clockwise"></i> Limpar Filtros
+      </button>
+    </div>
+
+    <!-- Tabela / Empty State -->
+    <div class="card" *ngIf="getFilteredRequisitions().length > 0">
+      <div class="table-scroll">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Nº Requisição</th>
+              <th>Armazém</th>
+              <th>Data</th>
+              <th>Solicitante</th>
+              <th>Itens</th>
+              <th>Prioridade</th>
+              <th>Status</th>
+              <th>Aprovado por</th>
+              <th>Notas</th>
+              <th class="text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let r of getFilteredRequisitions()">
+              <td><span class="code font-bold">{{ r.requisitionNumber }}</span></td>
+              <td><b>{{ getWarehouseName(r.warehouseId) }}</b></td>
+              <td>{{ r.requisitionDate }}</td>
+              <td>Utilizador #{{ r.requestedBy || 1 }}</td>
+              <td><span class="code">{{ getReqItemsCount(r.id) }} item(ns)</span></td>
+              <td>
+                <span
+                  class="tg"
+                  [ngClass]="{
+                    'tg-err': r.priority === 'HIGH' || r.priority === 'URGENT',
+                    'tg-warn': r.priority === 'MEDIUM',
+                    'tg-in': r.priority === 'LOW'
+                  }"
+                >
+                  {{ translatePriority(r.priority) }}
+                </span>
+              </td>
+              <td>
+                <span
+                  class="tg"
+                  [ngClass]="{
+                    'tg-ok': r.status === 'APPROVED',
+                    'tg-warn': r.status === 'PENDING',
+                    'tg-err': r.status === 'REJECTED'
+                  }"
+                >
+                  {{ translateStatus(r.status) }}
+                </span>
+              </td>
+              <td>{{ r.approvedBy ? 'Gestor #' + r.approvedBy : 'Pendente' }}</td>
+              <td>{{ r.notes || '-' }}</td>
+              <td class="text-right">
+                <div class="actions">
+                  <button
+                    class="btn-icon"
+                    *ngIf="r.status === 'PENDING'"
+                    title="Aprovar Requisição"
+                    (click)="approveReq(r)"
+                  >
+                    <i class="bi bi-check2-circle"></i>
+                  </button>
+                  <button class="btn-icon" title="Editar / Ver Itens" (click)="openReqModal(r)"><i class="bi bi-pencil"></i></button>
+                  <button class="btn-icon btn-danger" title="Excluir" (click)="deleteReq(r)"><i class="bi bi-trash"></i></button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="getFilteredRequisitions().length === 0">
+      <i class="bi bi-file-earmark-x"></i>
+      <h3>Nenhuma requisição de compra registrada</h3>
+      <p>Colaboradores e armazéns podem solicitar compras internas para reposição de estoque.</p>
+      <button class="btn-primary" (click)="openReqModal()">
+        <i class="bi bi-plus-lg"></i> Criar Primeira Requisição
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 3: COTAÇÕES ==================== -->
+  <div *ngIf="activeTab === 'quotations'">
+    <!-- KPI Row -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon c-blue"><i class="bi bi-clipboard-data"></i></div>
+        <div><b>{{ quotations.length }}</b><span>Total Cotações</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-green"><i class="bi bi-check-all"></i></div>
+        <div><b>{{ getAcceptedQuotationsCount() }}</b><span>Cotações Aceites</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-orange"><i class="bi bi-clock"></i></div>
+        <div><b>{{ quotations.length - getAcceptedQuotationsCount() }}</b><span>Em Análise</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-purple"><i class="bi bi-truck"></i></div>
+        <div><b>{{ suppliers.length }}</b><span>Fornecedores Ativos</span></div>
+      </div>
+    </div>
+
+    <!-- Filters Bar -->
+    <div class="filters-bar">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input
+          type="text"
+          placeholder="Buscar por nº da cotação ou fornecedor..."
+          class="search-input"
+          [(ngModel)]="searchTerm"
+        />
+      </div>
+      <select class="filter-select" [(ngModel)]="statusFilter">
+        <option value="all">Todos os Status</option>
+        <option value="PENDING">Pendente</option>
+        <option value="ACCEPTED">Aceite</option>
+        <option value="REJECTED">Rejeitada</option>
+      </select>
+      <button class="btn-clear" (click)="resetFilters()">
+        <i class="bi bi-arrow-clockwise"></i> Limpar Filtros
+      </button>
+    </div>
+
+    <!-- Tabela / Empty State -->
+    <div class="card" *ngIf="getFilteredQuotations().length > 0">
+      <div class="table-scroll">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Nº Cotação</th>
+              <th>Requisição</th>
+              <th>Fornecedor</th>
+              <th>Data Cotação</th>
+              <th>Validade</th>
+              <th>Prazo / Condições</th>
+              <th>Itens</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th class="text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let q of getFilteredQuotations()">
+              <td><span class="code font-bold">{{ q.quotationNumber }}</span></td>
+              <td>
+                <span class="code" *ngIf="q.requisitionId">{{ getRequisitionNumber(q.requisitionId) }}</span>
+                <span *ngIf="!q.requisitionId">-</span>
+              </td>
+              <td><b>{{ getSupplierName(q.supplierId) }}</b></td>
+              <td>{{ q.quotationDate }}</td>
+              <td>{{ q.validUntil }}</td>
+              <td>{{ q.deliveryDays ? q.deliveryDays + ' dias' : '-' }} ({{ q.paymentTerms || 'À vista' }})</td>
+              <td><span class="code">{{ getQuotItemsCount(q.id) }} item(ns)</span></td>
+              <td><b>{{ formatCurrency(q.totalAmount) }}</b></td>
+              <td>
+                <span
+                  class="tg"
+                  [ngClass]="{
+                    'tg-ok': q.status === 'ACCEPTED',
+                    'tg-warn': q.status === 'PENDING',
+                    'tg-err': q.status === 'REJECTED'
+                  }"
+                >
+                  {{ translateStatus(q.status) }}
+                </span>
+              </td>
+              <td class="text-right">
+                <div class="actions">
+                  <button
+                    class="btn-icon"
+                    title="Aprovar e Emitir Purchase Order (PO)"
+                    (click)="createOrderFromQuotation(q)"
+                  >
+                    <i class="bi bi-cart-plus"></i>
+                  </button>
+                  <button class="btn-icon" title="Editar / Ver Itens" (click)="openQuotModal(q)"><i class="bi bi-pencil"></i></button>
+                  <button class="btn-icon btn-danger" title="Excluir" (click)="deleteQuot(q)"><i class="bi bi-trash"></i></button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="getFilteredQuotations().length === 0">
+      <i class="bi bi-clipboard-x"></i>
+      <h3>Nenhuma cotação de fornecedor registrada</h3>
+      <p>Compare preços, prazos de entrega e condições comerciais entre fornecedores homologados.</p>
+      <button class="btn-primary" (click)="openQuotModal()">
+        <i class="bi bi-plus-lg"></i> Criar Primeira Cotação
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 4: FATURAS ==================== -->
+  <div *ngIf="activeTab === 'invoices'">
+    <!-- KPI Row -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon c-blue"><i class="bi bi-receipt"></i></div>
+        <div><b>{{ invoices.length }}</b><span>Total de Faturas</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-green"><i class="bi bi-cash"></i></div>
+        <div><b>{{ formatCurrency(getInvoiceTotalAmount()) }}</b><span>Total Faturado</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-purple"><i class="bi bi-check-circle"></i></div>
+        <div><b>{{ getPaidInvoicesCount() }}</b><span>Faturas Pagas</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-orange"><i class="bi bi-exclamation-circle"></i></div>
+        <div><b>{{ invoices.length - getPaidInvoicesCount() }}</b><span>A Vencer / Pendentes</span></div>
+      </div>
+    </div>
+
+    <!-- Filters Bar -->
+    <div class="filters-bar">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input
+          type="text"
+          placeholder="Buscar por nº da fatura ou fornecedor..."
+          class="search-input"
+          [(ngModel)]="searchTerm"
+        />
+      </div>
+      <select class="filter-select" [(ngModel)]="statusFilter">
+        <option value="all">Todos os Status</option>
+        <option value="PENDING">Pendente</option>
+        <option value="PAID">Paga</option>
+        <option value="OVERDUE">Vencida</option>
+      </select>
+      <button class="btn-clear" (click)="resetFilters()">
+        <i class="bi bi-arrow-clockwise"></i> Limpar Filtros
+      </button>
+    </div>
+
+    <!-- Tabela / Empty State -->
+    <div class="card" *ngIf="getFilteredInvoices().length > 0">
+      <div class="table-scroll">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>Nº Fatura</th>
+              <th>Fornecedor</th>
+              <th>Encomenda (PO)</th>
+              <th>Recepção (GR)</th>
+              <th>Emissão / Vencimento</th>
+              <th>Valor Líquido</th>
+              <th>Imposto</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th class="text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let inv of getFilteredInvoices()">
+              <td><span class="code font-bold">{{ inv.invoiceNumber }}</span></td>
+              <td><b>{{ getSupplierName(inv.supplierId) }}</b></td>
+              <td>
+                <span class="code" *ngIf="inv.purchaseOrderId">{{ getOrderNumber(inv.purchaseOrderId) }}</span>
+                <span *ngIf="!inv.purchaseOrderId">-</span>
+              </td>
+              <td>
+                <span class="code" *ngIf="inv.receiptId">{{ getReceiptNumber(inv.receiptId) }}</span>
+                <span *ngIf="!inv.receiptId">-</span>
+              </td>
+              <td>{{ inv.invoiceDate }} <span style="color: var(--text-muted)">→ {{ inv.dueDate }}</span></td>
+              <td>{{ formatCurrency(inv.amount) }}</td>
+              <td>{{ formatCurrency(inv.taxAmount) }}</td>
+              <td><b style="color: var(--primary, #2563eb)">{{ formatCurrency(inv.totalAmount) }}</b></td>
+              <td>
+                <span
+                  class="tg"
+                  [ngClass]="{
+                    'tg-ok': inv.status === 'PAID',
+                    'tg-warn': inv.status === 'PENDING',
+                    'tg-err': inv.status === 'OVERDUE'
+                  }"
+                >
+                  {{ translateStatus(inv.status) }}
+                </span>
+              </td>
+              <td class="text-right">
+                <div class="actions">
+                  <button class="btn-icon" title="Editar" (click)="openInvoiceModal(inv)"><i class="bi bi-pencil"></i></button>
+                  <button class="btn-icon btn-danger" title="Excluir" (click)="deleteInvoice(inv)"><i class="bi bi-trash"></i></button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="getFilteredInvoices().length === 0">
+      <i class="bi bi-receipt-cutoff"></i>
+      <h3>Nenhuma fatura de fornecedor registrada</h3>
+      <p>Cadastre faturas recebidas de fornecedores para vinculação às ordens, recepções e controle de contas a pagar.</p>
+      <button class="btn-primary" (click)="openInvoiceModal()">
+        <i class="bi bi-plus-lg"></i> Registrar Primeira Fatura
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 5: CRONOGRAMA DE PAGAMENTOS ==================== -->
+  <div *ngIf="activeTab === 'schedules'">
+    <!-- KPI Row -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-icon c-blue"><i class="bi bi-calendar-check"></i></div>
+        <div><b>{{ schedules.length }}</b><span>Total Parcelas</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-blue"><i class="bi bi-wallet2"></i></div>
+        <div><b>{{ formatCurrency(getScheduleTotalAmount()) }}</b><span>Total Programado</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-green"><i class="bi bi-patch-check"></i></div>
+        <div><b>{{ formatCurrency(getSchedulePaidAmount()) }}</b><span>Total Liquidado</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon c-orange"><i class="bi bi-hourglass-top"></i></div>
+        <div><b>{{ getPendingSchedulesCount() }}</b><span>Parcelas em Aberto</span></div>
+      </div>
+    </div>
+
+    <!-- Filters Bar -->
+    <div class="filters-bar">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input
+          type="text"
+          placeholder="Buscar por forma de pagamento ou fatura..."
+          class="search-input"
+          [(ngModel)]="searchTerm"
+        />
+      </div>
+      <select class="filter-select" [(ngModel)]="statusFilter">
+        <option value="all">Todos os Status</option>
+        <option value="PENDING">Pendente</option>
+        <option value="PAID">Pago</option>
+        <option value="CANCELLED">Cancelado</option>
+      </select>
+      <button class="btn-clear" (click)="resetFilters()">
+        <i class="bi bi-arrow-clockwise"></i> Limpar Filtros
+      </button>
+    </div>
+
+    <!-- Tabela / Empty State -->
+    <div class="card" *ngIf="getFilteredSchedules().length > 0">
+      <div class="table-scroll">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th>ID Parcela</th>
+              <th>Fatura Fornecedor</th>
+              <th>Nº Transação</th>
+              <th>Data Vencimento</th>
+              <th>Valor Programado</th>
+              <th>Valor Pago</th>
+              <th>Forma Pagamento</th>
+              <th>Status</th>
+              <th>Data Pagamento</th>
+              <th class="text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let s of getFilteredSchedules()">
+              <td><span class="code font-bold">#{{ s.id }}</span></td>
+              <td><b>{{ getInvoiceNumber(s.supplierInvoiceId) }}</b></td>
+              <td><span class="code">{{ s.transactionNumber || '-' }}</span></td>
+              <td>{{ s.dueDate }}</td>
+              <td><b>{{ formatCurrency(s.scheduledAmount) }}</b></td>
+              <td>{{ formatCurrency(s.paidAmount) }}</td>
+              <td><span class="code">{{ translatePaymentMethod(s.paymentMethod) }}</span></td>
+              <td>
+                <span
+                  class="tg"
+                  [ngClass]="{
+                    'tg-ok': s.status === 'PAID',
+                    'tg-warn': s.status === 'PENDING',
+                    'tg-err': s.status === 'CANCELLED'
+                  }"
+                >
+                  {{ translateStatus(s.status) }}
+                </span>
+              </td>
+              <td>{{ s.paidDate || '-' }}</td>
+              <td class="text-right">
+                <div class="actions">
+                  <button class="btn-icon" title="Editar" (click)="openScheduleModal(s)"><i class="bi bi-pencil"></i></button>
+                  <button class="btn-icon btn-danger" title="Excluir" (click)="deleteSchedule(s)"><i class="bi bi-trash"></i></button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="getFilteredSchedules().length === 0">
+      <i class="bi bi-calendar-x"></i>
+      <h3>Nenhum pagamento programado registrado</h3>
+      <p>Gerencie o fluxo de pagamentos a fornecedores com parcelas, datas de vencimento e quitações.</p>
+      <button class="btn-primary" (click)="openScheduleModal()">
+        <i class="bi bi-plus-lg"></i> Agendar Primeiro Pagamento
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL ORDEM DE COMPRA (PO + ITEMS) ==================== -->
+<div class="modal-overlay" *ngIf="showOrderModal" (click)="closeOrderModal()">
+  <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3><i class="bi bi-cart-check"></i> {{ isEditingOrder ? 'Editar' : 'Nova' }} Ordem de Compra (Purchase Order)</h3>
+      <button class="modal-close" (click)="closeOrderModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nº da Ordem *</label>
+          <input type="text" class="form-input" [(ngModel)]="currentOrder.orderNumber" placeholder="Ex: PO-2026-0001" />
+        </div>
+        <div class="form-group">
+          <label>Fornecedor *</label>
+          <select class="form-input" [(ngModel)]="currentOrder.supplierId">
+            <option [ngValue]="undefined" disabled>Selecione um fornecedor</option>
+            <option *ngFor="let s of suppliers" [ngValue]="s.id">{{ s.supplierName }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Armazém Destino *</label>
+          <select class="form-input" [(ngModel)]="currentOrder.warehouseId">
+            <option [ngValue]="undefined" disabled>Selecione o armazém</option>
+            <option *ngFor="let w of warehouses" [ngValue]="w.id">{{ w.warehouseName }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Data da Ordem</label>
+          <input type="date" class="form-input" [(ngModel)]="currentOrder.orderDate" />
+        </div>
+        <div class="form-group">
+          <label>Previsão de Entrega</label>
+          <input type="date" class="form-input" [(ngModel)]="currentOrder.expectedDeliveryDate" />
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select class="form-input" [(ngModel)]="currentOrder.status">
+            <option value="DRAFT">Rascunho</option>
+            <option value="PENDING">Pendente</option>
+            <option value="CONFIRMED">Confirmada</option>
+            <option value="RECEIVED">Recebida</option>
+            <option value="CANCELLED">Cancelada</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Secção de Itens da Ordem de Compra (PurchaseOrderItem + Controlo de Recepção Parcial) -->
+      <div class="items-section-header">
+        <h4><i class="bi bi-box-seam"></i> Produtos Encomendados ({{ currentOrderItems.length }})</h4>
+        <button type="button" class="btn-add-item" (click)="addOrderItem()">
+          <i class="bi bi-plus-lg"></i> Adicionar Produto
+        </button>
+      </div>
+
+      <div class="modal-items-box">
+        <table class="modal-tbl" *ngIf="currentOrderItems.length > 0">
+          <thead>
+            <tr>
+              <th>Produto *</th>
+              <th style="width: 95px">Qtd Enc. *</th>
+              <th style="width: 90px" *ngIf="currentOrder.id">Qtd Rec.</th>
+              <th style="width: 90px" *ngIf="currentOrder.id">Pendente</th>
+              <th style="width: 130px">Custo Unit. (Kz)</th>
+              <th style="width: 130px">Subtotal</th>
+              <th style="width: 44px" class="text-right"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of currentOrderItems; let idx = index">
+              <td>
+                <select class="form-input" [(ngModel)]="item.productId">
+                  <option *ngFor="let p of products" [ngValue]="p.id">{{ p.productName }} ({{ p.sku }})</option>
+                </select>
+              </td>
+              <td>
+                <input
+                  type="number"
+                  class="form-input"
+                  [(ngModel)]="item.quantity"
+                  (input)="recalcOrderTotal()"
+                  min="1"
+                />
+              </td>
+              <td *ngIf="currentOrder.id">
+                <span class="tg tg-ok">{{ getReceivedQtyForOrderItem(currentOrder.id, item.productId) }}</span>
+              </td>
+              <td *ngIf="currentOrder.id">
+                <span
+                  class="tg"
+                  [ngClass]="getPendingQtyForOrderItem(currentOrder.id, item) > 0 ? 'tg-warn' : 'tg-ok'"
+                >
+                  {{ getPendingQtyForOrderItem(currentOrder.id, item) }}
+                </span>
+              </td>
+              <td>
+                <input
+                  type="number"
+                  class="form-input"
+                  [(ngModel)]="item.unitCost"
+                  (input)="recalcOrderTotal()"
+                  min="0"
+                />
+              </td>
+              <td>
+                <b>{{ formatCurrency((item.quantity || 0) * (item.unitCost || 0)) }}</b>
+              </td>
+              <td class="text-right">
+                <button type="button" class="btn-icon btn-danger" title="Remover item" (click)="removeOrderItem(idx)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="modal-items-empty" *ngIf="currentOrderItems.length === 0">
+          Nenhum produto adicionado. Clique em <b>+ Adicionar Produto</b> acima.
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Valor Total da Encomenda (Kz)</label>
+          <input type="number" class="form-input" [(ngModel)]="currentOrder.totalAmount" />
+        </div>
+        <div class="form-group">
+          <label>Criado por (ID Utilizador)</label>
+          <input type="number" class="form-input" [(ngModel)]="currentOrder.createdBy" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeOrderModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveOrder()">
+        <i class="bi bi-check-lg"></i> Salvar Ordem de Compra
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL REQUISIÇÃO (REQ + ITEMS) ==================== -->
+<div class="modal-overlay" *ngIf="showReqModal" (click)="closeReqModal()">
+  <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3><i class="bi bi-file-earmark-text"></i> {{ isEditingReq ? 'Editar' : 'Nova' }} Requisição Interna de Compra</h3>
+      <button class="modal-close" (click)="closeReqModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nº da Requisição *</label>
+          <input type="text" class="form-input" [(ngModel)]="currentReq.requisitionNumber" placeholder="Ex: REQ-2026-0001" />
+        </div>
+        <div class="form-group">
+          <label>Armazém Requisitante *</label>
+          <select class="form-input" [(ngModel)]="currentReq.warehouseId">
+            <option [ngValue]="undefined" disabled>Selecione o armazém</option>
+            <option *ngFor="let w of warehouses" [ngValue]="w.id">{{ w.warehouseName }}</option>
+            <option *ngIf="warehouses.length === 0" [ngValue]="1">Armazém Principal #1</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Data da Requisição</label>
+          <input type="date" class="form-input" [(ngModel)]="currentReq.requisitionDate" />
+        </div>
+        <div class="form-group">
+          <label>Solicitado por (ID Utilizador)</label>
+          <input type="number" class="form-input" [(ngModel)]="currentReq.requestedBy" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Prioridade</label>
+          <select class="form-input" [(ngModel)]="currentReq.priority">
+            <option value="LOW">Baixa</option>
+            <option value="MEDIUM">Média</option>
+            <option value="HIGH">Alta</option>
+            <option value="URGENT">Urgente</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status de Aprovação</label>
+          <select class="form-input" [(ngModel)]="currentReq.status">
+            <option value="PENDING">Pendente</option>
+            <option value="APPROVED">Aprovada</option>
+            <option value="REJECTED">Rejeitada</option>
+          </select>
+        </div>
+        <div class="form-group" *ngIf="currentReq.status === 'APPROVED'">
+          <label>Aprovado por (ID Gestor)</label>
+          <input type="number" class="form-input" [(ngModel)]="currentReq.approvedBy" />
+        </div>
+      </div>
+
+      <!-- Secção de Itens da Requisição (PurchaseRequisitionItem) -->
+      <div class="items-section-header">
+        <h4><i class="bi bi-list-check"></i> Itens Solicitados na Requisição ({{ currentReqItems.length }})</h4>
+        <button type="button" class="btn-add-item" (click)="addReqItem()">
+          <i class="bi bi-plus-lg"></i> Adicionar Linha
+        </button>
+      </div>
+
+      <div class="modal-items-box">
+        <table class="modal-tbl" *ngIf="currentReqItems.length > 0">
+          <thead>
+            <tr>
+              <th style="width: 130px">Qtd Solicitada *</th>
+              <th style="width: 130px">Qtd Aprovada</th>
+              <th>Descrição do Produto / Nota de Urgência</th>
+              <th style="width: 44px" class="text-right"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of currentReqItems; let idx = index">
+              <td>
+                <input type="number" class="form-input" [(ngModel)]="item.quantityRequested" min="1" />
+              </td>
+              <td>
+                <input type="number" class="form-input" [(ngModel)]="item.quantityApproved" min="0" />
+              </td>
+              <td>
+                <input
+                  type="text"
+                  class="form-input"
+                  [(ngModel)]="item.urgencyNote"
+                  placeholder="Produto/serviço solicitado e justificação de urgência..."
+                />
+              </td>
+              <td class="text-right">
+                <button type="button" class="btn-icon btn-danger" title="Remover item" (click)="removeReqItem(idx)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="form-group mb-3">
+        <label>Observações / Justificativa Geral</label>
+        <textarea class="form-input" [(ngModel)]="currentReq.notes" rows="2" placeholder="Motivo da compra, setor requisitante..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeReqModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveReq()">
+        <i class="bi bi-check-lg"></i> Salvar Requisição
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL COTAÇÃO (QUOTATION + ITEMS) ==================== -->
+<div class="modal-overlay" *ngIf="showQuotModal" (click)="closeQuotModal()">
+  <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3><i class="bi bi-clipboard-data"></i> {{ isEditingQuot ? 'Editar' : 'Nova' }} Cotação de Fornecedor</h3>
+      <button class="modal-close" (click)="closeQuotModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nº da Cotação *</label>
+          <input type="text" class="form-input" [(ngModel)]="currentQuot.quotationNumber" placeholder="Ex: COT-2026-0001" />
+        </div>
+        <div class="form-group">
+          <label>Requisição Associada (Opcional)</label>
+          <select class="form-input" [(ngModel)]="currentQuot.requisitionId">
+            <option [ngValue]="null">Sem requisição específica</option>
+            <option *ngFor="let r of requisitions" [ngValue]="r.id">
+              {{ r.requisitionNumber }} ({{ translatePriority(r.priority) }})
+            </option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Fornecedor *</label>
+          <select class="form-input" [(ngModel)]="currentQuot.supplierId">
+            <option [ngValue]="undefined" disabled>Selecione um fornecedor</option>
+            <option *ngFor="let s of suppliers" [ngValue]="s.id">{{ s.supplierName }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Data da Cotação</label>
+          <input type="date" class="form-input" [(ngModel)]="currentQuot.quotationDate" />
+        </div>
+        <div class="form-group">
+          <label>Válido Até</label>
+          <input type="date" class="form-input" [(ngModel)]="currentQuot.validUntil" />
+        </div>
+        <div class="form-group">
+          <label>Prazo de Entrega (Dias)</label>
+          <input type="number" class="form-input" [(ngModel)]="currentQuot.deliveryDays" />
+        </div>
+        <div class="form-group">
+          <label>Condições de Pagamento</label>
+          <input type="text" class="form-input" [(ngModel)]="currentQuot.paymentTerms" placeholder="Ex: 30 Dias, Pronto Pagamento" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Moeda</label>
+          <input type="text" class="form-input" [(ngModel)]="currentQuot.currency" placeholder="AOA, USD, EUR" />
+        </div>
+        <div class="form-group">
+          <label>Taxa de Câmbio</label>
+          <input type="number" class="form-input" [(ngModel)]="currentQuot.exchangeRate" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label>Status da Proposta</label>
+          <select class="form-input" [(ngModel)]="currentQuot.status">
+            <option value="PENDING">Em Análise / Pendente</option>
+            <option value="ACCEPTED">Selecionada / Aceite</option>
+            <option value="REJECTED">Rejeitada</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Secção de Itens da Cotação (SupplierQuotationItem) -->
+      <div class="items-section-header">
+        <h4><i class="bi bi-tags"></i> Itens e Condições Comerciais da Cotação ({{ currentQuotItems.length }})</h4>
+        <button type="button" class="btn-add-item" (click)="addQuotItem()">
+          <i class="bi bi-plus-lg"></i> Adicionar Item Cotado
+        </button>
+      </div>
+
+      <div class="modal-items-box">
+        <table class="modal-tbl" *ngIf="currentQuotItems.length > 0">
+          <thead>
+            <tr>
+              <th>Item de Requisição</th>
+              <th style="width: 90px">Qtd *</th>
+              <th style="width: 120px">Preço Unit.</th>
+              <th style="width: 85px">Desc. (%)</th>
+              <th style="width: 85px">Prazo (d)</th>
+              <th>Notas / Condições</th>
+              <th style="width: 115px">Subtotal</th>
+              <th style="width: 44px" class="text-right"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of currentQuotItems; let idx = index">
+              <td>
+                <select class="form-input" [(ngModel)]="item.requisitionItemId">
+                  <option [ngValue]="null">Item Avulso</option>
+                  <option *ngFor="let ri of requisitionItems" [ngValue]="ri.id">
+                    #{{ ri.id }} - {{ ri.urgencyNote || 'Qtd: ' + ri.quantityRequested }}
+                  </option>
+                </select>
+              </td>
+              <td>
+                <input
+                  type="number"
+                  class="form-input"
+                  [(ngModel)]="item.quantityOffered"
+                  (input)="recalcQuotationTotal()"
+                  min="1"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  class="form-input"
+                  [(ngModel)]="item.unitPrice"
+                  (input)="recalcQuotationTotal()"
+                  min="0"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  class="form-input"
+                  [(ngModel)]="item.discountPercent"
+                  (input)="recalcQuotationTotal()"
+                  min="0"
+                  max="100"
+                />
+              </td>
+              <td>
+                <input type="number" class="form-input" [(ngModel)]="item.deliveryDays" min="0" />
+              </td>
+              <td>
+                <input type="text" class="form-input" [(ngModel)]="item.notes" placeholder="Marca, garantia..." />
+              </td>
+              <td>
+                <b>{{ formatCurrency(getQuotItemSubtotal(item)) }}</b>
+              </td>
+              <td class="text-right">
+                <button type="button" class="btn-icon btn-danger" title="Remover item" (click)="removeQuotItem(idx)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Valor Total da Proposta (Kz)</label>
+          <input type="number" class="form-input" [(ngModel)]="currentQuot.totalAmount" />
+        </div>
+        <div class="form-group">
+          <label>Observações da Proposta</label>
+          <input type="text" class="form-input" [(ngModel)]="currentQuot.notes" placeholder="Validade comercial, frete incluso..." />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeQuotModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveQuot()">
+        <i class="bi bi-check-lg"></i> Salvar Cotação
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL FATURA DE FORNECEDOR (SUPPLIER INVOICE) ==================== -->
+<div class="modal-overlay" *ngIf="showInvoiceModal" (click)="closeInvoiceModal()">
+  <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3><i class="bi bi-receipt"></i> {{ isEditingInvoice ? 'Editar' : 'Nova' }} Fatura de Fornecedor (Supplier Invoice)</h3>
+      <button class="modal-close" (click)="closeInvoiceModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nº da Fatura / Nota *</label>
+          <input type="text" class="form-input" [(ngModel)]="currentInvoice.invoiceNumber" placeholder="Ex: FT-2026/001, NC-2026/01" />
+        </div>
+        <div class="form-group">
+          <label>Fornecedor *</label>
+          <select class="form-input" [(ngModel)]="currentInvoice.supplierId">
+            <option [ngValue]="undefined" disabled>Selecione um fornecedor</option>
+            <option *ngFor="let s of suppliers" [ngValue]="s.id">{{ s.supplierName }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select class="form-input" [(ngModel)]="currentInvoice.status">
+            <option value="PENDING">Pendente</option>
+            <option value="PAID">Paga</option>
+            <option value="OVERDUE">Vencida</option>
+            <option value="CANCELLED">Cancelada</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Vínculo 3-Way Match: Encomenda (Purchase Order) e Recepção (Goods Receipt) -->
+      <div class="form-row">
+        <div class="form-group">
+          <label>Encomenda Associada (Purchase Order)</label>
+          <select class="form-input" [(ngModel)]="currentInvoice.purchaseOrderId" (change)="onInvoicePoChange()">
+            <option [ngValue]="null">Sem vínculo direto a PO</option>
+            <option *ngFor="let o of orders" [ngValue]="o.id">
+              {{ o.orderNumber }} - {{ getSupplierName(o.supplierId) }} ({{ formatCurrency(o.totalAmount) }})
+            </option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Recepção Física Associada (Goods Receipt)</label>
+          <select class="form-input" [(ngModel)]="currentInvoice.receiptId">
+            <option [ngValue]="null">Sem vínculo direto a Recepção</option>
+            <option *ngFor="let r of receipts" [ngValue]="r.id">
+              {{ r.receiptNumber }} (Guia: {{ r.documentNumber || '-' }})
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Data de Emissão</label>
+          <input type="date" class="form-input" [(ngModel)]="currentInvoice.invoiceDate" />
+        </div>
+        <div class="form-group">
+          <label>Data de Vencimento</label>
+          <input type="date" class="form-input" [(ngModel)]="currentInvoice.dueDate" />
+        </div>
+        <div class="form-group">
+          <label>Condições de Pagamento</label>
+          <input type="text" class="form-input" [(ngModel)]="currentInvoice.paymentTerms" placeholder="Ex: 30/60 Dias, Fatura Parcial" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Valor Líquido (Kz)</label>
+          <input type="number" class="form-input" [(ngModel)]="currentInvoice.amount" />
+        </div>
+        <div class="form-group">
+          <label>Imposto / IVA (Kz)</label>
+          <input type="number" class="form-input" [(ngModel)]="currentInvoice.taxAmount" />
+        </div>
+        <div class="form-group">
+          <label>Moeda & Câmbio</label>
+          <div style="display:flex; gap:8px">
+            <input type="text" class="form-input" style="width:90px" [(ngModel)]="currentInvoice.currency" placeholder="AOA" />
+            <input type="number" class="form-input" [(ngModel)]="currentInvoice.exchangeRate" step="0.01" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>URL do Documento / XML Fiscal</label>
+          <input type="text" class="form-input" [(ngModel)]="currentInvoice.xmlUrl" placeholder="https://..." />
+        </div>
+        <div class="form-group">
+          <label>Observações (Fatura parcial, Nota de Crédito/Débito)</label>
+          <input type="text" class="form-input" [(ngModel)]="currentInvoice.notes" placeholder="Detalhes da cobrança..." />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeInvoiceModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveInvoice()">
+        <i class="bi bi-check-lg"></i> Salvar Fatura
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL CRONOGRAMA DE PAGAMENTO ==================== -->
+<div class="modal-overlay" *ngIf="showScheduleModal" (click)="closeScheduleModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3><i class="bi bi-calendar-check"></i> {{ isEditingSchedule ? 'Editar' : 'Novo' }} Pagamento Programado</h3>
+      <button class="modal-close" (click)="closeScheduleModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group mb-3">
+        <label>Fatura Associada *</label>
+        <select class="form-input" [(ngModel)]="currentSchedule.supplierInvoiceId">
+          <option [ngValue]="undefined" disabled>Selecione a fatura</option>
+          <option *ngFor="let i of invoices" [ngValue]="i.id">
+            Fatura {{ i.invoiceNumber }} - {{ getSupplierName(i.supplierId) }} (Total: {{ formatCurrency(i.totalAmount) }})
+          </option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Data de Vencimento</label>
+          <input type="date" class="form-input" [(ngModel)]="currentSchedule.dueDate" />
+        </div>
+        <div class="form-group">
+          <label>Valor Programado (Kz) *</label>
+          <input type="number" class="form-input" [(ngModel)]="currentSchedule.scheduledAmount" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Forma de Pagamento</label>
+          <select class="form-input" [(ngModel)]="currentSchedule.paymentMethod">
+            <option value="TRANSFER">Transferência Bancária</option>
+            <option value="CASH">Dinheiro</option>
+            <option value="CARD">Cartão</option>
+            <option value="CHECK">Cheque</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select class="form-input" [(ngModel)]="currentSchedule.status">
+            <option value="PENDING">Pendente</option>
+            <option value="PAID">Pago</option>
+            <option value="CANCELLED">Cancelado</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Valor Pago (Kz)</label>
+          <input type="number" class="form-input" [(ngModel)]="currentSchedule.paidAmount" />
+        </div>
+        <div class="form-group">
+          <label>Data do Pagamento Efetivo</label>
+          <input type="date" class="form-input" [(ngModel)]="currentSchedule.paidDate" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nº Transação Financeira (Opcional)</label>
+          <input type="number" class="form-input" [(ngModel)]="currentSchedule.transactionNumber" placeholder="Ex: 24" />
+        </div>
+        <div class="form-group">
+          <label>Observações</label>
+          <input type="text" class="form-input" [(ngModel)]="currentSchedule.notes" placeholder="Nº comprovativo, parcela 1/3..." />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-clear" (click)="closeScheduleModal()">Cancelar</button>
+      <button class="btn-primary" (click)="saveSchedule()">
+        <i class="bi bi-check-lg"></i> Salvar Parcela
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,96 @@
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-section">
+      <div class="footer-logo">
+        <i class="bi bi-box-seam"></i>
+        <h3>Stock Manager</h3>
+        <p>{{ 'footer.tagline' | translate }}</p>
+      </div>
+      <div class="footer-description">
+        <p>{{ 'footer.description' | translate }}</p>
+      </div>
+      <div class="footer-social">
+        <a *ngFor="let social of socialLinks"
+           [href]="social.url"
+           target="_blank"
+           rel="noopener noreferrer"
+           [attr.aria-label]="translate(social.labelKey)"
+           class="social-link">
+          <i [class]="social.icon"></i>
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-section">
+      <h4><i class="bi bi-link-45deg"></i> {{ 'footer.quick_links' | translate }}</h4>
+      <ul class="footer-links">
+        <li *ngFor="let link of quickLinks">
+          <a [routerLink]="link.path">
+            <i class="bi bi-chevron-right"></i>
+            {{ link.labelKey | translate }}
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="footer-section">
+      <h4><i class="bi bi-question-circle"></i> {{ 'footer.support' | translate }}</h4>
+      <ul class="footer-links">
+        <li *ngFor="let link of supportLinks">
+          <a [routerLink]="link.path">
+            <i class="bi bi-chevron-right"></i>
+            {{ link.labelKey | translate }}
+          </a>
+        </li>
+      </ul>
+      <div class="footer-contact">
+        <p><i class="bi bi-envelope"></i> {{ 'footer.support_email' | translate }}</p>
+        <p><i class="bi bi-telephone"></i> {{ 'footer.support_phone' | translate }}</p>
+        <p><i class="bi bi-clock"></i> {{ 'footer.hours' | translate }}</p>
+      </div>
+    </div>
+
+    <div class="footer-section">
+      <h4><i class="bi bi-shield-check"></i> {{ 'footer.legal' | translate }}</h4>
+      <ul class="footer-links">
+        <li *ngFor="let link of legalLinks">
+          <a [routerLink]="link.path">
+            <i class="bi bi-chevron-right"></i>
+            {{ link.labelKey | translate }}
+          </a>
+        </li>
+      </ul>
+
+      <!-- Seletor de Idioma -->
+      <div class="language-selector">
+        <button class="language-btn" (click)="toggleLanguageMenu()">
+          <span class="language-flag">{{ getLanguageFlag(currentLanguage) }}</span>
+          <span class="language-name">{{ getLanguageName() }}</span>
+          <i class="bi bi-chevron-down" [class.rotated]="showLanguageMenu"></i>
+        </button>
+        <div class="language-dropdown" *ngIf="showLanguageMenu">
+          <button *ngFor="let lang of languages"
+                  class="language-option"
+                  [class.active]="currentLanguage === lang.code"
+                  (click)="changeLanguage(lang.code)">
+            <span class="language-flag">{{ lang.flag }}</span>
+            <span class="language-name">{{ translate(lang.labelKey) }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="footer-version">
+        <p><i class="bi bi-code-slash"></i> {{ 'footer.version' | translate }} {{ version }}</p>
+        <p><i class="bi bi-c-circle"></i> {{ currentYear }} Stock Manager</p>
+        <p><i class="bi bi-shield-lock"></i> {{ 'footer.rights' | translate }}</p>
+        <p><i class="bi bi-person-gear"></i> {{ 'footer.developed_by' | translate }} {{ 'footer.company_name' | translate }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="footer-bottom-content">
+      <p>&copy; {{ currentYear }} Stock Manager - {{ 'footer.tagline' | translate }}. {{ 'footer.developed_by' | translate }} {{ 'footer.company_name' | translate }}</p>
+    </div>
+  </div>
+</footer>
