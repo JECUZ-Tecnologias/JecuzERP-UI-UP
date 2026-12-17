@@ -43,26 +43,26 @@ export class Footer implements OnInit, OnDestroy {
 
   // Links úteis
   quickLinks: QuickLink[] = [
-    { path: '/dashboard', labelKey: 'footer.dashboard' },
-    { path: '/armazens', labelKey: 'footer.warehouses' },
-    { path: '/produtos', labelKey: 'footer.products' },
-    { path: '/movimentos/historico', labelKey: 'footer.movements' },
-    { path: '/relatorios', labelKey: 'footer.reports' }
+    { path: '/stock-management/dashboard', labelKey: 'footer.dashboard' },
+    { path: '/stock-management/warehouses', labelKey: 'footer.warehouses' },
+    { path: '/stock-management/products', labelKey: 'footer.products' },
+    { path: '/stock-management/history', labelKey: 'footer.movements' },
+    { path: '/stock-management/reports', labelKey: 'footer.reports' }
   ];
 
   // Links de suporte
   supportLinks: QuickLink[] = [
-    { path: '/ajuda', labelKey: 'footer.help_center' },
-    { path: '/faq', labelKey: 'footer.faq' },
-    { path: '/contato', labelKey: 'footer.contact' },
-    { path: '/suporte', labelKey: 'footer.tech_support' }
+    { path: '/stock-management/help', labelKey: 'footer.help_center' },
+    { path: '/stock-management/faq', labelKey: 'footer.faq' },
+    { path: '/stock-management/contact', labelKey: 'footer.contact' },
+    { path: '/stock-management/technical-support', labelKey: 'footer.tech_support' }
   ];
 
   // Links legais
   legalLinks: LegalLink[] = [
-    { path: '/termos', labelKey: 'footer.terms' },
-    { path: '/privacidade', labelKey: 'footer.privacy' },
-    { path: '/cookies', labelKey: 'footer.cookies' }
+    { path: '/stock-management/terms', labelKey: 'footer.terms' },
+    { path: '/stock-management/privacy', labelKey: 'footer.privacy' },
+    { path: '/stock-management/cookies', labelKey: 'footer.cookies' }
   ];
 
   // Redes sociais
