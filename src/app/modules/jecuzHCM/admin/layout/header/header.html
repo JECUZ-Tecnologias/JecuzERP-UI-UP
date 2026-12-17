@@ -1,8 +1,8 @@
-<nav class="navbar navbar-expand px-4 header-navbar">
-  <div class="container-fluid px-0 d-flex align-items-center justify-content-between">
+<nav class="header-navbar">
+  <div class="header-inner">
 
-    <!-- Lado esquerdo: hambúrguer + título -->
-    <div class="d-flex align-items-center gap-3">
+    <!-- Lado esquerdo: hambúrguer + logótipo + módulo -->
+    <div class="header-left">
       <button
         type="button"
         class="hamburger-btn"
@@ -15,33 +15,29 @@
         <span class="hamburger-line"></span>
       </button>
 
-      <div class="title-block d-flex flex-column">
-        <h1 class="h5 mb-0 fw-bold text-dark">Dashboard</h1>
-        <span class="small text-muted fw-medium">{{ today() }}</span>
+      <div class="brand">
+        <span class="logo-box">
+          <i class="bi bi-people"></i>
+          <img src="img/logo-icon.png" alt="Logótipo" class="logo-img" (error)="$any($event.target).style.display='none'" />
+        </span>
+        <div class="title-block">
+          <h1>Jerp HCM</h1>
+          <span>{{ today() }}</span>
+        </div>
       </div>
     </div>
 
     <!-- Lado direito: ações e avatar -->
-    <div class="d-flex align-items-center gap-3">
+    <div class="header-right">
 
       <!-- Tema -->
-      <button
-        type="button"
-        class="icon-btn"
-        (click)="toggleTheme()"
-        title="Alternar tema"
-      >
-        <i class="bi bi-brightness-high fs-5"></i>
+      <button type="button" class="icon-btn" (click)="toggleTheme()" title="Alternar tema" aria-label="Alternar tema">
+        <i class="bi bi-brightness-high"></i>
       </button>
 
       <!-- Notificações -->
-      <button
-        type="button"
-        class="icon-btn position-relative"
-        (click)="toggleNotifications()"
-        title="Notificações"
-      >
-        <i class="bi bi-bell fs-5"></i>
+      <button type="button" class="icon-btn" (click)="toggleNotifications()" title="Notificações" aria-label="Notificações">
+        <i class="bi bi-bell"></i>
         <span class="badge-count">3</span>
       </button>
 
@@ -65,26 +61,23 @@
 
         @if (userMenuOpen) {
           <div class="dropdown-panel" (click)="$event.stopPropagation()">
-            <div class="px-3 py-3 border-bottom">
-              <span class="d-block fw-bold text-dark">{{ currentUser.name }}</span>
-              <span class="d-block small text-muted">{{ currentUser.email }}</span>
+            <div class="panel-head">
+              <span class="avatar-lg">{{ currentUser.name.charAt(0) }}</span>
+              <span class="panel-name">{{ currentUser.name }}</span>
+              <span class="panel-mail">{{ currentUser.email }}</span>
             </div>
-            <div class="py-2">
+            <div class="panel-list">
               <button class="dropdown-item-custom" type="button">
-                <i class="bi bi-person me-2"></i> Perfil
+                <i class="bi bi-person"></i> Perfil
               </button>
               <button class="dropdown-item-custom" type="button">
-                <i class="bi bi-gear me-2"></i> Definições
+                <i class="bi bi-gear"></i> Definições
               </button>
             </div>
-            <hr class="dropdown-divider my-1" />
-            <div class="py-2">
-              <button
-                class="dropdown-item-custom text-danger"
-                type="button"
-                (click)="openLogoutModal()"
-              >
-                <i class="bi bi-box-arrow-right me-2"></i> Terminar Sessão
+            <hr class="panel-divider" />
+            <div class="panel-list">
+              <button class="dropdown-item-custom text-danger" type="button" (click)="openLogoutModal()">
+                <i class="bi bi-box-arrow-right"></i> Terminar Sessão
               </button>
             </div>
           </div>

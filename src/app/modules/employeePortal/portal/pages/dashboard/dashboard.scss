@@ -112,6 +112,7 @@ button, select { font-family: inherit; }
     padding: 0 16px;
     border-radius: 14px;
     background: var(--card-bg);
+    box-shadow: var(--shadow-pill);
     color: var(--text-muted);
 
     input {
@@ -171,6 +172,7 @@ button, select { font-family: inherit; }
   height: 40px;
   border-radius: 12px;
   background: var(--card-bg);
+  box-shadow: var(--shadow-pill);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -240,6 +242,7 @@ button, select { font-family: inherit; }
 .btn-primary {
   background: linear-gradient(90deg, var(--blue), var(--aqua));
   color: #ffffff;
+  box-shadow: 0 6px 16px rgba(15, 74, 123, 0.28);
 
   &:hover { filter: brightness(1.08); }
 
@@ -254,23 +257,26 @@ button, select { font-family: inherit; }
 .btn-secondary {
   background: var(--card-bg);
   color: var(--blue);
+  box-shadow: var(--shadow-pill);
 }
 
 /* ===== KPI ROW ===== */
 .kpi-row {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 18px;
+  grid-template-columns: repeat(6, minmax(0, 1fr)); /* sempre 6 numa só linha */
+  gap: clamp(8px, 1.1vw, 14px);
+  margin-bottom: 16px;
+  container-type: inline-size; /* adapta o cartão à largura real (com ou sem sidebar) */
 }
 
 .kpi-card {
   background-color: var(--card-bg);
-  padding: 16px 18px;
-  border-radius: 18px;
+  padding: 12px 14px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  min-width: 0;
   box-shadow: var(--shadow-card);
   transition: transform 0.2s, box-shadow 0.2s;
   cursor: pointer;
@@ -285,14 +291,14 @@ button, select { font-family: inherit; }
     --c: var(--blue);
     --p: 70;
     position: relative;
-    width: 46px;
-    height: 46px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 16px;
+    font-size: 14px;
     color: var(--text-main);
     background: conic-gradient(var(--c) calc(var(--p) * 1%), var(--track) 0);
 
@@ -300,7 +306,7 @@ button, select { font-family: inherit; }
     &::before {
       content: '';
       position: absolute;
-      inset: 4.5px;
+      inset: 4px;
       border-radius: 50%;
       background: var(--card-bg);
     }
@@ -320,24 +326,46 @@ button, select { font-family: inherit; }
     min-width: 0;
 
     .value {
-      font-size: 20px;
+      font-size: 17px;
       font-weight: 600;
       color: var(--text-main);
       line-height: 1.15;
     }
 
+    .value, .label, .kpi-hint { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
     .label {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-main);
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
     .kpi-hint {
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--text-muted);
       margin-top: 1px;
     }
   }
+}
+
+/* Cartões mais estreitos: ícone por cima do texto, continuam as 6 colunas */
+@container (max-width: 1000px) {
+  .kpi-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 10px 12px;
+    .kpi-info { width: 100%; }
+    .kpi-info .value { font-size: 16px; }
+  }
+}
+@container (max-width: 640px) {
+  .kpi-card .kpi-info .kpi-hint { display: none; }
+  .kpi-card .kpi-ring { width: 32px; height: 32px; font-size: 12px; }
+}
+/* Só em telemóvel (cabem mal 6 colunas): 3 por linha */
+@container (max-width: 440px) {
+  .kpi-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* ===== ACESSO RÁPIDO ===== */
@@ -1240,10 +1268,6 @@ select.select-pill {
 }
 
 /* ===== RESPONSIVIDADE ===== */
-@media (max-width: 1400px) {
-  .kpi-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
 @media (max-width: 1200px) {
   .charts-row-1,
   .charts-row-2,
@@ -1253,7 +1277,6 @@ select.select-pill {
 
 @media (max-width: 768px) {
   .dashboard-wrapper { padding: 16px; }
-  .kpi-row { grid-template-columns: 1fr 1fr; }
   .triple-row { grid-template-columns: 1fr; }
   .dashboard-header { flex-direction: column; align-items: flex-start; }
   .header-tools { width: 100%; }
@@ -1265,6 +1288,5 @@ select.select-pill {
 }
 
 @media (max-width: 480px) {
-  .kpi-row { grid-template-columns: 1fr; }
   .header-actions .sort-label { display: none; }
 }
