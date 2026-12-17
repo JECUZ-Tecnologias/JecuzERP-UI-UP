@@ -1,101 +1,128 @@
 /* ============================================
-   NAVBAR - ESTILO PROFISSIONAL
+   NAVBAR DO STOCK — mesmo estilo do cabeçalho do portal
    ============================================ */
 
-.navbar {
-  background: #ffffff;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-  padding: 0 24px;
-  height: 64px;
+:host { display: block; position: sticky; top: 0; z-index: 1000; }
+
+.kooli-header {
+  background: var(--header-bg, #12a0f9);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(48, 145, 255, 0.2);
+  height: 56px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  position: sticky; top: 0; margin: 0;
-  z-index: 50;
-  border-bottom: 1px solid #e2e8f0;
+  gap: 12px;
+  padding: 0 16px;
+  position: relative;
 }
 
-/* Lado esquerdo */
-.navbar-left {
-  display: flex;
-  align-items: center;
-  gap: 16px;
+.kooli-header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+.kooli-hamburger {
+  background: transparent; border: none; color: #fff; font-size: 20px; cursor: pointer;
+  width: 34px; height: 34px; border-radius: 6px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; transition: background .2s;
+  &:hover { background: rgba(255, 255, 255, 0.15); }
 }
 
-.hamburger-btn {
-  width: 40px; height: 40px; border-radius: 10px;
-  background: transparent; border: none; color: #475569;
-  font-size: 1.4rem; cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
-  transition: all 0.15s;
-}
-.hamburger-btn:hover { background: #f1f5f9; color: #1e293b; }
-
+.page-info { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 .page-title {
-  font-size: 1.05rem; font-weight: 600; color: #1e293b; margin: 0;
-  line-height: 1.3;
+  display: block; margin: 0; font-size: 15px; font-weight: 700; color: #fff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .page-subtitle {
-  font-size: 0.75rem; color: #94a3b8; margin: 0; font-weight: 400;
+  display: block; margin: 0; font-size: 11px; color: #e0f2fe;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
-/* Lado direito */
-.navbar-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.kooli-actions-area { display: flex; align-items: center; gap: 12px; }
+
+.kooli-icon-btn {
+  position: relative; background: none; border: none; color: #fff; font-size: 18px; cursor: pointer;
+  width: 34px; height: 34px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center; transition: background .2s;
+  &:hover { background: rgba(255, 255, 255, 0.15); }
+  .kooli-badge {
+    position: absolute; top: -2px; right: -2px;
+    min-width: 15px; height: 15px; padding: 0 3px; box-sizing: border-box;
+    background: #ef4444; color: #fff; font-size: 9px; font-weight: 700; border-radius: 999px;
+    display: flex; align-items: center; justify-content: center;
+  }
 }
 
-/* Avatar */
-.user-avatar-simple {
-  width: 38px; height: 38px; border-radius: 50%;
-  overflow: hidden; cursor: pointer;
-  border: 2px solid #e2e8f0; transition: all 0.2s;
-  flex-shrink: 0;
-}
-.user-avatar-simple:hover {
-  border-color: #667eea;
-  box-shadow: 0 0 0 3px rgba(102,126,234,0.12);
-}
-.user-avatar-simple img {
-  width: 100%; height: 100%; object-fit: cover;
+.kooli-user-block { position: relative; }
+
+.kooli-user-trigger {
+  display: flex; align-items: center; gap: 6px; cursor: pointer; padding: 3px;
+  background: none; border: none; color: inherit; font-family: inherit; border-radius: 6px; transition: background .2s;
+  &:hover { background: rgba(255, 255, 255, 0.15); }
+  &.open .kooli-chevron { transform: rotate(180deg); }
 }
 
-/* ===== RESPONSIVO ===== */
+.kooli-user-img {
+  width: 30px; height: 30px; border-radius: 50%; object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.5); background: #e0f2fe;
+}
+
+.kooli-user-info {
+  display: flex; flex-direction: column; line-height: 1.15; text-align: left;
+  strong { font-size: 12px; text-transform: capitalize; }
+  span { font-size: 10px; color: #cffafe; }
+}
+.kooli-chevron { font-size: 10px; transition: transform .3s; }
+
+/* Logótipo (com ícone de reserva se a imagem não existir) */
+.kooli-logo-area { display: flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; font-weight: 700; font-size: 15px; flex-shrink: 0; }
+.logo-box {
+  position: relative; width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.2); display: grid; place-items: center; font-size: 16px; overflow: hidden;
+  .kooli-logo-icon { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: transparent; }
+}
+
+/* Foto do utilizador (inicial por defeito se não houver foto) */
+.avatar {
+  position: relative; display: inline-grid; place-items: center; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+  background: linear-gradient(135deg, #0f4a7b, #22b8cf); color: #fff; font-weight: 700;
+  .ini { text-transform: uppercase; font-size: 13px; }
+  img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  &.big { width: 48px; height: 48px; border: 2px solid #fff; margin-bottom: 6px; .ini { font-size: 20px; } }
+}
+
+/* Dropdown */
+.kooli-dropdown-menu {
+  position: absolute; top: 100%; right: 0; width: 220px; margin-top: 2px;
+  background: #fff; color: #333; border-radius: 10px; overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  opacity: 0; visibility: hidden; transform: translateY(-8px); transition: all .25s ease; z-index: 1001;
+  &.show { opacity: 1; visibility: visible; transform: translateY(0); }
+}
+.kooli-dropdown-header {
+  background: var(--header-bg, #12a0f9); color: #fff; padding: 14px; text-align: center;
+  img { width: 48px; height: 48px; border-radius: 50%; border: 2px solid #fff; margin-bottom: 6px; object-fit: cover; }
+  h4 { margin: 0 0 2px; font-size: 14px; text-transform: capitalize; }
+  p { margin: 0; font-size: 11px; opacity: .85; overflow-wrap: anywhere; }
+}
+.kooli-dropdown-list {
+  list-style: none; margin: 0; padding: 6px 0;
+  li a {
+    display: flex; align-items: center; gap: 10px; padding: 9px 16px;
+    color: #555; font-size: 13px; text-decoration: none; cursor: pointer; transition: background .2s;
+    &:hover { background: #f1f8fd; color: #0284c7; }
+    i { width: 18px; text-align: center; }
+  }
+  .kooli-logout { color: #ef4444; &:hover { background: #fef2f2; color: #dc2626; } }
+}
+.kooli-dropdown-divider { height: 1px; background: #eee; margin: 4px 0; }
+
+/* Responsivo */
 @media (max-width: 768px) {
-  .navbar { padding: 0 16px; }
-  .page-title { font-size: 0.95rem; }
+  .kooli-header { padding: 0 10px; height: 52px; }
+  .kooli-actions-area { gap: 8px; }
+  .kooli-user-info, .kooli-chevron { display: none; }
+  .kooli-user-img { width: 28px; height: 28px; }
 }
-
 @media (max-width: 480px) {
-  .page-subtitle { display: none; }
+  .page-title { font-size: 13px; }
+  .kooli-icon-btn { font-size: 16px; }
 }
-
-/* Botão sino */
-.notif-bell-btn {
-  width: 40px; height: 40px; border-radius: 10px;
-  background: transparent; border: none; color: #475569;
-  font-size: 1.2rem; cursor: pointer; position: relative;
-  display: flex; align-items: center; justify-content: center;
-  transition: all 0.15s;
-}
-.notif-bell-btn:hover { background: #f1f5f9; color: #1e293b; }
-.notif-bell-badge {
-  position: absolute; top: 2px; right: 4px;
-  background: #ef4444; color: white; border-radius: 50%;
-  width: 16px; height: 16px; font-size: 9px; font-weight: 700;
-  display: flex; align-items: center; justify-content: center;
-}
-
-
-
-
-
-.navbar { background: var(--bg-surface); border-bottom: 1px solid var(--border); }
-.page-title { color: var(--text-primary); }
-.page-subtitle { color: var(--text-muted); }
-.hamburger-btn { color: var(--text-secondary); }
-.hamburger-btn:hover { background: var(--bg-surface-hover); }
-.notif-bell-btn { color: var(--text-secondary); }
-.notif-bell-btn:hover { background: var(--bg-surface-hover); }
-.user-avatar-simple { border-color: var(--border); }

@@ -1,4 +1,4 @@
-import { Component, OnInit, Renderer2, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, OnInit, Renderer2, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -17,13 +17,14 @@ import { BranchModel } from '../../core/models/branch.model';
   templateUrl: './warehouses.html',
   styleUrls: ['./warehouses.scss'],
 })
-export class Warehouses implements OnInit {
+export class Warehouses implements OnInit, AfterViewInit {
   private readonly warehouseService = inject(WarehouseService);
   private readonly binService = inject(LocationBinService);
   private readonly branchService = inject(BranchService);
   private readonly notification = inject(StockNotificationService);
   private readonly renderer = inject(Renderer2);
   private readonly router = inject(Router);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   // Tabs
   activeTab: 'warehouses' | 'bins' = 'warehouses';
@@ -77,6 +78,27 @@ export class Warehouses implements OnInit {
     this.loadBranches();
     this.loadWarehouses();
     this.loadBins();
+  }
+
+  ngAfterViewInit(): void {
+    this.removeShellGutters();
+  }
+
+  /** Só visual: anula o padding do layout para o fundo ocupar 100% da largura e altura. */
+  @HostListener('window:resize')
+  removeShellGutters(): void {
+    const host = this.host.nativeElement;
+    const sides: [string, string][] = [['top', '--pad-t'], ['right', '--pad-r'], ['bottom', '--pad-b'], ['left', '--pad-l']];
+    for (const [side, prop] of sides) {
+      let el = host.parentElement;
+      let value = 0;
+      while (el && el !== document.body) {
+        const v = parseFloat(getComputedStyle(el).getPropertyValue(`padding-${side}`)) || 0;
+        if (v > 0) { value = v; break; }
+        el = el.parentElement;
+      }
+      host.style.setProperty(prop, `${value}px`);
+    }
   }
 
   // ---------------------------------------------------------------------------

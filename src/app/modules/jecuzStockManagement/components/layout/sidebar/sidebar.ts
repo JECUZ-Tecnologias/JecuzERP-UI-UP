@@ -30,18 +30,18 @@ export class Sidebar implements OnInit, OnDestroy, AfterViewInit {
   private modalInstance: any;
 
   menuItems = [
-    { path: '/stk/dashboard', icon: 'bi bi-speedometer2', labelKey: 'dashboard.title', exact: true },
-    { path: '/stk/warehouses', icon: 'bi bi-building', labelKey: 'warehouses.title', exact: false },
-    { path: '/stk/products', icon: 'bi bi-box-seam', labelKey: 'products.title', exact: false },
+    { path: '/stock-management/dashboard', icon: 'bi bi-speedometer2', labelKey: 'dashboard.title', exact: true },
+    { path: '/stock-management/warehouses', icon: 'bi bi-building', labelKey: 'warehouses.title', exact: false },
+    { path: '/stock-management/products', icon: 'bi bi-box-seam', labelKey: 'products.title', exact: false },
     {
       labelKey: 'movements.title',
       icon: 'bi bi-arrow-left-right',
       open: false,
       children: [
-        { path: '/stk/stock-entry', icon: 'bi bi-arrow-down-circle', labelKey: 'movements.entry_title' },
-        { path: '/stk/stock-exit', icon: 'bi bi-arrow-up-circle', labelKey: 'movements.output_title' },
-        { path: '/stk/transfer', icon: 'bi bi-shuffle', labelKey: 'movements.transfer_title' },
-        { path: '/stk/history', icon: 'bi bi-clock-history', labelKey: 'movements.history' }
+        { path: '/stock-management/stock-entry', icon: 'bi bi-arrow-down-circle', labelKey: 'movements.entry_title' },
+        { path: '/stock-management/stock-exit', icon: 'bi bi-arrow-up-circle', labelKey: 'movements.output_title' },
+        { path: '/stock-management/transfer', icon: 'bi bi-shuffle', labelKey: 'movements.transfer_title' },
+        { path: '/stock-management/history', icon: 'bi bi-clock-history', labelKey: 'movements.history' }
       ]
     },
     {
@@ -49,30 +49,30 @@ export class Sidebar implements OnInit, OnDestroy, AfterViewInit {
       icon: 'bi bi-bag-check',
       open: false,
       children: [
-        { path: '/stk/purchases', icon: 'bi bi-cart-check', labelKey: 'purchases.orders' },
-        { path: '/stk/purchase-requisitions', icon: 'bi bi-file-earmark-text', labelKey: 'purchases.requisitions' },
-        { path: '/stk/supplier-quotations', icon: 'bi bi-clipboard-data', labelKey: 'purchases.quotations' },
-        { path: '/stk/supplier-invoices', icon: 'bi bi-receipt', labelKey: 'purchases.invoices' },
-        { path: '/stk/payment-schedules', icon: 'bi bi-calendar-check', labelKey: 'purchases.schedules' }
+        { path: '/stock-management/purchases', icon: 'bi bi-cart-check', labelKey: 'purchases.orders' },
+        { path: '/stock-management/purchase-requisitions', icon: 'bi bi-file-earmark-text', labelKey: 'purchases.requisitions' },
+        { path: '/stock-management/supplier-quotations', icon: 'bi bi-clipboard-data', labelKey: 'purchases.quotations' },
+        { path: '/stock-management/supplier-invoices', icon: 'bi bi-receipt', labelKey: 'purchases.invoices' },
+        { path: '/stock-management/payment-schedules', icon: 'bi bi-calendar-check', labelKey: 'purchases.schedules' }
       ]
     },
-    { path: '/stk/stock', icon: 'bi bi-pie-chart', labelKey: 'stock.title', exact: false },
-    { path: '/stk/clients', icon: 'bi bi-people', labelKey: 'clients.title', exact: false },
-    { path: '/stk/sales', icon: 'bi bi-cart', labelKey: 'sales.title', exact: false },
+    { path: '/stock-management/stock', icon: 'bi bi-pie-chart', labelKey: 'stock.title', exact: false },
+    { path: '/stock-management/clients', icon: 'bi bi-people', labelKey: 'clients.title', exact: false },
+    { path: '/stock-management/sales', icon: 'bi bi-cart', labelKey: 'sales.title', exact: false },
     {
       labelKey: 'invoicing.title',
       icon: 'bi bi-receipt',
       open: false,
       children: [
-        { path: '/stk/invoices', icon: 'bi bi-file-earmark-text', labelKey: 'invoicing.invoices' },
-        { path: '/stk/credit-notes', icon: 'bi bi-file-earmark-x', labelKey: 'invoicing.credit_notes' },
-        { path: '/stk/delivery-notes', icon: 'bi bi-truck', labelKey: 'invoicing.delivery_notes' },
-        { path: '/stk/payments', icon: 'bi bi-credit-card', labelKey: 'invoicing.payments' }
+        { path: '/stock-management/invoices', icon: 'bi bi-file-earmark-text', labelKey: 'invoicing.invoices' },
+        { path: '/stock-management/credit-notes', icon: 'bi bi-file-earmark-x', labelKey: 'invoicing.credit_notes' },
+        { path: '/stock-management/delivery-notes', icon: 'bi bi-truck', labelKey: 'invoicing.delivery_notes' },
+        { path: '/stock-management/payments', icon: 'bi bi-credit-card', labelKey: 'invoicing.payments' }
       ]
     },
-    { path: '/stk/reports', icon: 'bi bi-graph-up', labelKey: 'reports.title', exact: false },
-    { path: '/stk/users', icon: 'bi bi-person-badge', labelKey: 'users.title', exact: false },
-    { path: '/stk/settings', icon: 'bi bi-gear', labelKey: 'settings.title', exact: false }
+    { path: '/stock-management/reports', icon: 'bi bi-graph-up', labelKey: 'reports.title', exact: false },
+    { path: '/stock-management/users', icon: 'bi bi-person-badge', labelKey: 'users.title', exact: false },
+    { path: '/stock-management/settings', icon: 'bi bi-gear', labelKey: 'settings.title', exact: false }
   ];
 
   constructor(
@@ -212,7 +212,7 @@ export class Sidebar implements OnInit, OnDestroy, AfterViewInit {
     });
   }
 
-  // Método para alternar o tema
+  // MÃ©todo para alternar o tema
   toggleTheme(): void {
     this.themeService.toggleTheme();
     this.isDarkMode = this.themeService.isDark();
@@ -223,7 +223,7 @@ export class Sidebar implements OnInit, OnDestroy, AfterViewInit {
     if (this.modalInstance) {
       this.modalInstance.show();
     } else {
-      console.error('Modal não inicializado');
+      console.error('Modal nÃ£o inicializado');
       if (confirm(this.languageService.translate('common.confirm'))) {
         this.confirmLogout();
       }

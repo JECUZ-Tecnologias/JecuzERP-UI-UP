@@ -1,71 +1,85 @@
 <div class="dash">
-  <!-- Header -->
-  <div class="dash-top">
-    <div>
-      <h1>Bem-vindo, {{ userName }}</h1>
-      <p>Visão geral do sistema de Stock Manager • {{ todayFormatted }}</p>
-    </div>
-    <div class="dash-date">
-      <i class="bi bi-calendar3"></i> <span>{{ todayFormatted }}</span>
-    </div>
-  </div>
 
-  <!-- KPIs -->
-  <div class="dash-kpis">
-    <div class="kpi" [routerLink]="['/stk/warehouses']" style="cursor: pointer;">
-      <div class="kpi-icon c-blue"><i class="bi bi-building"></i></div>
-      <div>
+  <!-- ============ Cabeçalho ============ -->
+  <header class="dash-top">
+    <div class="titles">
+      <h1>Bem-vindo, {{ displayName }}</h1>
+      <p>Visão geral do sistema de Stock Manager</p>
+    </div>
+    <div class="top-actions">
+      <span class="dash-date"><i class="bi bi-calendar3"></i> {{ todayFormatted }}</span>
+      <button type="button" class="btn-refresh" (click)="loadDashboardData()" [disabled]="isLoading">
+        <i class="bi bi-arrow-repeat" [class.spin]="isLoading"></i> Atualizar
+      </button>
+    </div>
+  </header>
+
+  @if (failed.length) {
+    <div class="alert-bar" role="alert">
+      <i class="bi bi-exclamation-triangle"></i>
+      <span>Não foi possível carregar: <strong>{{ failed.join(', ') }}</strong>.</span>
+      <button type="button" (click)="loadDashboardData()">Tentar novamente</button>
+    </div>
+  }
+
+  <!-- ============ KPIs ============ -->
+  <section class="dash-kpis" aria-label="Indicadores">
+    <a class="kpi" [routerLink]="['/stock-management/warehouses']">
+      <span class="kpi-icon"><i class="bi bi-building"></i></span>
+      <div class="kpi-body">
         <b>{{ totalWarehouses }}</b>
         <span>Armazéns Cadastrados</span>
-        <small class="up">{{ activeWarehouses }} ativos</small>
+        <small><i class="bi bi-check-circle"></i> {{ activeWarehouses }} ativos</small>
       </div>
-    </div>
-    <div class="kpi" [routerLink]="['/stk/products']" style="cursor: pointer;">
-      <div class="kpi-icon c-green"><i class="bi bi-box-seam"></i></div>
-      <div>
+    </a>
+    <a class="kpi" [routerLink]="['/stock-management/products']">
+      <span class="kpi-icon"><i class="bi bi-box-seam"></i></span>
+      <div class="kpi-body">
         <b>{{ totalProducts }}</b>
         <span>Produtos no Catálogo</span>
-        <small class="up">Sincronizado</small>
+        <small><i class="bi bi-arrow-repeat"></i> Sincronizado</small>
       </div>
-    </div>
-    <div class="kpi" [routerLink]="['/stk/stock']" style="cursor: pointer;">
-      <div class="kpi-icon c-orange"><i class="bi bi-geo-alt"></i></div>
-      <div>
+    </a>
+    <a class="kpi" [routerLink]="['/stock-management/stock']">
+      <span class="kpi-icon"><i class="bi bi-geo-alt"></i></span>
+      <div class="kpi-body">
         <b>{{ totalAllocations }}</b>
         <span>Posições em Stock</span>
-        <small class="up">{{ totalStockUnits }} unidades</small>
+        <small><i class="bi bi-boxes"></i> {{ totalStockUnits }} unidades</small>
       </div>
-    </div>
-    <div class="kpi" [routerLink]="['/stk/stock']" style="cursor: pointer;">
-      <div class="kpi-icon c-pink"><i class="bi bi-boxes"></i></div>
-      <div>
+    </a>
+    <a class="kpi" [routerLink]="['/stock-management/stock']">
+      <span class="kpi-icon"><i class="bi bi-boxes"></i></span>
+      <div class="kpi-body">
         <b>{{ totalStockUnits }}</b>
         <span>Unidades Totais</span>
-        <small class="up">Armazenadas</small>
+        <small><i class="bi bi-archive"></i> Armazenadas</small>
       </div>
-    </div>
-  </div>
+    </a>
+  </section>
 
-  <!-- Grid Principal -->
+  <!-- ============ Grelha principal ============ -->
   <div class="dash-main">
-    <!-- Coluna Esquerda -->
+
+    <!-- Coluna esquerda -->
     <div class="dash-left">
-      <!-- Gráfico -->
-      <div class="card">
+
+      <section class="card">
         <div class="card-head">
-          <h3>Movimentações Recentes</h3>
-          <span class="badge">Últimos dias</span>
+          <h3><span class="icon-wrap"><i class="bi bi-graph-up"></i></span> Movimentações Recentes</h3>
+          <span class="pill">Últimos dias</span>
         </div>
         <div class="card-body">
-          <canvas id="movementsChart" style="max-height:250px; width:100%"></canvas>
+          <div class="chart-box">
+            <canvas id="movementsChart"></canvas>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Tabela Produtos Recentes -->
-      <div class="card">
+      <section class="card">
         <div class="card-head">
-          <h3>Produtos no Sistema</h3>
-          <a [routerLink]="['/stk/products']">Ver Todos os Produtos →</a>
+          <h3><span class="icon-wrap"><i class="bi bi-box-seam"></i></span> Produtos no Sistema</h3>
+          <a class="card-link" [routerLink]="['/stock-management/products']">Ver todos <i class="bi bi-arrow-right"></i></a>
         </div>
         <div class="table-scroll">
           <table class="tbl">
@@ -74,120 +88,134 @@
                 <th>SKU</th>
                 <th>Nome do Produto</th>
                 <th>Código de Barras</th>
-                <th>Status</th>
+                <th>Estado</th>
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let p of recentProducts">
-                <td><span class="code">{{ p.sku || 'N/A' }}</span></td>
-                <td><b>{{ p.productName }}</b></td>
-                <td><code>{{ p.barcode || '-' }}</code></td>
-                <td>
-                  <span class="tg" [class.tg-ok]="p.isActive" [class.tg-out]="!p.isActive">
-                    {{ p.isActive ? 'Ativo' : 'Inativo' }}
-                  </span>
-                </td>
-              </tr>
-              <tr *ngIf="recentProducts.length === 0">
-                <td colspan="4" class="text-center py-4 text-muted">
-                  Nenhum produto registado no sistema.
-                </td>
-              </tr>
+              @for (p of recentProducts; track p.id) {
+                <tr>
+                  <td><span class="code">{{ p.sku || 'N/A' }}</span></td>
+                  <td><b>{{ p.productName }}</b></td>
+                  <td><code>{{ p.barcode || '-' }}</code></td>
+                  <td>
+                    <span class="tg" [class.tg-ok]="p.isActive" [class.tg-off]="!p.isActive">
+                      <i class="bi bi-circle-fill"></i> {{ p.isActive ? 'Ativo' : 'Inativo' }}
+                    </span>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="4" class="empty-cell">
+                    <i class="bi bi-inbox"></i>
+                    {{ isLoading ? 'A carregar…' : 'Nenhum produto registado no sistema.' }}
+                  </td>
+                </tr>
+              }
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
     </div>
 
-    <!-- Coluna Direita -->
+    <!-- Coluna direita -->
     <div class="dash-right">
-      <!-- Acesso Rápido -->
-      <div class="card">
+
+      <section class="card">
         <div class="card-head">
-          <h3><i class="bi bi-lightning-charge"></i> Gestão do Módulo</h3>
+          <h3><span class="icon-wrap"><i class="bi bi-lightning-charge"></i></span> Gestão do Módulo</h3>
         </div>
         <div class="card-body">
           <div class="quick-links">
-            <a [routerLink]="['/stk/warehouses']" class="quick-item">
-              <i class="bi bi-building"></i>
-              <div>
-                <b>Armazéns & Bins</b>
-                <span>Gerenciar centros de estocagem</span>
-              </div>
+            <a [routerLink]="['/stock-management/warehouses']" class="quick-item">
+              <span class="q-icon"><i class="bi bi-building"></i></span>
+              <div><b>Armazéns &amp; Bins</b><span>Gerir centros de estocagem</span></div>
+              <i class="bi bi-chevron-right chev"></i>
             </a>
-            <a [routerLink]="['/stk/products']" class="quick-item">
-              <i class="bi bi-box-seam"></i>
-              <div>
-                <b>Catálogo de Artigos</b>
-                <span>Produtos, categorias e marcas</span>
-              </div>
+            <a [routerLink]="['/stock-management/products']" class="quick-item">
+              <span class="q-icon"><i class="bi bi-box-seam"></i></span>
+              <div><b>Catálogo de Artigos</b><span>Produtos, categorias e marcas</span></div>
+              <i class="bi bi-chevron-right chev"></i>
             </a>
-            <a [routerLink]="['/stk/stock']" class="quick-item">
-              <i class="bi bi-pie-chart"></i>
-              <div>
-                <b>Posições de Stock</b>
-                <span>Alocação por bin e quantidade</span>
-              </div>
+            <a [routerLink]="['/stock-management/stock']" class="quick-item">
+              <span class="q-icon"><i class="bi bi-pie-chart"></i></span>
+              <div><b>Posições de Stock</b><span>Alocação por bin e quantidade</span></div>
+              <i class="bi bi-chevron-right chev"></i>
             </a>
-            <a [routerLink]="['/stk/settings']" class="quick-item">
-              <i class="bi bi-diagram-3"></i>
-              <div>
-                <b>Filiais (Branches)</b>
-                <span>Configurar sedes e sucursais</span>
-              </div>
+            <a [routerLink]="['/stock-management/settings']" class="quick-item">
+              <span class="q-icon"><i class="bi bi-diagram-3"></i></span>
+              <div><b>Filiais (Branches)</b><span>Configurar sedes e sucursais</span></div>
+              <i class="bi bi-chevron-right chev"></i>
             </a>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Resumo de Alocações Recentes -->
-      <div class="card">
+      <section class="card">
         <div class="card-head">
-          <h3>Posições de Stock Ativas</h3>
-          <a [routerLink]="['/stk/stock']">Ver Todas →</a>
+          <h3><span class="icon-wrap"><i class="bi bi-geo-alt"></i></span> Posições de Stock Ativas</h3>
+          <a class="card-link" [routerLink]="['/stock-management/stock']">Ver todas <i class="bi bi-arrow-right"></i></a>
         </div>
         <div class="card-body">
-          <div class="stock-item" *ngFor="let s of stockLocations.slice(0, 5)">
-            <div class="stock-info">
-              <b>{{ getProductName(s.productId) }}</b>
-              <span>Posição Alocada • {{ s.lotId ? 'Com Lote' : 'Sem lote' }}</span>
+          @if (stockLocations.length) {
+            <div class="mini-stats">
+              <span><b>{{ positionsWithLot }}</b> com lote</span>
+              <span><b>{{ stockLocations.length - positionsWithLot }}</b> sem lote</span>
             </div>
-            <div class="stock-qty">
-              <b>{{ s.quantity }} un</b>
+          }
+          @for (s of stockLocations.slice(0, 5); track $index) {
+            <div class="stock-item">
+              <div class="stock-info">
+                <b>{{ getProductName(s.productId) }}</b>
+                <span>Posição alocada • {{ s.lotId ? 'Com lote' : 'Sem lote' }}</span>
+              </div>
+              <span class="stock-qty">{{ s.quantity }} un</span>
             </div>
-          </div>
-          <div *ngIf="stockLocations.length === 0" class="text-center text-muted py-3">
-            Nenhuma posição alocada.
-          </div>
+          } @empty {
+            <div class="empty-block">
+              <i class="bi bi-inbox"></i>
+              {{ isLoading ? 'A carregar…' : 'Nenhuma posição alocada.' }}
+            </div>
+          }
         </div>
-      </div>
+      </section>
     </div>
   </div>
 
-  <!-- Armazéns do Sistema -->
-  <div class="card">
+  <!-- ============ Armazéns ============ -->
+  <section class="card">
     <div class="card-head">
-      <h3>Armazéns do Sistema</h3>
-      <a [routerLink]="['/stk/warehouses']">Gerenciar Armazéns →</a>
+      <h3><span class="icon-wrap"><i class="bi bi-building"></i></span> Armazéns do Sistema</h3>
+      <a class="card-link" [routerLink]="['/stock-management/warehouses']">Gerir armazéns <i class="bi bi-arrow-right"></i></a>
     </div>
     <div class="card-body">
-      <div class="wh-grid" *ngIf="warehouses.length > 0">
-        <div class="wh-card" *ngFor="let w of warehouses">
-          <div class="wh-top">
-            <b>{{ w.warehouseName }}</b>
-            <span class="tg" [class.tg-ok]="w.isActive" [class.tg-pen]="!w.isActive">
-              {{ w.isActive ? 'Ativo' : 'Inativo' }}
-            </span>
-          </div>
-          <div class="wh-info">
-            <span><i class="bi bi-geo-alt"></i> Filial: <b>{{ getBranchName(w.branchId) }}</b></span>
-            <span>{{ w.isActive ? 'Em Operação' : 'Desativado' }}</span>
-          </div>
+      @if (warehouses.length) {
+        <div class="wh-grid">
+          @for (w of warehouses; track $index) {
+            <a class="wh-card" [routerLink]="['/stock-management/warehouses']">
+              <div class="wh-top">
+                <span class="wh-icon"><i class="bi bi-building"></i></span>
+                <span class="tg" [class.tg-ok]="w.isActive" [class.tg-off]="!w.isActive">
+                  <i class="bi bi-circle-fill"></i> {{ w.isActive ? 'Ativo' : 'Inativo' }}
+                </span>
+              </div>
+              <b class="wh-name">{{ w.warehouseName }}</b>
+              <div class="wh-info">
+                <span><i class="bi bi-diagram-3"></i> {{ getBranchName(w.branchId) }}</span>
+                <span>{{ w.isActive ? 'Em operação' : 'Desativado' }}</span>
+              </div>
+            </a>
+          }
         </div>
-      </div>
-      <div class="empty-wh text-center text-muted py-4" *ngIf="warehouses.length === 0">
-        Nenhum armazém registado. Registe o primeiro em <a [routerLink]="['/stk/warehouses']">Armazéns</a>.
-      </div>
+      } @else {
+        <div class="empty-block">
+          <i class="bi bi-building"></i>
+          @if (isLoading) { A carregar… } @else {
+            Nenhum armazém registado. Registe o primeiro em
+            <a [routerLink]="['/stock-management/warehouses']">Armazéns</a>.
+          }
+        </div>
+      }
     </div>
-  </div>
+  </section>
+
 </div>

@@ -1,30 +1,68 @@
-<nav class="navbar">
-  <div class="navbar-left">
-    <button class="hamburger-btn" (click)="toggleMenu()">
+<header class="kooli-header">
+  <div class="kooli-header-left">
+    <button type="button" class="kooli-hamburger" (click)="toggleMenu()" title="Menu" aria-label="Abrir menu">
       <i class="bi bi-list"></i>
     </button>
 
-    <div class="page-info">
-      <h2 class="page-title">{{ currentPageTitle }}</h2>
-      <p class="page-subtitle" *ngIf="!isMobile">{{ currentPageSubtitle }}</p>
-    </div>
+    <a routerLink="/stock-management/dashboard" class="kooli-logo-area" title="Início">
+      <span class="logo-box">
+        <i class="bi bi-box-seam"></i>
+        <img src="img/stock-icon.png" alt="Logótipo" class="kooli-logo-icon" (error)="$any($event.target).style.display='none'" />
+      </span>
+      <span class="page-info">
+        <span class="page-title">Gestão de Stock</span>
+        @if (currentPageTitle) {
+          <span class="page-subtitle">{{ currentPageTitle }}</span>
+        }
+      </span>
+    </a>
   </div>
 
-  <div class="navbar-right">
-    <!-- Botão Notificações -->
-    <button class="notif-bell-btn" routerLink="/notificacoes" title="Notificações">
+  <div class="kooli-actions-area">
+    <!-- Notificações -->
+    <button type="button" class="kooli-icon-btn" routerLink="/stock-management/notifications" title="Notificações" aria-label="Notificações">
       <i class="bi bi-bell"></i>
-      <span class="notif-bell-badge" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+      @if (unreadCount > 0) {
+        <span class="kooli-badge">{{ unreadCount > 9 ? '9+' : unreadCount }}</span>
+      }
     </button>
 
-    <!-- Avatar -->
-    <div class="user-avatar-simple" routerLink="/profile" title="Perfil">
-      <img src="img/user001.jpg" alt="Avatar">
+    <!-- Utilizador -->
+    <div class="kooli-user-block" (mouseenter)="openUserMenu()" (mouseleave)="closeUserMenu()">
+      <button type="button" class="kooli-user-trigger" [class.open]="userMenuOpen" (click)="openUserMenu()" aria-haspopup="menu" [attr.aria-expanded]="userMenuOpen">
+        <span class="avatar kooli-user-img">
+          <span class="ini">{{ (userName || '?').charAt(0) }}</span>
+          @if (userAvatar) { <img [src]="userAvatar" alt="" (error)="$any($event.target).style.display='none'" /> }
+        </span>
+        <span class="kooli-user-info">
+          <strong>{{ userName }}</strong>
+          <span>{{ userRole }}</span>
+        </span>
+        <i class="bi bi-chevron-down kooli-chevron"></i>
+      </button>
+
+      <div class="kooli-dropdown-menu" [class.show]="userMenuOpen" role="menu">
+        <div class="kooli-dropdown-header">
+          <span class="avatar big">
+            <span class="ini">{{ (userName || '?').charAt(0) }}</span>
+            @if (userAvatar) { <img [src]="userAvatar" alt="" (error)="$any($event.target).style.display='none'" /> }
+          </span>
+          <h4>{{ userName }}</h4>
+          <p>{{ userEmail }}</p>
+        </div>
+        <ul class="kooli-dropdown-list">
+          <li><a (click)="goToProfile()" role="menuitem"><i class="bi bi-person"></i> Meu Perfil</a></li>
+          <li><a routerLink="/stock-management/notifications" role="menuitem"><i class="bi bi-bell"></i> Notificações</a></li>
+          <li><a (click)="goToSettings()" role="menuitem"><i class="bi bi-gear"></i> Configurações</a></li>
+          <li class="kooli-dropdown-divider" role="separator"></li>
+          <li><a class="kooli-logout" (click)="logout()" role="menuitem"><i class="bi bi-box-arrow-right"></i> Sair</a></li>
+        </ul>
+      </div>
     </div>
   </div>
-</nav>
+</header>
+
 <!-- Menu Modal -->
-<app-menu-modal *ngIf="showMenu" (close)="showMenu = false"></app-menu-modal>
-
-
-
+@if (showMenu) {
+  <app-menu-modal (close)="showMenu = false"></app-menu-modal>
+}

@@ -23,59 +23,59 @@ export class Navbar implements OnInit, OnDestroy {
   showNotifications: boolean = false;
   unreadCount: number = 5;
 
-  // Dados do usuário
-  userName: string = 'José Machado';
+  // Dados do usuÃ¡rio
+  userName: string = 'JosÃ© Machado';
   userEmail: string = 'jose.machado@jecuz.com';
   userRole: string = 'Administrador';
   userAvatar: string = 'img/user001.jpg';
 
-  // Título da página
+  // TÃ­tulo da pÃ¡gina
   currentPageTitle: string = 'Dashboard';
-  currentPageSubtitle: string = 'Visão geral do sistema';
+  currentPageSubtitle: string = 'VisÃ£o geral do sistema';
   isMobile: boolean = false;
 
   // Subscriptions
   private routerSubscription: Subscription;
   private languageSubscription: Subscription;
 
-  // Timeout para fechar menu do usuário
+  // Timeout para fechar menu do usuÃ¡rio
   private closeMenuTimeout: any;
 
-  // Configuração de títulos por rota
+  // ConfiguraÃ§Ã£o de tÃ­tulos por rota
   private pageConfig: { [key: string]: { titleKey: string, subtitleKey: string } } = {
-    '/stk/dashboard': { titleKey: 'dashboard.title', subtitleKey: 'dashboard.subtitle' },
-    '/stk/warehouses': { titleKey: 'warehouses.title', subtitleKey: 'warehouses.subtitle' },
-    '/stk/products': { titleKey: 'products.title', subtitleKey: 'products.subtitle' },
-    '/stk/movements': { titleKey: 'movements.title', subtitleKey: 'movements.subtitle' },
-    '/stk/stock-entry': { titleKey: 'movements.entry_title', subtitleKey: 'movements.entry_subtitle' },
-    '/stk/stock-exit': { titleKey: 'movements.output_title', subtitleKey: 'movements.output_subtitle' },
-    '/stk/transfer': { titleKey: 'movements.transfer_title', subtitleKey: 'movements.transfer_subtitle' },
-    '/stk/history': { titleKey: 'movements.history_title', subtitleKey: 'movements.history_subtitle' },
-    '/stk/stock': { titleKey: 'stock.title', subtitleKey: 'stock.subtitle' },
-    '/stk/clients': { titleKey: 'clients.title', subtitleKey: 'clients.subtitle' },
-    '/stk/sales': { titleKey: 'sales.title', subtitleKey: 'sales.subtitle' },
-    '/stk/reports': { titleKey: 'reports.title', subtitleKey: 'reports.subtitle' },
-    '/stk/users': { titleKey: 'users.title', subtitleKey: 'users.subtitle' },
-    '/stk/settings': { titleKey: 'settings.title', subtitleKey: 'settings.subtitle' },
-    '/stk/profile': { titleKey: 'profile.title', subtitleKey: 'profile.subtitle' },
-    '/stk/support': { titleKey: 'support.title', subtitleKey: 'support.subtitle' },
-    '/stk/technical-support': { titleKey: 'support.tech_support_title', subtitleKey: 'support.tech_support_subtitle' },
-    '/stk/faq': { titleKey: 'support.faq_title', subtitleKey: 'support.faq_subtitle' },
-    '/stk/contact': { titleKey: 'support.contact_title', subtitleKey: 'support.contact_subtitle' },
-    '/stk/terms': { titleKey: 'legal.terms_title', subtitleKey: 'legal.last_updated' },
-    '/stk/privacy': { titleKey: 'footer.privacy', subtitleKey: 'legal.last_updated' },
-    '/stk/cookies': { titleKey: 'cookies.title', subtitleKey: 'cookies.last_updated' },
-    '/stk/invoices': { titleKey: 'invoicing.invoices', subtitleKey: 'invoicing.subtitle' },
-    '/stk/credit-notes': { titleKey: 'invoicing.credit_notes', subtitleKey: 'invoicing.subtitle' },
-    '/stk/delivery-notes': { titleKey: 'invoicing.delivery_notes', subtitleKey: 'invoicing.subtitle' },
-    '/stk/payments': { titleKey: 'invoicing.payments', subtitleKey: 'invoicing.subtitle' },
-    '/stk/purchases': { titleKey: 'purchases.orders', subtitleKey: 'purchases.title' },
-    '/stk/purchase-orders': { titleKey: 'purchases.orders', subtitleKey: 'purchases.title' },
-    '/stk/purchase-requisitions': { titleKey: 'purchases.requisitions', subtitleKey: 'purchases.title' },
-    '/stk/supplier-quotations': { titleKey: 'purchases.quotations', subtitleKey: 'purchases.title' },
-    '/stk/supplier-invoices': { titleKey: 'purchases.invoices', subtitleKey: 'purchases.title' },
-    '/stk/payment-schedules': { titleKey: 'purchases.schedules', subtitleKey: 'purchases.title' },
-    '/stk/notifications': { titleKey: 'notifications.title', subtitleKey: '' },
+    '/stock-management/dashboard': { titleKey: 'dashboard.title', subtitleKey: 'dashboard.subtitle' },
+    '/stock-management/warehouses': { titleKey: 'warehouses.title', subtitleKey: 'warehouses.subtitle' },
+    '/stock-management/products': { titleKey: 'products.title', subtitleKey: 'products.subtitle' },
+    '/stock-management/movements': { titleKey: 'movements.title', subtitleKey: 'movements.subtitle' },
+    '/stock-management/stock-entry': { titleKey: 'movements.entry_title', subtitleKey: 'movements.entry_subtitle' },
+    '/stock-management/stock-exit': { titleKey: 'movements.output_title', subtitleKey: 'movements.output_subtitle' },
+    '/stock-management/transfer': { titleKey: 'movements.transfer_title', subtitleKey: 'movements.transfer_subtitle' },
+    '/stock-management/history': { titleKey: 'movements.history_title', subtitleKey: 'movements.history_subtitle' },
+    '/stock-management/stock': { titleKey: 'stock.title', subtitleKey: 'stock.subtitle' },
+    '/stock-management/clients': { titleKey: 'clients.title', subtitleKey: 'clients.subtitle' },
+    '/stock-management/sales': { titleKey: 'sales.title', subtitleKey: 'sales.subtitle' },
+    '/stock-management/reports': { titleKey: 'reports.title', subtitleKey: 'reports.subtitle' },
+    '/stock-management/users': { titleKey: 'users.title', subtitleKey: 'users.subtitle' },
+    '/stock-management/settings': { titleKey: 'settings.title', subtitleKey: 'settings.subtitle' },
+    '/stock-management/profile': { titleKey: 'profile.title', subtitleKey: 'profile.subtitle' },
+    '/stock-management/support': { titleKey: 'support.title', subtitleKey: 'support.subtitle' },
+    '/stock-management/technical-support': { titleKey: 'support.tech_support_title', subtitleKey: 'support.tech_support_subtitle' },
+    '/stock-management/faq': { titleKey: 'support.faq_title', subtitleKey: 'support.faq_subtitle' },
+    '/stock-management/contact': { titleKey: 'support.contact_title', subtitleKey: 'support.contact_subtitle' },
+    '/stock-management/terms': { titleKey: 'legal.terms_title', subtitleKey: 'legal.last_updated' },
+    '/stock-management/privacy': { titleKey: 'footer.privacy', subtitleKey: 'legal.last_updated' },
+    '/stock-management/cookies': { titleKey: 'cookies.title', subtitleKey: 'cookies.last_updated' },
+    '/stock-management/invoices': { titleKey: 'invoicing.invoices', subtitleKey: 'invoicing.subtitle' },
+    '/stock-management/credit-notes': { titleKey: 'invoicing.credit_notes', subtitleKey: 'invoicing.subtitle' },
+    '/stock-management/delivery-notes': { titleKey: 'invoicing.delivery_notes', subtitleKey: 'invoicing.subtitle' },
+    '/stock-management/payments': { titleKey: 'invoicing.payments', subtitleKey: 'invoicing.subtitle' },
+    '/stock-management/purchases': { titleKey: 'purchases.orders', subtitleKey: 'purchases.title' },
+    '/stock-management/purchase-orders': { titleKey: 'purchases.orders', subtitleKey: 'purchases.title' },
+    '/stock-management/purchase-requisitions': { titleKey: 'purchases.requisitions', subtitleKey: 'purchases.title' },
+    '/stock-management/supplier-quotations': { titleKey: 'purchases.quotations', subtitleKey: 'purchases.title' },
+    '/stock-management/supplier-invoices': { titleKey: 'purchases.invoices', subtitleKey: 'purchases.title' },
+    '/stock-management/payment-schedules': { titleKey: 'purchases.schedules', subtitleKey: 'purchases.title' },
+    '/stock-management/notifications': { titleKey: 'notifications.title', subtitleKey: '' },
   };
 
   constructor(
@@ -88,7 +88,7 @@ export class Navbar implements OnInit, OnDestroy {
     this.checkScreenSize();
     this.loadUserData();
 
-    // Atualizar título quando navegar
+    // Atualizar tÃ­tulo quando navegar
     this.routerSubscription = this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
     ).subscribe((event: NavigationEnd) => {
@@ -96,7 +96,7 @@ export class Navbar implements OnInit, OnDestroy {
       this.closeAllMenus();
     });
 
-    // Atualizar título quando mudar idioma
+    // Atualizar tÃ­tulo quando mudar idioma
     this.languageSubscription = this.languageService.language$.subscribe(() => {
       this.updatePageTitle(this.router.url);
       this.updateUserRole();
@@ -146,12 +146,12 @@ export class Navbar implements OnInit, OnDestroy {
 
   }
 
-  // ===== TRADUÇÃO =====
+  // ===== TRADUÃ‡ÃƒO =====
   translate(key: string): string {
     return this.languageService.translate(key);
   }
 
-  // ===== DADOS DO USUÁRIO =====
+  // ===== DADOS DO USUÃRIO =====
   loadUserData(): void {
     const email = this.authService.currentUserEmail;
     if (email) {
@@ -173,7 +173,7 @@ export class Navbar implements OnInit, OnDestroy {
     }
   }
 
-  // ===== TÍTULO DA PÁGINA =====
+  // ===== TÃTULO DA PÃGINA =====
   updatePageTitle(url: string): void {
     const cleanUrl = url.split('?')[0].split('#')[0];
 
@@ -213,7 +213,7 @@ export class Navbar implements OnInit, OnDestroy {
     this.sidebarService.toggleSidebar();
   }
 
-  // ===== MENU DO USUÁRIO (HOVER) =====
+  // ===== MENU DO USUÃRIO (HOVER) =====
   openUserMenu(): void {
     // Limpar timeout pendente
     if (this.closeMenuTimeout) {
@@ -248,7 +248,7 @@ export class Navbar implements OnInit, OnDestroy {
       this.closeMenuTimeout = null;
     }
     this.userMenuOpen = false;
-    this.router.navigate(['/stk/profile']);
+    this.router.navigate(['/stock-management/profile']);
   }
 
   goToSettings(): void {
@@ -257,7 +257,7 @@ export class Navbar implements OnInit, OnDestroy {
       this.closeMenuTimeout = null;
     }
     this.userMenuOpen = false;
-    this.router.navigate(['/stk/settings']);
+    this.router.navigate(['/stock-management/settings']);
   }
 
   logout(): void {

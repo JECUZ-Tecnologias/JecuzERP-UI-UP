@@ -4,6 +4,13 @@
 <!-- Modal -->
 <div class="menu-modal">
   <div class="menu-header">
+    <a class="menu-back-btn"
+       routerLink="/home"
+       (click)="closeModal()"
+       title="Voltar para Home"
+       aria-label="Voltar para Home">
+      <i class="bi bi-arrow-left"></i>
+    </a>
     <div class="menu-logo">
       <img src="logo-icon/logo.png" alt="Logo">
       <div>
@@ -35,7 +42,7 @@
           <span>{{ translate(item.labelKey) }}</span>
           <i class="bi" [class.bi-chevron-down]="!item.open" [class.bi-chevron-up]="item.open"></i>
         </div>
-        <div class="submenu-items" *ngIf="item.open || isSubmenuActive(item)">
+        <div class="submenu-items" *ngIf="item.open">
           <a *ngFor="let child of item.children"
              [routerLink]="child.path"
              routerLinkActive="active-link"
