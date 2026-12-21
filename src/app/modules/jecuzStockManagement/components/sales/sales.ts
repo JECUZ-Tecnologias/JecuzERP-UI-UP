@@ -1,4 +1,4 @@
-import { Component, OnInit, Renderer2 } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, OnInit, Renderer2, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../pipes/translate-pipe';
@@ -9,17 +9,41 @@ interface Sale { id: string; number: string; date: string; clientId: string; cli
   selector: 'app-sales', standalone: true, imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './sales.html', styleUrls: ['./sales.scss']
 })
-export class Sales implements OnInit {
+export class Sales implements OnInit, AfterViewInit {
+  private readonly renderer = inject(Renderer2);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
   totalSales = 0; totalValue = 0;
   sales: Sale[] = []; filteredSales: Sale[] = [];
   searchTerm = ''; statusFilter = 'all';
   showModal = false; isEditing = false; current: Sale = this.getEmpty();
-  clients = [{ id: '1', name: 'Empresa ABC' }, { id: '2', name: 'Com�rcio XYZ' }];
-  constructor(private renderer: Renderer2) {}
+  clients = [{ id: '1', name: 'Empresa ABC' }, { id: '2', name: 'Comércio XYZ' }];
+
+  ngAfterViewInit(): void {
+    this.removeShellGutters();
+  }
+
+  /** Só visual: anula o padding do layout para o fundo ocupar 100% da largura e altura. */
+  @HostListener('window:resize')
+  removeShellGutters(): void {
+    const host = this.host.nativeElement;
+    const sides: [string, string][] = [['top', '--pad-t'], ['right', '--pad-r'], ['bottom', '--pad-b'], ['left', '--pad-l']];
+    for (const [side, prop] of sides) {
+      let el = host.parentElement;
+      let value = 0;
+      while (el && el !== document.body) {
+        const v = parseFloat(getComputedStyle(el).getPropertyValue(`padding-${side}`)) || 0;
+        if (v > 0) { value = v; break; }
+        el = el.parentElement;
+      }
+      host.style.setProperty(prop, `${value}px`);
+    }
+  }
+
   ngOnInit(): void {
     this.sales = [
-      { id: '1', number: 'VND-001', date: '18/05/2025', clientId: '1', clientName: 'Empresa ABC', paymentMethod: 'Transfer�ncia', total: 225000, status: 'completed' },
-      { id: '2', number: 'VND-002', date: '18/05/2025', clientId: '2', clientName: 'Com�rcio XYZ', paymentMethod: 'Cart�o', total: 85000, status: 'pending' },
+      { id: '1', number: 'VND-001', date: '18/05/2025', clientId: '1', clientName: 'Empresa ABC', paymentMethod: 'Transferência', total: 225000, status: 'completed' },
+      { id: '2', number: 'VND-002', date: '18/05/2025', clientId: '2', clientName: 'Comércio XYZ', paymentMethod: 'Cartão', total: 85000, status: 'pending' },
     ];
     this.applyFilters();
   }

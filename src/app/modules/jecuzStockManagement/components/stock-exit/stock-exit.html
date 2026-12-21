@@ -1,11 +1,11 @@
-<div class="saida-page">
+<div class="page">
   <!-- Page Header -->
   <div class="page-header">
     <div>
       <h1>Saída de Stock (Expedição & Baixas)</h1>
       <p>Registo de saídas de produtos por venda, requisição interna ou ajuste de inventário</p>
     </div>
-    <button class="btn-primary" (click)="openModal()">
+    <button type="button" class="btn-primary" (click)="openModal()">
       <i class="bi bi-plus-lg"></i> Nova Saída
     </button>
   </div>
@@ -13,19 +13,19 @@
   <!-- KPI Row -->
   <div class="kpi-row">
     <div class="kpi-card">
-      <div class="kpi-icon c-blue"><i class="bi bi-arrow-up-circle"></i></div>
+      <span class="kpi-icon"><i class="bi bi-arrow-up-circle"></i></span>
       <div><b>{{ totalOutputs }}</b><span>Total de Saídas</span></div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-icon c-green"><i class="bi bi-box-seam"></i></div>
+      <span class="kpi-icon alt"><i class="bi bi-box-seam"></i></span>
       <div><b>{{ totalUnitsDispatched }}</b><span>Unidades Expedidas</span></div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-icon c-orange"><i class="bi bi-cart-check"></i></div>
+      <span class="kpi-icon"><i class="bi bi-cart-check"></i></span>
       <div><b>{{ salesOrderOutputs }}</b><span>Saídas por Venda</span></div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-icon c-purple"><i class="bi bi-building-gear"></i></div>
+      <span class="kpi-icon alt"><i class="bi bi-building-gear"></i></span>
       <div><b>{{ internalAdjustOutputs }}</b><span>Consumo Interno / Ajustes</span></div>
     </div>
   </div>
@@ -55,7 +55,7 @@
       <option value="ADJUSTMENT">Ajuste de Inventário</option>
       <option value="PURCHASE_ORDER">Ordem de Compra</option>
     </select>
-    <button class="btn-clear" (click)="resetFilters()">
+    <button type="button" class="btn-clear" (click)="resetFilters()">
       <i class="bi bi-arrow-clockwise"></i> Limpar Filtros
     </button>
   </div>
@@ -85,7 +85,7 @@
               <span class="tg tg-neutral">{{ getLotNumber(s.lotId) }}</span>
             </td>
             <td>
-              <b style="color: #dc2626">-{{ s.quantityChange < 0 ? -s.quantityChange : s.quantityChange }} un</b>
+              <b class="qty-out">-{{ s.quantityChange < 0 ? -s.quantityChange : s.quantityChange }} un</b>
             </td>
             <td>
               <span
@@ -102,10 +102,10 @@
             <td>{{ formatDate(s.transactionDate) }}</td>
             <td class="text-right">
               <div class="actions">
-                <button class="btn-icon" title="Editar / Ver Detalhes" (click)="openModal(s)">
+                <button type="button" class="btn-icon" title="Editar / Ver Detalhes" aria-label="Editar" (click)="openModal(s)">
                   <i class="bi bi-pencil"></i>
                 </button>
-                <button class="btn-icon btn-danger" title="Excluir" (click)="deleteOutput(s)">
+                <button type="button" class="btn-icon btn-danger" title="Excluir" aria-label="Excluir" (click)="deleteOutput(s)">
                   <i class="bi bi-trash"></i>
                 </button>
               </div>
@@ -121,7 +121,7 @@
     <i class="bi bi-box-arrow-up"></i>
     <h3>Nenhuma saída de mercadoria encontrada</h3>
     <p>Registe saídas de stock por expedição de vendas, requisições internas ou baixas de inventário.</p>
-    <button class="btn-primary" (click)="openModal()">
+    <button type="button" class="btn-primary" (click)="openModal()">
       <i class="bi bi-plus-lg"></i> Registar Primeira Saída
     </button>
   </div>
@@ -135,7 +135,7 @@
         <i class="bi bi-arrow-up-circle"></i>
         {{ isEditing ? 'Editar Saída de Mercadoria' : 'Nova Saída de Mercadoria' }}
       </h3>
-      <button class="modal-close" (click)="closeModal()">&times;</button>
+      <button type="button" class="modal-close" (click)="closeModal()"><i class="bi bi-x-lg"></i></button>
     </div>
 
     <div class="modal-body">
@@ -205,13 +205,13 @@
           </select>
           <div
             *ngIf="getSelectedCreditAccount() as creditAcc"
-            style="margin-top: 8px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-surface-alt); font-size: 0.82rem; display: flex; flex-wrap: wrap; gap: 16px; align-items: center;"
+            class="credit-box"
           >
             <span><b>Limite:</b> {{ formatCurrency(creditAcc.creditLimit) }}</span>
             <span><b>Utilizado:</b> {{ formatCurrency(creditAcc.currentBalance) }}</span>
             <span>
               <b>Disponível:</b>
-              <strong [style.color]="getAvailableCredit(creditAcc) >= calculateTotal() ? '#16a34a' : '#dc2626'">
+              <strong [class.ok]="getAvailableCredit(creditAcc) >= calculateTotal()" [class.bad]="getAvailableCredit(creditAcc) < calculateTotal()">
                 {{ formatCurrency(getAvailableCredit(creditAcc)) }}
               </strong>
             </span>
@@ -314,8 +314,8 @@
     </div>
 
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeModal()">Cancelar</button>
-      <button class="btn-primary" (click)="save()" [disabled]="isLoading">
+      <button type="button" class="btn-clear" (click)="closeModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="save()" [disabled]="isLoading">
         <i class="bi bi-check-lg"></i>
         {{ isLoading ? 'Gravando...' : isEditing ? 'Atualizar Saída' : 'Registar Saída de Stock' }}
       </button>

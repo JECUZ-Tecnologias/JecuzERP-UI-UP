@@ -1,4 +1,4 @@
-<div class="clientes-page">
+<div class="page">
   <!-- PAGE HEADER -->
   <div class="page-header">
     <div>
@@ -6,21 +6,21 @@
       <p>{{ 'clients.subtitle' | translate }}</p>
     </div>
     <div>
-      <button *ngIf="activeTab === 'suppliers'" class="btn-primary" (click)="openSupplierModal()">
+      <button type="button" *ngIf="activeTab === 'suppliers'" class="btn-primary" (click)="openSupplierModal()">
         <i class="bi bi-plus-lg"></i> {{ 'clients.new_supplier' | translate }}
       </button>
-      <button *ngIf="activeTab === 'clients'" class="btn-primary" (click)="openClientModal()">
+      <button type="button" *ngIf="activeTab === 'clients'" class="btn-primary" (click)="openClientModal()">
         <i class="bi bi-plus-lg"></i> {{ 'clients.new_client' | translate }}
       </button>
     </div>
   </div>
 
   <!-- SECTION TABS -->
-  <div class="tabs">
-    <button class="tab" [class.active]="activeTab === 'suppliers'" (click)="activeTab = 'suppliers'">
+  <div class="section-tabs">
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'suppliers'" (click)="activeTab = 'suppliers'">
       <i class="bi bi-truck me-1"></i> {{ 'clients.suppliers' | translate }} ({{ totalSuppliers }})
     </button>
-    <button class="tab" [class.active]="activeTab === 'clients'" (click)="activeTab = 'clients'">
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'clients'" (click)="activeTab = 'clients'">
       <i class="bi bi-people me-1"></i> {{ 'clients.clients' | translate }} ({{ totalClients }})
     </button>
   </div>
@@ -32,28 +32,28 @@
     <!-- KPIS -->
     <div class="kpi-row">
       <div class="kpi-card">
-        <div class="kpi-icon c-blue"><i class="bi bi-truck"></i></div>
+        <div class="kpi-icon"><i class="bi bi-truck"></i></div>
         <div>
           <b>{{ totalSuppliers }}</b>
           <span>Total Fornecedores</span>
         </div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-green"><i class="bi bi-check-circle"></i></div>
+        <div class="kpi-icon alt"><i class="bi bi-check-circle"></i></div>
         <div>
           <b>{{ activeSuppliers }}</b>
           <span>Fornecedores Ativos</span>
         </div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-purple"><i class="bi bi-patch-check"></i></div>
+        <div class="kpi-icon alt"><i class="bi bi-patch-check"></i></div>
         <div>
           <b>{{ homologatedSuppliers }}</b>
           <span>Homologados</span>
         </div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-orange"><i class="bi bi-speedometer2"></i></div>
+        <div class="kpi-icon"><i class="bi bi-speedometer2"></i></div>
         <div>
           <b>{{ avgIqfScore }}</b>
           <span>IQF Médio (0-100)</span>
@@ -81,7 +81,7 @@
         <option value="pending">Não Homologados</option>
       </select>
 
-      <button class="btn-clear" (click)="resetSupplierFilters()">
+      <button type="button" class="btn-clear" (click)="resetSupplierFilters()">
         <i class="bi bi-arrow-counterclockwise"></i> Limpar
       </button>
     </div>
@@ -140,23 +140,23 @@
                 </span>
               </td>
               <td>
-                <button class="tg tg-btn" [class.tg-ok]="s.isActive" [class.tg-out]="!s.isActive"
+                <button type="button" class="tg tg-btn" [class.tg-ok]="s.isActive" [class.tg-out]="!s.isActive"
                   (click)="toggleSupplierStatus(s, $event)" title="Clique para alternar status">
                   {{ s.isActive ? 'Ativo' : 'Inativo' }}
                 </button>
               </td>
               <td class="text-right">
                 <div class="actions">
-                  <button class="btn-icon" (click)="openRatingModal(s)" title="Avaliações / Ratings">
+                  <button type="button" class="btn-icon" (click)="openRatingModal(s)" title="Avaliações / Ratings">
                     <i class="bi bi-star"></i>
                   </button>
-                  <button class="btn-icon" (click)="openDocumentModal(s)" title="Documentos e Certidões">
+                  <button type="button" class="btn-icon" (click)="openDocumentModal(s)" title="Documentos e Certidões">
                     <i class="bi bi-file-earmark-text"></i>
                   </button>
-                  <button class="btn-icon" (click)="openSupplierModal(s)" title="Editar">
+                  <button type="button" class="btn-icon" (click)="openSupplierModal(s)" title="Editar">
                     <i class="bi bi-pencil"></i>
                   </button>
-                  <button class="btn-icon btn-danger" (click)="deleteSupplier(s)" title="Excluir">
+                  <button type="button" class="btn-icon btn-danger" (click)="deleteSupplier(s)" title="Excluir">
                     <i class="bi bi-trash"></i>
                   </button>
                 </div>
@@ -180,10 +180,10 @@
           fornecedores)
         </span>
         <div class="pagination-actions">
-          <button class="btn-page" [disabled]="supplierCurrentPage === 0" (click)="onSupplierPageChange(-1)">
+          <button type="button" class="btn-page" [disabled]="supplierCurrentPage === 0" (click)="onSupplierPageChange(-1)">
             <i class="bi bi-chevron-left"></i> Anterior
           </button>
-          <button class="btn-page" [disabled]="supplierCurrentPage >= supplierTotalPages - 1"
+          <button type="button" class="btn-page" [disabled]="supplierCurrentPage >= supplierTotalPages - 1"
             (click)="onSupplierPageChange(1)">
             Próxima <i class="bi bi-chevron-right"></i>
           </button>
@@ -199,14 +199,14 @@
     <!-- KPIS -->
     <div class="kpi-row">
       <div class="kpi-card">
-        <div class="kpi-icon c-blue"><i class="bi bi-people"></i></div>
+        <div class="kpi-icon"><i class="bi bi-people"></i></div>
         <div>
           <b>{{ totalClients }}</b>
           <span>Total Clientes</span>
         </div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-green"><i class="bi bi-check-circle"></i></div>
+        <div class="kpi-icon alt"><i class="bi bi-check-circle"></i></div>
         <div>
           <b>{{ activeClients }}</b>
           <span>Clientes Ativos</span>
@@ -252,11 +252,11 @@
               </td>
               <td class="text-right">
                 <div class="actions">
-                  <button class="btn-icon" (click)="openCreditModal(c)" title="Conta de Crédito">
+                  <button type="button" class="btn-icon" (click)="openCreditModal(c)" title="Conta de Crédito">
                     <i class="bi bi-credit-card"></i>
                   </button>
-                  <button class="btn-icon" (click)="openClientModal(c)"><i class="bi bi-pencil"></i></button>
-                  <button class="btn-icon btn-danger" (click)="deleteClient(c)"><i class="bi bi-trash"></i></button>
+                  <button type="button" class="btn-icon" (click)="openClientModal(c)"><i class="bi bi-pencil"></i></button>
+                  <button type="button" class="btn-icon btn-danger" (click)="deleteClient(c)"><i class="bi bi-trash"></i></button>
                 </div>
               </td>
             </tr>
@@ -277,10 +277,10 @@
   <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h3>
-        <i class="bi bi-truck me-2"></i>
+        <span class="icon-wrap"><i class="bi bi-truck me-2"></i></span>
         {{ isEditingSupplier ? 'Editar Fornecedor' : 'Novo Fornecedor' }}
       </h3>
-      <button class="modal-close" (click)="closeSupplierModal()">&times;</button>
+      <button type="button" class="modal-close" (click)="closeSupplierModal()" aria-label="Fechar"><i class="bi bi-x-lg"></i></button>
     </div>
 
     <div class="modal-body">
@@ -377,8 +377,8 @@
     </div>
 
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeSupplierModal()">Cancelar</button>
-      <button class="btn-primary" (click)="saveSupplier()" [disabled]="isLoading">
+      <button type="button" class="btn-clear" (click)="closeSupplierModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="saveSupplier()" [disabled]="isLoading">
         <i class="bi bi-check-lg"></i> {{ isEditingSupplier ? 'Atualizar Fornecedor' : 'Salvar Fornecedor' }}
       </button>
     </div>
@@ -392,7 +392,7 @@
   <div class="modal-container" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h3>{{ isEditingClient ? 'Editar Cliente' : 'Novo Cliente' }}</h3>
-      <button class="modal-close" (click)="closeClientModal()">&times;</button>
+      <button type="button" class="modal-close" (click)="closeClientModal()" aria-label="Fechar"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="modal-body">
       <div class="form-row">
@@ -430,8 +430,8 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeClientModal()">Cancelar</button>
-      <button class="btn-primary" (click)="saveClient()">Salvar</button>
+      <button type="button" class="btn-clear" (click)="closeClientModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="saveClient()">Salvar</button>
     </div>
   </div>
 </div>
@@ -443,7 +443,7 @@
   <div class="modal-container" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h3>Avaliar Fornecedor: {{ selectedSupplierForRating?.supplierName }}</h3>
-      <button class="modal-close" (click)="closeRatingModal()">&times;</button>
+      <button type="button" class="modal-close" (click)="closeRatingModal()" aria-label="Fechar"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="modal-body">
       <div class="form-group mb-3">
@@ -451,7 +451,7 @@
         <input type="date" class="form-input" [(ngModel)]="currentRating.evaluationDate" />
       </div>
 
-      <div class="form-row mb-3" style="display:grid; grid-template-columns: 1fr 1fr; gap:12px">
+      <div class="form-row mb-3">
         <div class="form-group">
           <label>Pontualidade de Entrega (1 a 10)</label>
           <input type="number" class="form-input" [(ngModel)]="currentRating.deliveryPunctualityScore" min="1" max="10" />
@@ -470,7 +470,7 @@
         </div>
       </div>
 
-      <div class="form-row mb-3" style="display:grid; grid-template-columns: 1fr 1fr; gap:12px">
+      <div class="form-row mb-3">
         <div class="form-group">
           <label>Resposta a Reclamações (1 a 10)</label>
           <input type="number" class="form-input" [(ngModel)]="currentRating.complaintResponseScore" min="1" max="10" />
@@ -504,8 +504,8 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeRatingModal()">Cancelar</button>
-      <button class="btn-primary" (click)="saveRating()">Salvar Avaliação</button>
+      <button type="button" class="btn-clear" (click)="closeRatingModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="saveRating()">Salvar Avaliação</button>
     </div>
   </div>
 </div>
@@ -517,11 +517,11 @@
   <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h3>Documentos de: {{ selectedSupplierForDoc?.supplierName }}</h3>
-      <button class="modal-close" (click)="closeDocumentModal()">&times;</button>
+      <button type="button" class="modal-close" (click)="closeDocumentModal()" aria-label="Fechar"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="modal-body">
       <h4>Novo Documento</h4>
-      <div class="form-row mb-3" style="display:grid; grid-template-columns: 1fr 1fr; gap:12px">
+      <div class="form-row mb-3">
         <div class="form-group">
           <label>Tipo de Documento *</label>
           <select class="form-input" [(ngModel)]="currentDoc.documentType">
@@ -538,7 +538,7 @@
         </div>
       </div>
 
-      <div class="form-row mb-3" style="display:grid; grid-template-columns: 2fr 1fr; gap:12px">
+      <div class="form-row cols-2-1 mb-3">
         <div class="form-group">
           <label>URL do Arquivo / Documento *</label>
           <input type="text" class="form-input" [(ngModel)]="currentDoc.documentUrl" placeholder="https://..." />
@@ -549,7 +549,7 @@
         </div>
       </div>
 
-      <div class="form-row mb-3" style="display:grid; grid-template-columns: 2fr 1fr; gap:12px">
+      <div class="form-row cols-2-1 mb-3">
         <div class="form-group">
           <label>Observações / Notas do Documento</label>
           <input type="text" class="form-input" [(ngModel)]="currentDoc.notes" placeholder="Ex: Documento autenticado em cartório..." />
@@ -567,7 +567,7 @@
         </label>
       </div>
 
-      <button class="btn-primary mb-4" (click)="saveDocument()">
+      <button type="button" class="btn-primary mb-4" (click)="saveDocument()">
         <i class="bi bi-upload"></i> Salvar Documento
       </button>
 
@@ -593,7 +593,7 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeDocumentModal()">Fechar</button>
+      <button type="button" class="btn-clear" (click)="closeDocumentModal()">Fechar</button>
     </div>
   </div>
 </div>
@@ -605,10 +605,10 @@
   <div class="modal-container" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h3>Conta de Crédito: {{ selectedClientForCredit?.name }}</h3>
-      <button class="modal-close" (click)="closeCreditModal()">&times;</button>
+      <button type="button" class="modal-close" (click)="closeCreditModal()" aria-label="Fechar"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="modal-body">
-      <div class="form-row mb-3" style="display:grid; grid-template-columns: 1fr 1fr; gap:12px">
+      <div class="form-row mb-3">
         <div class="form-group">
           <label>Limite de Crédito (Kz) *</label>
           <input type="number" class="form-input" [(ngModel)]="currentCredit.creditLimit" />
@@ -619,7 +619,7 @@
         </div>
       </div>
 
-      <div class="form-row mb-3" style="display:grid; grid-template-columns: 1fr 1fr; gap:12px">
+      <div class="form-row mb-3">
         <div class="form-group">
           <label>Total Gasto Histórico (Kz)</label>
           <input type="number" class="form-input" [(ngModel)]="currentCredit.totalSpent" />
@@ -648,8 +648,8 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeCreditModal()">Cancelar</button>
-      <button class="btn-primary" (click)="saveCredit()">Salvar Conta de Crédito</button>
+      <button type="button" class="btn-clear" (click)="closeCreditModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="saveCredit()">Salvar Conta de Crédito</button>
     </div>
   </div>
 </div>

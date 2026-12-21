@@ -1,4 +1,4 @@
-<div class="compras-page">
+<div class="page">
   <!-- Page Header -->
   <div class="page-header">
     <div>
@@ -6,19 +6,19 @@
       <p>Requisições de compra, cotações, ordens de compra, faturas de fornecedor e cronograma financeiro</p>
     </div>
     <div class="header-actions">
-      <button class="btn-primary" *ngIf="activeTab === 'orders'" (click)="openOrderModal()">
+      <button type="button" class="btn-primary" *ngIf="activeTab === 'orders'" (click)="openOrderModal()">
         <i class="bi bi-plus-lg"></i> Nova Ordem de Compra
       </button>
-      <button class="btn-primary" *ngIf="activeTab === 'requisitions'" (click)="openReqModal()">
+      <button type="button" class="btn-primary" *ngIf="activeTab === 'requisitions'" (click)="openReqModal()">
         <i class="bi bi-plus-lg"></i> Nova Requisição
       </button>
-      <button class="btn-primary" *ngIf="activeTab === 'quotations'" (click)="openQuotModal()">
+      <button type="button" class="btn-primary" *ngIf="activeTab === 'quotations'" (click)="openQuotModal()">
         <i class="bi bi-plus-lg"></i> Nova Cotação
       </button>
-      <button class="btn-primary" *ngIf="activeTab === 'invoices'" (click)="openInvoiceModal()">
+      <button type="button" class="btn-primary" *ngIf="activeTab === 'invoices'" (click)="openInvoiceModal()">
         <i class="bi bi-plus-lg"></i> Nova Fatura
       </button>
-      <button class="btn-primary" *ngIf="activeTab === 'schedules'" (click)="openScheduleModal()">
+      <button type="button" class="btn-primary" *ngIf="activeTab === 'schedules'" (click)="openScheduleModal()">
         <i class="bi bi-plus-lg"></i> Novo Pagamento Programado
       </button>
     </div>
@@ -26,19 +26,19 @@
 
   <!-- Navigation Tabs -->
   <div class="section-tabs">
-    <button class="tab-btn" [class.active]="activeTab === 'orders'" (click)="activeTab = 'orders'; resetFilters()">
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'orders'" (click)="activeTab = 'orders'; resetFilters()">
       <i class="bi bi-cart-check"></i> Ordens de Compra ({{ orders.length }})
     </button>
-    <button class="tab-btn" [class.active]="activeTab === 'requisitions'" (click)="activeTab = 'requisitions'; resetFilters()">
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'requisitions'" (click)="activeTab = 'requisitions'; resetFilters()">
       <i class="bi bi-file-earmark-text"></i> Requisições ({{ requisitions.length }})
     </button>
-    <button class="tab-btn" [class.active]="activeTab === 'quotations'" (click)="activeTab = 'quotations'; resetFilters()">
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'quotations'" (click)="activeTab = 'quotations'; resetFilters()">
       <i class="bi bi-clipboard-data"></i> Cotações ({{ quotations.length }})
     </button>
-    <button class="tab-btn" [class.active]="activeTab === 'invoices'" (click)="activeTab = 'invoices'; resetFilters()">
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'invoices'" (click)="activeTab = 'invoices'; resetFilters()">
       <i class="bi bi-receipt"></i> Faturas Fornecedor ({{ invoices.length }})
     </button>
-    <button class="tab-btn" [class.active]="activeTab === 'schedules'" (click)="activeTab = 'schedules'; resetFilters()">
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'schedules'" (click)="activeTab = 'schedules'; resetFilters()">
       <i class="bi bi-calendar-check"></i> Cronograma de Pagamentos ({{ schedules.length }})
     </button>
   </div>
@@ -48,19 +48,19 @@
     <!-- KPI Row -->
     <div class="kpi-row">
       <div class="kpi-card">
-        <div class="kpi-icon c-blue"><i class="bi bi-cart-check"></i></div>
+        <div class="kpi-icon"><i class="bi bi-cart-check"></i></div>
         <div><b>{{ orders.length }}</b><span>Total de Pedidos</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-green"><i class="bi bi-cash-stack"></i></div>
+        <div class="kpi-icon alt"><i class="bi bi-cash-stack"></i></div>
         <div><b>{{ formatCurrency(getOrderTotalAmount()) }}</b><span>Valor Total Emitido</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-orange"><i class="bi bi-clock-history"></i></div>
+        <div class="kpi-icon"><i class="bi bi-clock-history"></i></div>
         <div><b>{{ getPendingOrdersCount() }}</b><span>Pendentes / Rascunho</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-purple"><i class="bi bi-check2-circle"></i></div>
+        <div class="kpi-icon alt"><i class="bi bi-check2-circle"></i></div>
         <div><b>{{ getConfirmedOrdersCount() }}</b><span>Confirmadas / Recebidas</span></div>
       </div>
     </div>
@@ -84,7 +84,7 @@
         <option value="RECEIVED">Recebida</option>
         <option value="CANCELLED">Cancelada</option>
       </select>
-      <button class="btn-clear" (click)="resetFilters()">
+      <button type="button" class="btn-clear" (click)="resetFilters()">
         <i class="bi bi-arrow-clockwise"></i> Limpar Filtros
       </button>
     </div>
@@ -135,8 +135,8 @@
               </td>
               <td class="text-right">
                 <div class="actions">
-                  <button class="btn-icon" title="Editar / Ver Itens" (click)="openOrderModal(o)"><i class="bi bi-pencil"></i></button>
-                  <button class="btn-icon btn-danger" title="Excluir" (click)="deleteOrder(o)"><i class="bi bi-trash"></i></button>
+                  <button type="button" class="btn-icon" title="Editar / Ver Itens" (click)="openOrderModal(o)"><i class="bi bi-pencil"></i></button>
+                  <button type="button" class="btn-icon btn-danger" title="Excluir" (click)="deleteOrder(o)"><i class="bi bi-trash"></i></button>
                 </div>
               </td>
             </tr>
@@ -149,7 +149,7 @@
       <i class="bi bi-cart-x"></i>
       <h3>Nenhuma ordem de compra encontrada</h3>
       <p>Emita e controle ordens de compra para reabastecer seus estoques com fornecedores qualificados.</p>
-      <button class="btn-primary" (click)="openOrderModal()">
+      <button type="button" class="btn-primary" (click)="openOrderModal()">
         <i class="bi bi-plus-lg"></i> Criar Primeira Ordem de Compra
       </button>
     </div>
@@ -160,19 +160,19 @@
     <!-- KPI Row -->
     <div class="kpi-row">
       <div class="kpi-card">
-        <div class="kpi-icon c-blue"><i class="bi bi-file-earmark-text"></i></div>
+        <div class="kpi-icon"><i class="bi bi-file-earmark-text"></i></div>
         <div><b>{{ requisitions.length }}</b><span>Total Requisições</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-green"><i class="bi bi-check2-square"></i></div>
+        <div class="kpi-icon alt"><i class="bi bi-check2-square"></i></div>
         <div><b>{{ getApprovedRequisitionsCount() }}</b><span>Aprovadas</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-orange"><i class="bi bi-hourglass-split"></i></div>
+        <div class="kpi-icon"><i class="bi bi-hourglass-split"></i></div>
         <div><b>{{ getPendingRequisitionsCount() }}</b><span>Aguardando Aprovação</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-purple"><i class="bi bi-exclamation-triangle"></i></div>
+        <div class="kpi-icon alt"><i class="bi bi-exclamation-triangle"></i></div>
         <div><b>{{ getUrgentRequisitionsCount() }}</b><span>Alta Prioridade / Urgentes</span></div>
       </div>
     </div>
@@ -194,7 +194,7 @@
         <option value="APPROVED">Aprovada</option>
         <option value="REJECTED">Rejeitada</option>
       </select>
-      <button class="btn-clear" (click)="resetFilters()">
+      <button type="button" class="btn-clear" (click)="resetFilters()">
         <i class="bi bi-arrow-clockwise"></i> Limpar Filtros
       </button>
     </div>
@@ -252,7 +252,7 @@
               <td>{{ r.notes || '-' }}</td>
               <td class="text-right">
                 <div class="actions">
-                  <button
+                  <button type="button"
                     class="btn-icon"
                     *ngIf="r.status === 'PENDING'"
                     title="Aprovar Requisição"
@@ -260,8 +260,8 @@
                   >
                     <i class="bi bi-check2-circle"></i>
                   </button>
-                  <button class="btn-icon" title="Editar / Ver Itens" (click)="openReqModal(r)"><i class="bi bi-pencil"></i></button>
-                  <button class="btn-icon btn-danger" title="Excluir" (click)="deleteReq(r)"><i class="bi bi-trash"></i></button>
+                  <button type="button" class="btn-icon" title="Editar / Ver Itens" (click)="openReqModal(r)"><i class="bi bi-pencil"></i></button>
+                  <button type="button" class="btn-icon btn-danger" title="Excluir" (click)="deleteReq(r)"><i class="bi bi-trash"></i></button>
                 </div>
               </td>
             </tr>
@@ -274,7 +274,7 @@
       <i class="bi bi-file-earmark-x"></i>
       <h3>Nenhuma requisição de compra registrada</h3>
       <p>Colaboradores e armazéns podem solicitar compras internas para reposição de estoque.</p>
-      <button class="btn-primary" (click)="openReqModal()">
+      <button type="button" class="btn-primary" (click)="openReqModal()">
         <i class="bi bi-plus-lg"></i> Criar Primeira Requisição
       </button>
     </div>
@@ -285,19 +285,19 @@
     <!-- KPI Row -->
     <div class="kpi-row">
       <div class="kpi-card">
-        <div class="kpi-icon c-blue"><i class="bi bi-clipboard-data"></i></div>
+        <div class="kpi-icon"><i class="bi bi-clipboard-data"></i></div>
         <div><b>{{ quotations.length }}</b><span>Total Cotações</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-green"><i class="bi bi-check-all"></i></div>
+        <div class="kpi-icon alt"><i class="bi bi-check-all"></i></div>
         <div><b>{{ getAcceptedQuotationsCount() }}</b><span>Cotações Aceites</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-orange"><i class="bi bi-clock"></i></div>
+        <div class="kpi-icon"><i class="bi bi-clock"></i></div>
         <div><b>{{ quotations.length - getAcceptedQuotationsCount() }}</b><span>Em Análise</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-purple"><i class="bi bi-truck"></i></div>
+        <div class="kpi-icon alt"><i class="bi bi-truck"></i></div>
         <div><b>{{ suppliers.length }}</b><span>Fornecedores Ativos</span></div>
       </div>
     </div>
@@ -319,7 +319,7 @@
         <option value="ACCEPTED">Aceite</option>
         <option value="REJECTED">Rejeitada</option>
       </select>
-      <button class="btn-clear" (click)="resetFilters()">
+      <button type="button" class="btn-clear" (click)="resetFilters()">
         <i class="bi bi-arrow-clockwise"></i> Limpar Filtros
       </button>
     </div>
@@ -369,15 +369,15 @@
               </td>
               <td class="text-right">
                 <div class="actions">
-                  <button
+                  <button type="button"
                     class="btn-icon"
                     title="Aprovar e Emitir Purchase Order (PO)"
                     (click)="createOrderFromQuotation(q)"
                   >
                     <i class="bi bi-cart-plus"></i>
                   </button>
-                  <button class="btn-icon" title="Editar / Ver Itens" (click)="openQuotModal(q)"><i class="bi bi-pencil"></i></button>
-                  <button class="btn-icon btn-danger" title="Excluir" (click)="deleteQuot(q)"><i class="bi bi-trash"></i></button>
+                  <button type="button" class="btn-icon" title="Editar / Ver Itens" (click)="openQuotModal(q)"><i class="bi bi-pencil"></i></button>
+                  <button type="button" class="btn-icon btn-danger" title="Excluir" (click)="deleteQuot(q)"><i class="bi bi-trash"></i></button>
                 </div>
               </td>
             </tr>
@@ -390,7 +390,7 @@
       <i class="bi bi-clipboard-x"></i>
       <h3>Nenhuma cotação de fornecedor registrada</h3>
       <p>Compare preços, prazos de entrega e condições comerciais entre fornecedores homologados.</p>
-      <button class="btn-primary" (click)="openQuotModal()">
+      <button type="button" class="btn-primary" (click)="openQuotModal()">
         <i class="bi bi-plus-lg"></i> Criar Primeira Cotação
       </button>
     </div>
@@ -401,19 +401,19 @@
     <!-- KPI Row -->
     <div class="kpi-row">
       <div class="kpi-card">
-        <div class="kpi-icon c-blue"><i class="bi bi-receipt"></i></div>
+        <div class="kpi-icon"><i class="bi bi-receipt"></i></div>
         <div><b>{{ invoices.length }}</b><span>Total de Faturas</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-green"><i class="bi bi-cash"></i></div>
+        <div class="kpi-icon alt"><i class="bi bi-cash"></i></div>
         <div><b>{{ formatCurrency(getInvoiceTotalAmount()) }}</b><span>Total Faturado</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-purple"><i class="bi bi-check-circle"></i></div>
+        <div class="kpi-icon alt"><i class="bi bi-check-circle"></i></div>
         <div><b>{{ getPaidInvoicesCount() }}</b><span>Faturas Pagas</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-orange"><i class="bi bi-exclamation-circle"></i></div>
+        <div class="kpi-icon"><i class="bi bi-exclamation-circle"></i></div>
         <div><b>{{ invoices.length - getPaidInvoicesCount() }}</b><span>A Vencer / Pendentes</span></div>
       </div>
     </div>
@@ -435,7 +435,7 @@
         <option value="PAID">Paga</option>
         <option value="OVERDUE">Vencida</option>
       </select>
-      <button class="btn-clear" (click)="resetFilters()">
+      <button type="button" class="btn-clear" (click)="resetFilters()">
         <i class="bi bi-arrow-clockwise"></i> Limpar Filtros
       </button>
     </div>
@@ -470,10 +470,10 @@
                 <span class="code" *ngIf="inv.receiptId">{{ getReceiptNumber(inv.receiptId) }}</span>
                 <span *ngIf="!inv.receiptId">-</span>
               </td>
-              <td>{{ inv.invoiceDate }} <span style="color: var(--text-muted)">→ {{ inv.dueDate }}</span></td>
+              <td>{{ inv.invoiceDate }} <span class="text-muted">→ {{ inv.dueDate }}</span></td>
               <td>{{ formatCurrency(inv.amount) }}</td>
               <td>{{ formatCurrency(inv.taxAmount) }}</td>
-              <td><b style="color: var(--primary, #2563eb)">{{ formatCurrency(inv.totalAmount) }}</b></td>
+              <td><b class="amount">{{ formatCurrency(inv.totalAmount) }}</b></td>
               <td>
                 <span
                   class="tg"
@@ -488,8 +488,8 @@
               </td>
               <td class="text-right">
                 <div class="actions">
-                  <button class="btn-icon" title="Editar" (click)="openInvoiceModal(inv)"><i class="bi bi-pencil"></i></button>
-                  <button class="btn-icon btn-danger" title="Excluir" (click)="deleteInvoice(inv)"><i class="bi bi-trash"></i></button>
+                  <button type="button" class="btn-icon" title="Editar" (click)="openInvoiceModal(inv)"><i class="bi bi-pencil"></i></button>
+                  <button type="button" class="btn-icon btn-danger" title="Excluir" (click)="deleteInvoice(inv)"><i class="bi bi-trash"></i></button>
                 </div>
               </td>
             </tr>
@@ -502,7 +502,7 @@
       <i class="bi bi-receipt-cutoff"></i>
       <h3>Nenhuma fatura de fornecedor registrada</h3>
       <p>Cadastre faturas recebidas de fornecedores para vinculação às ordens, recepções e controle de contas a pagar.</p>
-      <button class="btn-primary" (click)="openInvoiceModal()">
+      <button type="button" class="btn-primary" (click)="openInvoiceModal()">
         <i class="bi bi-plus-lg"></i> Registrar Primeira Fatura
       </button>
     </div>
@@ -513,19 +513,19 @@
     <!-- KPI Row -->
     <div class="kpi-row">
       <div class="kpi-card">
-        <div class="kpi-icon c-blue"><i class="bi bi-calendar-check"></i></div>
+        <div class="kpi-icon"><i class="bi bi-calendar-check"></i></div>
         <div><b>{{ schedules.length }}</b><span>Total Parcelas</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-blue"><i class="bi bi-wallet2"></i></div>
+        <div class="kpi-icon"><i class="bi bi-wallet2"></i></div>
         <div><b>{{ formatCurrency(getScheduleTotalAmount()) }}</b><span>Total Programado</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-green"><i class="bi bi-patch-check"></i></div>
+        <div class="kpi-icon alt"><i class="bi bi-patch-check"></i></div>
         <div><b>{{ formatCurrency(getSchedulePaidAmount()) }}</b><span>Total Liquidado</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-orange"><i class="bi bi-hourglass-top"></i></div>
+        <div class="kpi-icon"><i class="bi bi-hourglass-top"></i></div>
         <div><b>{{ getPendingSchedulesCount() }}</b><span>Parcelas em Aberto</span></div>
       </div>
     </div>
@@ -547,7 +547,7 @@
         <option value="PAID">Pago</option>
         <option value="CANCELLED">Cancelado</option>
       </select>
-      <button class="btn-clear" (click)="resetFilters()">
+      <button type="button" class="btn-clear" (click)="resetFilters()">
         <i class="bi bi-arrow-clockwise"></i> Limpar Filtros
       </button>
     </div>
@@ -594,8 +594,8 @@
               <td>{{ s.paidDate || '-' }}</td>
               <td class="text-right">
                 <div class="actions">
-                  <button class="btn-icon" title="Editar" (click)="openScheduleModal(s)"><i class="bi bi-pencil"></i></button>
-                  <button class="btn-icon btn-danger" title="Excluir" (click)="deleteSchedule(s)"><i class="bi bi-trash"></i></button>
+                  <button type="button" class="btn-icon" title="Editar" (click)="openScheduleModal(s)"><i class="bi bi-pencil"></i></button>
+                  <button type="button" class="btn-icon btn-danger" title="Excluir" (click)="deleteSchedule(s)"><i class="bi bi-trash"></i></button>
                 </div>
               </td>
             </tr>
@@ -608,7 +608,7 @@
       <i class="bi bi-calendar-x"></i>
       <h3>Nenhum pagamento programado registrado</h3>
       <p>Gerencie o fluxo de pagamentos a fornecedores com parcelas, datas de vencimento e quitações.</p>
-      <button class="btn-primary" (click)="openScheduleModal()">
+      <button type="button" class="btn-primary" (click)="openScheduleModal()">
         <i class="bi bi-plus-lg"></i> Agendar Primeiro Pagamento
       </button>
     </div>
@@ -619,8 +619,8 @@
 <div class="modal-overlay" *ngIf="showOrderModal" (click)="closeOrderModal()">
   <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
     <div class="modal-header">
-      <h3><i class="bi bi-cart-check"></i> {{ isEditingOrder ? 'Editar' : 'Nova' }} Ordem de Compra (Purchase Order)</h3>
-      <button class="modal-close" (click)="closeOrderModal()">&times;</button>
+      <h3><span class="icon-wrap"><i class="bi bi-cart-check"></i></span> {{ isEditingOrder ? 'Editar' : 'Nova' }} Ordem de Compra (Purchase Order)</h3>
+      <button type="button" class="modal-close" (click)="closeOrderModal()" aria-label="Fechar"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="modal-body">
       <div class="form-row">
@@ -750,8 +750,8 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeOrderModal()">Cancelar</button>
-      <button class="btn-primary" (click)="saveOrder()">
+      <button type="button" class="btn-clear" (click)="closeOrderModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="saveOrder()">
         <i class="bi bi-check-lg"></i> Salvar Ordem de Compra
       </button>
     </div>
@@ -762,8 +762,8 @@
 <div class="modal-overlay" *ngIf="showReqModal" (click)="closeReqModal()">
   <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
     <div class="modal-header">
-      <h3><i class="bi bi-file-earmark-text"></i> {{ isEditingReq ? 'Editar' : 'Nova' }} Requisição Interna de Compra</h3>
-      <button class="modal-close" (click)="closeReqModal()">&times;</button>
+      <h3><span class="icon-wrap"><i class="bi bi-file-earmark-text"></i></span> {{ isEditingReq ? 'Editar' : 'Nova' }} Requisição Interna de Compra</h3>
+      <button type="button" class="modal-close" (click)="closeReqModal()" aria-label="Fechar"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="modal-body">
       <div class="form-row">
@@ -862,8 +862,8 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeReqModal()">Cancelar</button>
-      <button class="btn-primary" (click)="saveReq()">
+      <button type="button" class="btn-clear" (click)="closeReqModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="saveReq()">
         <i class="bi bi-check-lg"></i> Salvar Requisição
       </button>
     </div>
@@ -874,8 +874,8 @@
 <div class="modal-overlay" *ngIf="showQuotModal" (click)="closeQuotModal()">
   <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
     <div class="modal-header">
-      <h3><i class="bi bi-clipboard-data"></i> {{ isEditingQuot ? 'Editar' : 'Nova' }} Cotação de Fornecedor</h3>
-      <button class="modal-close" (click)="closeQuotModal()">&times;</button>
+      <h3><span class="icon-wrap"><i class="bi bi-clipboard-data"></i></span> {{ isEditingQuot ? 'Editar' : 'Nova' }} Cotação de Fornecedor</h3>
+      <button type="button" class="modal-close" (click)="closeQuotModal()" aria-label="Fechar"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="modal-body">
       <div class="form-row">
@@ -1030,8 +1030,8 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeQuotModal()">Cancelar</button>
-      <button class="btn-primary" (click)="saveQuot()">
+      <button type="button" class="btn-clear" (click)="closeQuotModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="saveQuot()">
         <i class="bi bi-check-lg"></i> Salvar Cotação
       </button>
     </div>
@@ -1042,8 +1042,8 @@
 <div class="modal-overlay" *ngIf="showInvoiceModal" (click)="closeInvoiceModal()">
   <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
     <div class="modal-header">
-      <h3><i class="bi bi-receipt"></i> {{ isEditingInvoice ? 'Editar' : 'Nova' }} Fatura de Fornecedor (Supplier Invoice)</h3>
-      <button class="modal-close" (click)="closeInvoiceModal()">&times;</button>
+      <h3><span class="icon-wrap"><i class="bi bi-receipt"></i></span> {{ isEditingInvoice ? 'Editar' : 'Nova' }} Fatura de Fornecedor (Supplier Invoice)</h3>
+      <button type="button" class="modal-close" (click)="closeInvoiceModal()" aria-label="Fechar"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="modal-body">
       <div class="form-row">
@@ -1117,8 +1117,8 @@
         </div>
         <div class="form-group">
           <label>Moeda & Câmbio</label>
-          <div style="display:flex; gap:8px">
-            <input type="text" class="form-input" style="width:90px" [(ngModel)]="currentInvoice.currency" placeholder="AOA" />
+          <div class="inline-pair">
+            <input type="text" class="form-input cur-input" [(ngModel)]="currentInvoice.currency" placeholder="AOA" />
             <input type="number" class="form-input" [(ngModel)]="currentInvoice.exchangeRate" step="0.01" />
           </div>
         </div>
@@ -1136,8 +1136,8 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeInvoiceModal()">Cancelar</button>
-      <button class="btn-primary" (click)="saveInvoice()">
+      <button type="button" class="btn-clear" (click)="closeInvoiceModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="saveInvoice()">
         <i class="bi bi-check-lg"></i> Salvar Fatura
       </button>
     </div>
@@ -1148,8 +1148,8 @@
 <div class="modal-overlay" *ngIf="showScheduleModal" (click)="closeScheduleModal()">
   <div class="modal-container" (click)="$event.stopPropagation()">
     <div class="modal-header">
-      <h3><i class="bi bi-calendar-check"></i> {{ isEditingSchedule ? 'Editar' : 'Novo' }} Pagamento Programado</h3>
-      <button class="modal-close" (click)="closeScheduleModal()">&times;</button>
+      <h3><span class="icon-wrap"><i class="bi bi-calendar-check"></i></span> {{ isEditingSchedule ? 'Editar' : 'Novo' }} Pagamento Programado</h3>
+      <button type="button" class="modal-close" (click)="closeScheduleModal()" aria-label="Fechar"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="modal-body">
       <div class="form-group mb-3">
@@ -1212,8 +1212,8 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeScheduleModal()">Cancelar</button>
-      <button class="btn-primary" (click)="saveSchedule()">
+      <button type="button" class="btn-clear" (click)="closeScheduleModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="saveSchedule()">
         <i class="bi bi-check-lg"></i> Salvar Parcela
       </button>
     </div>

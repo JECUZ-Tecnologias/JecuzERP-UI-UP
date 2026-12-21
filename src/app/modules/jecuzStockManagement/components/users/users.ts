@@ -1,4 +1,4 @@
-import { Component, OnInit, Renderer2, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, OnInit, Renderer2, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../pipes/translate-pipe';
@@ -20,9 +20,10 @@ interface User {
   templateUrl: './users.html',
   styleUrls: ['./users.scss'],
 })
-export class Users implements OnInit {
+export class Users implements OnInit, AfterViewInit {
   private readonly notification = inject(StockNotificationService);
   private readonly renderer = inject(Renderer2);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   totalUsers = 0;
   activeUsers = 0;
@@ -33,47 +34,44 @@ export class Users implements OnInit {
   isEditing = false;
   current: User = this.getEmpty();
 
+  ngAfterViewInit(): void {
+    this.removeShellGutters();
+  }
+
+  /** Só visual: anula o padding do layout para o fundo ocupar 100% da largura e altura. */
+  @HostListener('window:resize')
+  removeShellGutters(): void {
+    const host = this.host.nativeElement;
+    const sides: [string, string][] = [['top', '--pad-t'], ['right', '--pad-r'], ['bottom', '--pad-b'], ['left', '--pad-l']];
+    for (const [side, prop] of sides) {
+      let el = host.parentElement;
+      let value = 0;
+      while (el && el !== document.body) {
+        const v = parseFloat(getComputedStyle(el).getPropertyValue(`padding-${side}`)) || 0;
+        if (v > 0) { value = v; break; }
+        el = el.parentElement;
+      }
+      host.style.setProperty(prop, `${value}px`);
+    }
+  }
+
   ngOnInit(): void {
     this.users = [
-      {
-        id: '1',
-        name: 'José Machado',
-        email: 'jose@jecuz.com',
-        role: 'Admin',
-        department: 'TI',
-        status: 'active',
-      },
-      {
-        id: '2',
-        name: 'Ana Pereira',
-        email: 'ana@jecuz.com',
-        role: 'Operador',
-        department: 'Logística',
-        status: 'active',
-      },
+      { id: '1', name: 'José Machado', email: 'jose@jecuz.com', role: 'Admin', department: 'TI', status: 'active' },
+      { id: '2', name: 'Ana Pereira', email: 'ana@jecuz.com', role: 'Operador', department: 'Logística', status: 'active' },
     ];
     this.applyFilters();
   }
 
   getEmpty(): User {
-    return {
-      id: '',
-      name: '',
-      email: '',
-      role: 'Operador',
-      department: 'TI',
-      status: 'active',
-    };
+    return { id: '', name: '', email: '', role: 'Operador', department: 'TI', status: 'active' };
   }
 
   applyFilters(): void {
     let f = [...this.users];
     if (this.searchTerm) {
       const t = this.searchTerm.toLowerCase();
-      f = f.filter(
-        (u) =>
-          u.name.toLowerCase().includes(t) || u.email.toLowerCase().includes(t)
-      );
+      f = f.filter((u) => u.name.toLowerCase().includes(t) || u.email.toLowerCase().includes(t));
     }
     this.filteredUsers = f;
     this.updateStats();

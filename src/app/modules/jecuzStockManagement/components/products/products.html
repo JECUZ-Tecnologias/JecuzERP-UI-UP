@@ -1,4 +1,4 @@
-<div class="produtos-page">
+<div class="page">
   <!-- Header -->
   <div class="page-header">
     <div>
@@ -6,25 +6,25 @@
       <p>Gestão completa de artigos, marcas, categorias, unidades de medida e lotes</p>
     </div>
     <div class="header-actions">
-      <button class="btn-primary" *ngIf="activeTab === 'products'" (click)="openProductModal()">
+      <button type="button" class="btn-primary" *ngIf="activeTab === 'products'" (click)="openProductModal()">
         <i class="bi bi-plus-lg"></i> Novo Produto
       </button>
-      <button class="btn-primary" *ngIf="activeTab === 'categories'" (click)="openCategoryModal()">
+      <button type="button" class="btn-primary" *ngIf="activeTab === 'categories'" (click)="openCategoryModal()">
         <i class="bi bi-plus-lg"></i> Nova Categoria
       </button>
-      <button class="btn-primary" *ngIf="activeTab === 'brands'" (click)="openBrandModal()">
+      <button type="button" class="btn-primary" *ngIf="activeTab === 'brands'" (click)="openBrandModal()">
         <i class="bi bi-plus-lg"></i> Nova Marca
       </button>
-      <button class="btn-primary" *ngIf="activeTab === 'uom'" (click)="openUomModal()">
+      <button type="button" class="btn-primary" *ngIf="activeTab === 'uom'" (click)="openUomModal()">
         <i class="bi bi-plus-lg"></i> Nova Unidade
       </button>
-      <button class="btn-primary" *ngIf="activeTab === 'lots'" (click)="openLotModal()">
+      <button type="button" class="btn-primary" *ngIf="activeTab === 'lots'" (click)="openLotModal()">
         <i class="bi bi-plus-lg"></i> Novo Lote
       </button>
-      <button class="btn-primary" *ngIf="activeTab === 'serials'" (click)="openSerialModal()">
+      <button type="button" class="btn-primary" *ngIf="activeTab === 'serials'" (click)="openSerialModal()">
         <i class="bi bi-plus-lg"></i> Novo Serial
       </button>
-      <button class="btn-primary" *ngIf="activeTab === 'images'" (click)="openImageModal()">
+      <button type="button" class="btn-primary" *ngIf="activeTab === 'images'" (click)="openImageModal()">
         <i class="bi bi-plus-lg"></i> Nova Imagem
       </button>
     </div>
@@ -32,29 +32,29 @@
 
   <!-- Tabs Navigation -->
   <div class="section-tabs">
-    <button class="tab-btn" [class.active]="activeTab === 'products'" (click)="activeTab = 'products'">
-      <i class="bi bi-box-seam"></i> Produtos ({{ totalProducts }})
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'products'" (click)="activeTab = 'products'">
+      <i class="bi bi-box-seam"></i> Produtos <span class="count">{{ totalProducts }}</span>
     </button>
-    <button class="tab-btn" [class.active]="activeTab === 'categories'" (click)="activeTab = 'categories'">
-      <i class="bi bi-tags"></i> Categorias ({{ categories.length }})
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'categories'" (click)="activeTab = 'categories'">
+      <i class="bi bi-tags"></i> Categorias <span class="count">{{ categories.length }}</span>
     </button>
-    <button class="tab-btn" [class.active]="activeTab === 'brands'" (click)="activeTab = 'brands'">
-      <i class="bi bi-award"></i> Marcas ({{ brands.length }})
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'brands'" (click)="activeTab = 'brands'">
+      <i class="bi bi-award"></i> Marcas <span class="count">{{ brands.length }}</span>
     </button>
-    <button class="tab-btn" [class.active]="activeTab === 'uom'" (click)="activeTab = 'uom'">
-      <i class="bi bi-rulers"></i> Unidades ({{ unitsOfMeasure.length }})
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'uom'" (click)="activeTab = 'uom'">
+      <i class="bi bi-rulers"></i> Unidades <span class="count">{{ unitsOfMeasure.length }}</span>
     </button>
-    <button class="tab-btn" [class.active]="activeTab === 'lots'" (click)="activeTab = 'lots'">
-      <i class="bi bi-layers"></i> Lotes ({{ lots.length }})
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'lots'" (click)="activeTab = 'lots'">
+      <i class="bi bi-layers"></i> Lotes <span class="count">{{ lots.length }}</span>
     </button>
-    <button class="tab-btn" [class.active]="activeTab === 'variations'" (click)="activeTab = 'variations'">
-      <i class="bi bi-diagram-3"></i> Variações ({{ variations.length }})
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'variations'" (click)="activeTab = 'variations'">
+      <i class="bi bi-diagram-3"></i> Variações <span class="count">{{ variations.length }}</span>
     </button>
-    <button class="tab-btn" [class.active]="activeTab === 'serials'" (click)="activeTab = 'serials'">
-      <i class="bi bi-upc-scan"></i> Seriais ({{ serials.length }})
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'serials'" (click)="activeTab = 'serials'">
+      <i class="bi bi-upc-scan"></i> Seriais <span class="count">{{ serials.length }}</span>
     </button>
-    <button class="tab-btn" [class.active]="activeTab === 'images'" (click)="activeTab = 'images'">
-      <i class="bi bi-image"></i> Imagens ({{ images.length }})
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'images'" (click)="activeTab = 'images'">
+      <i class="bi bi-image"></i> Imagens <span class="count">{{ images.length }}</span>
     </button>
   </div>
 
@@ -63,19 +63,19 @@
     <!-- KPIs -->
     <div class="kpi-row">
       <div class="kpi-card">
-        <div class="kpi-icon c-blue"><i class="bi bi-box-seam"></i></div>
+        <span class="kpi-icon"><i class="bi bi-box-seam"></i></span>
         <div><b>{{ totalProducts }}</b><span>Total Produtos</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-green"><i class="bi bi-check-circle"></i></div>
+        <span class="kpi-icon alt"><i class="bi bi-check-circle"></i></span>
         <div><b>{{ activeProducts }}</b><span>Artigos Ativos</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-orange"><i class="bi bi-sliders"></i></div>
+        <span class="kpi-icon"><i class="bi bi-sliders"></i></span>
         <div><b>{{ controlledStockProducts }}</b><span>Com Controle Stock</span></div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-pink"><i class="bi bi-tools"></i></div>
+        <span class="kpi-icon alt"><i class="bi bi-tools"></i></span>
         <div><b>{{ servicesCount }}</b><span>Serviços</span></div>
       </div>
     </div>
@@ -105,7 +105,7 @@
         <option value="active">Ativo</option>
         <option value="inactive">Inativo</option>
       </select>
-      <button class="btn-clear" (click)="resetProductFilters()">
+      <button type="button" class="btn-clear" (click)="resetProductFilters()">
         <i class="bi bi-arrow-clockwise"></i> Recarregar
       </button>
     </div>
@@ -121,13 +121,12 @@
         <table class="tbl">
           <thead>
             <tr>
-              <th>SKU / Código</th>
+              <th>SKU</th>
               <th>Produto</th>
-              <th>Categoria</th>
-              <th>Marca</th>
+              <th>Classificação</th>
               <th>Unidade</th>
-              <th>Tipo / Controle</th>
-              <th>Status</th>
+              <th>Tipo / Controlo</th>
+              <th>Estado</th>
               <th class="text-right">Ações</th>
             </tr>
           </thead>
@@ -136,14 +135,16 @@
               <td><span class="code">{{ p.sku || 'N/A' }}</span></td>
               <td>
                 <div class="prod-info">
-                  <div>
-                    <b>{{ p.productName }}</b>
-                    <span *ngIf="p.barcode">EAN: {{ p.barcode }}</span>
-                  </div>
+                  <b>{{ p.productName }}</b>
+                  <span *ngIf="p.barcode"><i class="bi bi-upc"></i> {{ p.barcode }}</span>
                 </div>
               </td>
-              <td>{{ getCategoryName(p.categoryId) }}</td>
-              <td>{{ getBrandName(p.brandId) }}</td>
+              <td>
+                <div class="prod-info">
+                  <b>{{ getCategoryName(p.categoryId) }}</b>
+                  <span>{{ getBrandName(p.brandId) }}</span>
+                </div>
+              </td>
               <td>{{ getUomCode(p.unitOfMeasureId) }}</td>
               <td>
                 <span class="badge-sub" *ngIf="p.isService">Serviço</span>
@@ -151,16 +152,16 @@
                 <span class="badge-sub" *ngIf="p.isPerishable">Perecível</span>
               </td>
               <td>
-                <span class="tg" [class.tg-ok]="p.isActive" [class.tg-out]="!p.isActive">
-                  {{ p.isActive ? 'Ativo' : 'Inativo' }}
+                <span class="tg" [class.tg-ok]="p.isActive" [class.tg-off]="!p.isActive">
+                  <i class="bi bi-circle-fill"></i> {{ p.isActive ? 'Ativo' : 'Inativo' }}
                 </span>
               </td>
               <td class="text-right">
                 <div class="actions">
-                  <button class="btn-icon" title="Editar" (click)="openProductModal(p)">
+                  <button type="button" class="btn-icon" title="Editar" aria-label="Editar" (click)="openProductModal(p)">
                     <i class="bi bi-pencil"></i>
                   </button>
-                  <button class="btn-icon btn-danger" title="Excluir" (click)="deleteProduct(p)">
+                  <button type="button" class="btn-icon btn-danger" title="Excluir" aria-label="Excluir" (click)="deleteProduct(p)">
                     <i class="bi bi-trash"></i>
                   </button>
                 </div>
@@ -175,16 +176,16 @@
     <div class="empty-state" *ngIf="!isLoading && products.length === 0">
       <i class="bi bi-box-seam"></i>
       <p>Nenhum produto registado.</p>
-      <button class="btn-primary" (click)="openProductModal()">Cadastrar Primeiro Produto</button>
+      <button type="button" class="btn-primary" (click)="openProductModal()">Cadastrar Primeiro Produto</button>
     </div>
 
     <!-- Paginação -->
     <div class="pagination-bar" *ngIf="totalPages > 1">
-      <button class="btn-page" [disabled]="currentPage === 0" (click)="changePage(currentPage - 1)">
+      <button type="button" class="btn-page" [disabled]="currentPage === 0" (click)="changePage(currentPage - 1)">
         <i class="bi bi-chevron-left"></i> Anterior
       </button>
       <span>Página {{ currentPage + 1 }} de {{ totalPages }} ({{ totalElements }} artigos)</span>
-      <button class="btn-page" [disabled]="currentPage >= totalPages - 1" (click)="changePage(currentPage + 1)">
+      <button type="button" class="btn-page" [disabled]="currentPage >= totalPages - 1" (click)="changePage(currentPage + 1)">
         Próxima <i class="bi bi-chevron-right"></i>
       </button>
     </div>
@@ -208,8 +209,8 @@
               <td>{{ c.parentCategoryId ? getCategoryName(c.parentCategoryId) : 'Raiz (Sem Pai)' }}</td>
               <td class="text-right">
                 <div class="actions">
-                  <button class="btn-icon" (click)="openCategoryModal(c)"><i class="bi bi-pencil"></i></button>
-                  <button class="btn-icon btn-danger" (click)="deleteCategory(c)"><i class="bi bi-trash"></i></button>
+                  <button type="button" class="btn-icon" title="Editar" aria-label="Editar" (click)="openCategoryModal(c)"><i class="bi bi-pencil"></i></button>
+                  <button type="button" class="btn-icon btn-danger" title="Excluir" aria-label="Excluir" (click)="deleteCategory(c)"><i class="bi bi-trash"></i></button>
                 </div>
               </td>
             </tr>
@@ -238,8 +239,8 @@
               <td><b>{{ b.brandName }}</b></td>
               <td class="text-right">
                 <div class="actions">
-                  <button class="btn-icon" (click)="openBrandModal(b)"><i class="bi bi-pencil"></i></button>
-                  <button class="btn-icon btn-danger" (click)="deleteBrand(b)"><i class="bi bi-trash"></i></button>
+                  <button type="button" class="btn-icon" title="Editar" aria-label="Editar" (click)="openBrandModal(b)"><i class="bi bi-pencil"></i></button>
+                  <button type="button" class="btn-icon btn-danger" title="Excluir" aria-label="Excluir" (click)="deleteBrand(b)"><i class="bi bi-trash"></i></button>
                 </div>
               </td>
             </tr>
@@ -272,8 +273,8 @@
               <td>{{ u.conversionFactor }}</td>
               <td class="text-right">
                 <div class="actions">
-                  <button class="btn-icon" (click)="openUomModal(u)"><i class="bi bi-pencil"></i></button>
-                  <button class="btn-icon btn-danger" (click)="deleteUom(u)"><i class="bi bi-trash"></i></button>
+                  <button type="button" class="btn-icon" title="Editar" aria-label="Editar" (click)="openUomModal(u)"><i class="bi bi-pencil"></i></button>
+                  <button type="button" class="btn-icon btn-danger" title="Excluir" aria-label="Excluir" (click)="deleteUom(u)"><i class="bi bi-trash"></i></button>
                 </div>
               </td>
             </tr>
@@ -310,8 +311,8 @@
               <td>{{ l.expiryDate }}</td>
               <td class="text-right">
                 <div class="actions">
-                  <button class="btn-icon" (click)="openLotModal(l)"><i class="bi bi-pencil"></i></button>
-                  <button class="btn-icon btn-danger" (click)="deleteLot(l)"><i class="bi bi-trash"></i></button>
+                  <button type="button" class="btn-icon" title="Editar" aria-label="Editar" (click)="openLotModal(l)"><i class="bi bi-pencil"></i></button>
+                  <button type="button" class="btn-icon btn-danger" title="Excluir" aria-label="Excluir" (click)="deleteLot(l)"><i class="bi bi-trash"></i></button>
                 </div>
               </td>
             </tr>
@@ -328,8 +329,7 @@
   <div *ngIf="activeTab === 'variations'">
     <!-- Sub-Tabs Navigation -->
     <div class="subtabs-container">
-      <button
-        class="subtab-btn"
+      <button type="button" class="subtab-btn"
         [class.active]="variationSubTab === 'combinations'"
         (click)="variationSubTab = 'combinations'"
       >
@@ -337,8 +337,7 @@
         <span>Variações Vinculadas</span>
         <span class="badge-count">{{ variations.length }}</span>
       </button>
-      <button
-        class="subtab-btn"
+      <button type="button" class="subtab-btn"
         [class.active]="variationSubTab === 'templates'"
         (click)="variationSubTab = 'templates'"
       >
@@ -346,8 +345,7 @@
         <span>Atributos / Templates</span>
         <span class="badge-count">{{ templates.length }}</span>
       </button>
-      <button
-        class="subtab-btn"
+      <button type="button" class="subtab-btn"
         [class.active]="variationSubTab === 'values'"
         (click)="variationSubTab = 'values'"
       >
@@ -366,7 +364,7 @@
             <p>Vínculos entre produtos base (pai) e suas variantes filhas (com atributos e valores específicos)</p>
           </div>
           <div class="card-header-actions">
-            <button class="btn-primary" (click)="openVariationModal()">
+            <button type="button" class="btn-primary" (click)="openVariationModal()">
               <i class="bi bi-plus-lg"></i> Nova Variação
             </button>
           </div>
@@ -393,8 +391,8 @@
                 <td><span class="tg tg-ok">{{ getValueName(vr.valueId) }}</span></td>
                 <td class="text-right">
                   <div class="actions">
-                    <button class="btn-icon" title="Editar" (click)="openVariationModal(vr)"><i class="bi bi-pencil"></i></button>
-                    <button class="btn-icon btn-danger" title="Excluir" (click)="deleteVariation(vr)"><i class="bi bi-trash"></i></button>
+                    <button type="button" class="btn-icon" title="Editar" aria-label="Editar" (click)="openVariationModal(vr)"><i class="bi bi-pencil"></i></button>
+                    <button type="button" class="btn-icon btn-danger" title="Excluir" aria-label="Excluir" (click)="deleteVariation(vr)"><i class="bi bi-trash"></i></button>
                   </div>
                 </td>
               </tr>
@@ -406,7 +404,7 @@
           <i class="bi bi-diagram-3"></i>
           <h4>Nenhuma variação vinculada cadastrada</h4>
           <p>Associe produtos principais às suas variantes com base em atributos como cor, tamanho ou voltagem.</p>
-          <button class="btn-primary" (click)="openVariationModal()">
+          <button type="button" class="btn-primary" (click)="openVariationModal()">
             <i class="bi bi-plus-lg"></i> Criar Primeira Variação
           </button>
         </div>
@@ -422,7 +420,7 @@
             <p>Defina as características globais que diferenciam os produtos (ex: Cor, Tamanho, Voltagem, Material)</p>
           </div>
           <div class="card-header-actions">
-            <button class="btn-primary" (click)="openTemplateModal()">
+            <button type="button" class="btn-primary" (click)="openTemplateModal()">
               <i class="bi bi-plus-lg"></i> Novo Atributo
             </button>
           </div>
@@ -455,8 +453,8 @@
                 </td>
                 <td class="text-right">
                   <div class="actions">
-                    <button class="btn-icon" title="Editar" (click)="openTemplateModal(t)"><i class="bi bi-pencil"></i></button>
-                    <button class="btn-icon btn-danger" title="Excluir" (click)="deleteTemplate(t)"><i class="bi bi-trash"></i></button>
+                    <button type="button" class="btn-icon" title="Editar" aria-label="Editar" (click)="openTemplateModal(t)"><i class="bi bi-pencil"></i></button>
+                    <button type="button" class="btn-icon btn-danger" title="Excluir" aria-label="Excluir" (click)="deleteTemplate(t)"><i class="bi bi-trash"></i></button>
                   </div>
                 </td>
               </tr>
@@ -468,7 +466,7 @@
           <i class="bi bi-palette"></i>
           <h4>Nenhum atributo cadastrado</h4>
           <p>Cadastre atributos como Cor, Tamanho, Modelo ou Voltagem para poder associar aos seus produtos.</p>
-          <button class="btn-primary" (click)="openTemplateModal()">
+          <button type="button" class="btn-primary" (click)="openTemplateModal()">
             <i class="bi bi-plus-lg"></i> Cadastrar Primeiro Atributo
           </button>
         </div>
@@ -494,7 +492,7 @@
                 Atributo: {{ t.attributeName }}
               </option>
             </select>
-            <button class="btn-primary" (click)="openValueModal()">
+            <button type="button" class="btn-primary" (click)="openValueModal()">
               <i class="bi bi-plus-lg"></i> Novo Valor
             </button>
           </div>
@@ -517,8 +515,8 @@
                 <td><b>{{ v.attributeValue }}</b></td>
                 <td class="text-right">
                   <div class="actions">
-                    <button class="btn-icon" title="Editar" (click)="openValueModal(v)"><i class="bi bi-pencil"></i></button>
-                    <button class="btn-icon btn-danger" title="Excluir" (click)="deleteValue(v)"><i class="bi bi-trash"></i></button>
+                    <button type="button" class="btn-icon" title="Editar" aria-label="Editar" (click)="openValueModal(v)"><i class="bi bi-pencil"></i></button>
+                    <button type="button" class="btn-icon btn-danger" title="Excluir" aria-label="Excluir" (click)="deleteValue(v)"><i class="bi bi-trash"></i></button>
                   </div>
                 </td>
               </tr>
@@ -530,7 +528,7 @@
           <i class="bi bi-tags"></i>
           <h4>Nenhum valor de atributo encontrado</h4>
           <p>Adicione valores às características (ex: Vermelho para Cor, ou XL para Tamanho).</p>
-          <button class="btn-primary" (click)="openValueModal()">
+          <button type="button" class="btn-primary" (click)="openValueModal()">
             <i class="bi bi-plus-lg"></i> Adicionar Primeiro Valor
           </button>
         </div>
@@ -564,8 +562,8 @@
               </td>
               <td class="text-right">
                 <div class="actions">
-                  <button class="btn-icon" (click)="openSerialModal(s)"><i class="bi bi-pencil"></i></button>
-                  <button class="btn-icon btn-danger" (click)="deleteSerial(s)"><i class="bi bi-trash"></i></button>
+                  <button type="button" class="btn-icon" title="Editar" aria-label="Editar" (click)="openSerialModal(s)"><i class="bi bi-pencil"></i></button>
+                  <button type="button" class="btn-icon btn-danger" title="Excluir" aria-label="Excluir" (click)="deleteSerial(s)"><i class="bi bi-trash"></i></button>
                 </div>
               </td>
             </tr>
@@ -580,30 +578,33 @@
 
   <!-- ==================== TAB 8: IMAGENS DE PRODUTO ==================== -->
   <div *ngIf="activeTab === 'images'">
-    <div class="card">
-      <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:16px">
-        <div
-          *ngFor="let img of images"
-          style="border:1px solid #e5e7eb; border-radius:8px; overflow:hidden; position:relative"
-        >
-          <img
-            [src]="img.imageUrl"
-            alt="Produto"
-            style="width:100%; height:160px; object-fit:cover; background:#f9fafb"
-          />
-          <div style="padding:10px">
-            <div><b>{{ getProductName(img.productId) }}</b></div>
-            <span *ngIf="img.isPrimary" class="tg tg-ok" style="font-size:11px">Principal</span>
-            <div style="margin-top:8px; display:flex; justify-content:flex-end; gap:6px">
-              <button class="btn-icon" (click)="openImageModal(img)"><i class="bi bi-pencil"></i></button>
-              <button class="btn-icon btn-danger" (click)="deleteImage(img)"><i class="bi bi-trash"></i></button>
-            </div>
+    <div class="filters-bar">
+      <select class="filter-select" [(ngModel)]="imageProductFilter" (change)="loadImages()">
+        <option [ngValue]="'all'">Todos os produtos</option>
+        <option *ngFor="let p of products" [ngValue]="p.id">{{ p.productName }}</option>
+      </select>
+    </div>
+
+    <div class="img-grid" *ngIf="images.length > 0">
+      <article class="img-card" *ngFor="let img of images">
+        <div class="img-thumb">
+          <img [src]="img.imageUrl" alt="Produto" loading="lazy" />
+          <span class="tg tg-ok img-flag" *ngIf="img.isPrimary"><i class="bi bi-star-fill"></i> Principal</span>
+        </div>
+        <div class="img-body">
+          <b>{{ getProductName(img.productId) }}</b>
+          <div class="actions">
+            <button type="button" class="btn-icon" title="Editar" aria-label="Editar" (click)="openImageModal(img)"><i class="bi bi-pencil"></i></button>
+            <button type="button" class="btn-icon btn-danger" title="Excluir" aria-label="Excluir" (click)="deleteImage(img)"><i class="bi bi-trash"></i></button>
           </div>
         </div>
-        <div *ngIf="images.length === 0" style="grid-column: 1/-1; text-align:center; padding:32px; color:#6b7280">
-          Nenhuma imagem cadastrada no catálogo.
-        </div>
-      </div>
+      </article>
+    </div>
+
+    <div class="empty-state" *ngIf="images.length === 0">
+      <i class="bi bi-image"></i>
+      <p>Nenhuma imagem cadastrada no catálogo.</p>
+      <button type="button" class="btn-primary" (click)="openImageModal()"><i class="bi bi-plus-lg"></i> Adicionar imagem</button>
     </div>
   </div>
 </div>
@@ -613,7 +614,7 @@
   <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h3>{{ isEditingProduct ? 'Editar' : 'Novo' }} Produto</h3>
-      <button class="modal-close" (click)="closeProductModal()">&times;</button>
+      <button type="button" class="modal-close" (click)="closeProductModal()"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="modal-body">
       <div class="form-row">
@@ -697,8 +698,8 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeProductModal()">Cancelar</button>
-      <button class="btn-primary" (click)="saveProduct()">Salvar Produto</button>
+      <button type="button" class="btn-clear" (click)="closeProductModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="saveProduct()">Salvar Produto</button>
     </div>
   </div>
 </div>
@@ -708,7 +709,7 @@
   <div class="modal-container" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h3>{{ isEditingCategory ? 'Editar' : 'Nova' }} Categoria</h3>
-      <button class="modal-close" (click)="closeCategoryModal()">&times;</button>
+      <button type="button" class="modal-close" (click)="closeCategoryModal()"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="modal-body">
       <div class="form-group">
@@ -724,8 +725,8 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeCategoryModal()">Cancelar</button>
-      <button class="btn-primary" (click)="saveCategory()">Salvar Categoria</button>
+      <button type="button" class="btn-clear" (click)="closeCategoryModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="saveCategory()">Salvar Categoria</button>
     </div>
   </div>
 </div>
@@ -735,7 +736,7 @@
   <div class="modal-container" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h3>{{ isEditingBrand ? 'Editar' : 'Nova' }} Marca</h3>
-      <button class="modal-close" (click)="closeBrandModal()">&times;</button>
+      <button type="button" class="modal-close" (click)="closeBrandModal()"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="modal-body">
       <div class="form-group">
@@ -744,8 +745,8 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeBrandModal()">Cancelar</button>
-      <button class="btn-primary" (click)="saveBrand()">Salvar Marca</button>
+      <button type="button" class="btn-clear" (click)="closeBrandModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="saveBrand()">Salvar Marca</button>
     </div>
   </div>
 </div>
@@ -755,7 +756,7 @@
   <div class="modal-container" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h3>{{ isEditingUom ? 'Editar' : 'Nova' }} Unidade de Medida</h3>
-      <button class="modal-close" (click)="closeUomModal()">&times;</button>
+      <button type="button" class="modal-close" (click)="closeUomModal()"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="modal-body">
       <div class="form-row">
@@ -774,8 +775,8 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeUomModal()">Cancelar</button>
-      <button class="btn-primary" (click)="saveUom()">Salvar Unidade</button>
+      <button type="button" class="btn-clear" (click)="closeUomModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="saveUom()">Salvar Unidade</button>
     </div>
   </div>
 </div>
@@ -785,7 +786,7 @@
   <div class="modal-container" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h3>{{ isEditingLot ? 'Editar' : 'Novo' }} Lote de Produto</h3>
-      <button class="modal-close" (click)="closeLotModal()">&times;</button>
+      <button type="button" class="modal-close" (click)="closeLotModal()"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="modal-body">
       <div class="form-group">
@@ -818,8 +819,8 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeLotModal()">Cancelar</button>
-      <button class="btn-primary" (click)="saveLot()">Salvar Lote</button>
+      <button type="button" class="btn-clear" (click)="closeLotModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="saveLot()">Salvar Lote</button>
     </div>
   </div>
 </div>
@@ -829,7 +830,7 @@
   <div class="modal-container" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h3>{{ isEditingTemplate ? 'Editar' : 'Novo' }} Atributo / Template</h3>
-      <button class="modal-close" (click)="closeTemplateModal()">&times;</button>
+      <button type="button" class="modal-close" (click)="closeTemplateModal()"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="modal-body">
       <div class="form-group">
@@ -838,8 +839,8 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeTemplateModal()">Cancelar</button>
-      <button class="btn-primary" (click)="saveTemplate()">Salvar Atributo</button>
+      <button type="button" class="btn-clear" (click)="closeTemplateModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="saveTemplate()">Salvar Atributo</button>
     </div>
   </div>
 </div>
@@ -849,7 +850,7 @@
   <div class="modal-container" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h3>{{ isEditingValue ? 'Editar' : 'Novo' }} Valor de Atributo</h3>
-      <button class="modal-close" (click)="closeValueModal()">&times;</button>
+      <button type="button" class="modal-close" (click)="closeValueModal()"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="modal-body">
       <div class="form-group">
@@ -864,8 +865,8 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeValueModal()">Cancelar</button>
-      <button class="btn-primary" (click)="saveValue()">Salvar Valor</button>
+      <button type="button" class="btn-clear" (click)="closeValueModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="saveValue()">Salvar Valor</button>
     </div>
   </div>
 </div>
@@ -875,7 +876,7 @@
   <div class="modal-container" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h3>{{ isEditingVariation ? 'Editar' : 'Nova' }} Variação de Produto</h3>
-      <button class="modal-close" (click)="closeVariationModal()">&times;</button>
+      <button type="button" class="modal-close" (click)="closeVariationModal()"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="modal-body">
       <div class="form-group">
@@ -904,8 +905,8 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeVariationModal()">Cancelar</button>
-      <button class="btn-primary" (click)="saveVariation()">Salvar Variação</button>
+      <button type="button" class="btn-clear" (click)="closeVariationModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="saveVariation()">Salvar Variação</button>
     </div>
   </div>
 </div>
@@ -915,7 +916,7 @@
   <div class="modal-container" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h3>{{ isEditingSerial ? 'Editar' : 'Novo' }} Número de Série</h3>
-      <button class="modal-close" (click)="closeSerialModal()">&times;</button>
+      <button type="button" class="modal-close" (click)="closeSerialModal()"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="modal-body">
       <div class="form-group">
@@ -944,8 +945,8 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeSerialModal()">Cancelar</button>
-      <button class="btn-primary" (click)="saveSerial()">Salvar Serial</button>
+      <button type="button" class="btn-clear" (click)="closeSerialModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="saveSerial()">Salvar Serial</button>
     </div>
   </div>
 </div>
@@ -955,7 +956,7 @@
   <div class="modal-container" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h3>{{ isEditingImage ? 'Editar' : 'Nova' }} Imagem de Produto</h3>
-      <button class="modal-close" (click)="closeImageModal()">&times;</button>
+      <button type="button" class="modal-close" (click)="closeImageModal()"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="modal-body">
       <div class="form-group">
@@ -976,8 +977,8 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeImageModal()">Cancelar</button>
-      <button class="btn-primary" (click)="saveImage()">Salvar Imagem</button>
+      <button type="button" class="btn-clear" (click)="closeImageModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="saveImage()">Salvar Imagem</button>
     </div>
   </div>
 </div>

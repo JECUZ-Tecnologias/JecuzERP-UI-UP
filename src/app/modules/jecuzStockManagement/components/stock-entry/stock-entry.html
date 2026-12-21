@@ -1,11 +1,11 @@
-<div class="entrada-page">
+<div class="page">
   <!-- Page Header -->
   <div class="page-header">
     <div>
       <h1>Entrada de Stock (Goods Receipt)</h1>
       <p>Registo e recebimento físico de mercadorias nos armazéns</p>
     </div>
-    <button class="btn-primary" (click)="openModal()">
+    <button type="button" class="btn-primary" (click)="openModal()">
       <i class="bi bi-plus-lg"></i> Nova Entrada
     </button>
   </div>
@@ -13,19 +13,19 @@
   <!-- KPI Row -->
   <div class="kpi-row">
     <div class="kpi-card">
-      <div class="kpi-icon c-blue"><i class="bi bi-arrow-down-circle"></i></div>
+      <span class="kpi-icon"><i class="bi bi-arrow-down-circle"></i></span>
       <div><b>{{ totalEntries }}</b><span>Total de Recebimentos</span></div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-icon c-green"><i class="bi bi-cart-check"></i></div>
+      <span class="kpi-icon alt"><i class="bi bi-cart-check"></i></span>
       <div><b>{{ linkedPoEntries }}</b><span>Vinculados a Ordem Compra</span></div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-icon c-orange"><i class="bi bi-box-arrow-in-down"></i></div>
+      <span class="kpi-icon"><i class="bi bi-box-arrow-in-down"></i></span>
       <div><b>{{ directEntries }}</b><span>Entradas Diretas</span></div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-icon c-purple"><i class="bi bi-layers"></i></div>
+      <span class="kpi-icon alt"><i class="bi bi-layers"></i></span>
       <div><b>{{ lots.length }}</b><span>Lotes Registados</span></div>
     </div>
   </div>
@@ -47,7 +47,7 @@
       <option value="po">Com Ordem de Compra (PO)</option>
       <option value="direct">Entrada Direta</option>
     </select>
-    <button class="btn-clear" (click)="resetFilters()">
+    <button type="button" class="btn-clear" (click)="resetFilters()">
       <i class="bi bi-arrow-clockwise"></i> Limpar Filtros
     </button>
   </div>
@@ -78,10 +78,10 @@
             <td>Utilizador #{{ e.receivedBy || 1 }}</td>
             <td class="text-right">
               <div class="actions">
-                <button class="btn-icon" title="Editar / Ver Detalhes" (click)="openModal(e)">
+                <button type="button" class="btn-icon" title="Editar / Ver Detalhes" aria-label="Editar" (click)="openModal(e)">
                   <i class="bi bi-pencil"></i>
                 </button>
-                <button class="btn-icon btn-danger" title="Excluir" (click)="deleteReceipt(e)">
+                <button type="button" class="btn-icon btn-danger" title="Excluir" aria-label="Excluir" (click)="deleteReceipt(e)">
                   <i class="bi bi-trash"></i>
                 </button>
               </div>
@@ -97,7 +97,7 @@
     <i class="bi bi-box-arrow-in-down"></i>
     <h3>Nenhuma entrada de mercadoria encontrada</h3>
     <p>Registe entradas físicas de produtos vinculadas a ordens de compra ou avulsas.</p>
-    <button class="btn-primary" (click)="openModal()">
+    <button type="button" class="btn-primary" (click)="openModal()">
       <i class="bi bi-plus-lg"></i> Registar Primeira Entrada
     </button>
   </div>
@@ -111,7 +111,7 @@
         <i class="bi bi-arrow-down-circle"></i>
         {{ isEditing ? 'Editar Entrada de Mercadoria' : 'Nova Entrada de Mercadoria' }}
       </h3>
-      <button class="modal-close" (click)="closeModal()">&times;</button>
+      <button type="button" class="modal-close" (click)="closeModal()"><i class="bi bi-x-lg"></i></button>
     </div>
 
     <div class="modal-body">
@@ -246,8 +246,8 @@
     </div>
 
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeModal()">Cancelar</button>
-      <button class="btn-primary" (click)="save()" [disabled]="isLoading">
+      <button type="button" class="btn-clear" (click)="closeModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="save()" [disabled]="isLoading">
         <i class="bi bi-check-lg"></i>
         {{ isLoading ? 'Gravando...' : isEditing ? 'Atualizar Entrada' : 'Registar Entrada no Stock' }}
       </button>

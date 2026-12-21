@@ -1,4 +1,4 @@
-import { Component, OnInit, Renderer2 } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, OnInit, Renderer2, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -12,21 +12,44 @@ interface DeliveryNote { id: string; number: string; date: string; invoiceNumber
   templateUrl: './delivery-notes.html',
   styleUrls: ['./delivery-notes.scss']
 })
-export class DeliveryNotes implements OnInit {
+export class DeliveryNotes implements OnInit, AfterViewInit {
   totalNotes = 0; totalValue = 0; inTransit = 0; delivered = 0;
   notes: DeliveryNote[] = []; filteredNotes: DeliveryNote[] = [];
   searchTerm = ''; statusFilter = 'all';
   showModal = false; isEditing = false;
   current: DeliveryNote = this.getEmpty(); currentItems: GuideItem[] = [];
-  clients = [{ id: '1', name: 'Empresa ABC' }, { id: '2', name: 'Com�rcio XYZ' }];
+  clients = [{ id: '1', name: 'Empresa ABC' }, { id: '2', name: 'Comércio XYZ' }];
   products = [{ code: 'P1', name: 'Notebook Dell', price: 450000 }, { code: 'P2', name: 'Monitor LG', price: 85000 }];
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
   constructor(private renderer: Renderer2) {}
+
+  ngAfterViewInit(): void {
+    this.removeShellGutters();
+  }
+
+  /** Só visual: anula o padding do layout para o fundo ocupar 100% da largura e altura. */
+  @HostListener('window:resize')
+  removeShellGutters(): void {
+    const host = this.host.nativeElement;
+    const sides: [string, string][] = [['top', '--pad-t'], ['right', '--pad-r'], ['bottom', '--pad-b'], ['left', '--pad-l']];
+    for (const [side, prop] of sides) {
+      let el = host.parentElement;
+      let value = 0;
+      while (el && el !== document.body) {
+        const v = parseFloat(getComputedStyle(el).getPropertyValue(`padding-${side}`)) || 0;
+        if (v > 0) { value = v; break; }
+        el = el.parentElement;
+      }
+      host.style.setProperty(prop, `${value}px`);
+    }
+  }
 
   ngOnInit(): void {
     this.notes = [
       { id: '1', number: 'GR-2025-001', date: '2025-05-10', invoiceNumber: 'FAT-2025-001', clientId: '1', clientName: 'Empresa ABC', warehouse: 'Norte', carrier: 'Transportadora X', trackingCode: 'TRK-123', items: [{ id: '1', productCode: 'P1', productName: 'Notebook Dell', quantity: 2, unitPrice: 450000, total: 900000 }], subtotal: 900000, tax: 126000, total: 1026000, status: 'delivered' },
-      { id: '2', number: 'GR-2025-002', date: '2025-05-12', invoiceNumber: 'FAT-2025-002', clientId: '2', clientName: 'Com�rcio XYZ', warehouse: 'Sul', carrier: 'Transportadora Y', trackingCode: '', items: [{ id: '1', productCode: 'P2', productName: 'Monitor LG', quantity: 3, unitPrice: 85000, total: 255000 }], subtotal: 255000, tax: 35700, total: 290700, status: 'in_transit' },
+      { id: '2', number: 'GR-2025-002', date: '2025-05-12', invoiceNumber: 'FAT-2025-002', clientId: '2', clientName: 'Comércio XYZ', warehouse: 'Sul', carrier: 'Transportadora Y', trackingCode: '', items: [{ id: '1', productCode: 'P2', productName: 'Monitor LG', quantity: 3, unitPrice: 85000, total: 255000 }], subtotal: 255000, tax: 35700, total: 290700, status: 'in_transit' },
     ];
     this.applyFilters();
   }
@@ -47,6 +70,3 @@ export class DeliveryNotes implements OnInit {
   markDelivered(n: DeliveryNote): void { n.status = 'delivered'; this.applyFilters(); }
   deleteNote(n: DeliveryNote): void { this.notes = this.notes.filter(x => x.id !== n.id); this.applyFilters(); }
 }
-
-
-

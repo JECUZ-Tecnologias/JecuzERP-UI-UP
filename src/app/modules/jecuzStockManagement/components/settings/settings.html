@@ -1,39 +1,39 @@
-<div class="settings-page">
+<div class="page">
   <div class="page-header">
     <div>
       <h1>Configurações do Sistema</h1>
       <p>Gerencie as definições globais, filiais, impostos e centros de custo</p>
     </div>
     <div class="header-actions">
-      <button class="btn-primary" *ngIf="activeTab === 'general'" (click)="saveAll()">
+      <button type="button" class="btn-primary" *ngIf="activeTab === 'general'" (click)="saveAll()">
         <i class="bi bi-check-lg"></i> Salvar Gerais
       </button>
-      <button class="btn-primary" *ngIf="activeTab === 'branches'" (click)="openBranchModal()">
+      <button type="button" class="btn-primary" *ngIf="activeTab === 'branches'" (click)="openBranchModal()">
         <i class="bi bi-plus-lg"></i> Nova Filial
       </button>
-      <button class="btn-primary" *ngIf="activeTab === 'taxes'" (click)="openTaxModal()">
+      <button type="button" class="btn-primary" *ngIf="activeTab === 'taxes'" (click)="openTaxModal()">
         <i class="bi bi-plus-lg"></i> Nova Taxa / Imposto
       </button>
-      <button class="btn-primary" *ngIf="activeTab === 'costCenters'" (click)="openCostCenterModal()">
+      <button type="button" class="btn-primary" *ngIf="activeTab === 'costCenters'" (click)="openCostCenterModal()">
         <i class="bi bi-plus-lg"></i> Novo Centro de Custo
       </button>
     </div>
   </div>
 
-  <div class="tabs">
-    <button class="tab" [class.active]="activeTab === 'general'" (click)="activeTab = 'general'">
+  <div class="section-tabs">
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'general'" (click)="activeTab = 'general'">
       <i class="bi bi-sliders"></i> Gerais
     </button>
-    <button class="tab" [class.active]="activeTab === 'branches'" (click)="activeTab = 'branches'">
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'branches'" (click)="activeTab = 'branches'">
       <i class="bi bi-diagram-3"></i> Filiais / Branches ({{ branchTotalElements }})
     </button>
-    <button class="tab" [class.active]="activeTab === 'taxes'" (click)="activeTab = 'taxes'">
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'taxes'" (click)="activeTab = 'taxes'">
       <i class="bi bi-percent"></i> Impostos / Taxas ({{ taxes.length }})
     </button>
-    <button class="tab" [class.active]="activeTab === 'costCenters'" (click)="activeTab = 'costCenters'">
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'costCenters'" (click)="activeTab = 'costCenters'">
       <i class="bi bi-pie-chart"></i> Centros de Custo ({{ costCenters.length }})
     </button>
-    <button class="tab" [class.active]="activeTab === 'notifications'" (click)="activeTab = 'notifications'">
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'notifications'" (click)="activeTab = 'notifications'">
       <i class="bi bi-bell"></i> Notificações
     </button>
   </div>
@@ -69,21 +69,21 @@
     <!-- KPIs de Filiais -->
     <div class="kpi-row kpi-row-3">
       <div class="kpi-card">
-        <div class="kpi-icon c-blue"><i class="bi bi-diagram-3"></i></div>
+        <div class="kpi-icon"><i class="bi bi-diagram-3"></i></div>
         <div>
           <b>{{ totalBranchesCount }}</b>
           <span>Total de Filiais</span>
         </div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-green"><i class="bi bi-building-check"></i></div>
+        <div class="kpi-icon alt"><i class="bi bi-building-check"></i></div>
         <div>
           <b>{{ headquarterBranchesCount }}</b>
           <span>Sedes / Matrizes</span>
         </div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-orange"><i class="bi bi-shop"></i></div>
+        <div class="kpi-icon"><i class="bi bi-shop"></i></div>
         <div>
           <b>{{ regularBranchesCount }}</b>
           <span>Filiais Regionais</span>
@@ -98,7 +98,7 @@
         <input type="text" placeholder="Buscar filial por nome..." class="search-input" [(ngModel)]="branchSearchTerm"
           (keyup.enter)="loadBranches()" (input)="loadBranches()" />
       </div>
-      <button class="btn-clear" (click)="resetBranchFilters()">
+      <button type="button" class="btn-clear" (click)="resetBranchFilters()">
         <i class="bi bi-arrow-clockwise"></i> Recarregar
       </button>
     </div>
@@ -137,10 +137,10 @@
               </td>
               <td class="text-right">
                 <div class="actions">
-                  <button class="btn-icon" title="Editar" (click)="openBranchModal(b)">
+                  <button type="button" class="btn-icon" title="Editar" (click)="openBranchModal(b)">
                     <i class="bi bi-pencil"></i>
                   </button>
-                  <button class="btn-icon btn-danger" title="Excluir" (click)="deleteBranch(b)">
+                  <button type="button" class="btn-icon btn-danger" title="Excluir" (click)="deleteBranch(b)">
                     <i class="bi bi-trash"></i>
                   </button>
                 </div>
@@ -154,11 +154,11 @@
       <div class="pagination-bar" *ngIf="branchTotalPages > 1">
         <span>Página {{ branchCurrentPage + 1 }} de {{ branchTotalPages }} ({{ totalBranchesCount }} filiais)</span>
         <div class="pagination-actions">
-          <button class="btn-page" [disabled]="branchCurrentPage === 0"
+          <button type="button" class="btn-page" [disabled]="branchCurrentPage === 0"
             (click)="changeBranchPage(branchCurrentPage - 1)">
             <i class="bi bi-chevron-left"></i> Anterior
           </button>
-          <button class="btn-page" [disabled]="branchCurrentPage >= branchTotalPages - 1"
+          <button type="button" class="btn-page" [disabled]="branchCurrentPage >= branchTotalPages - 1"
             (click)="changeBranchPage(branchCurrentPage + 1)">
             Próxima <i class="bi bi-chevron-right"></i>
           </button>
@@ -170,7 +170,7 @@
     <div class="empty-state" *ngIf="!isLoadingBranches && branches.length === 0">
       <i class="bi bi-diagram-3"></i>
       <p>Nenhuma filial cadastrada.</p>
-      <button class="btn-primary" (click)="openBranchModal()">Criar Primeira Filial</button>
+      <button type="button" class="btn-primary" (click)="openBranchModal()">Criar Primeira Filial</button>
     </div>
   </div>
 
@@ -179,21 +179,21 @@
     <!-- KPIs de Impostos -->
     <div class="kpi-row kpi-row-3">
       <div class="kpi-card">
-        <div class="kpi-icon c-blue"><i class="bi bi-percent"></i></div>
+        <div class="kpi-icon"><i class="bi bi-percent"></i></div>
         <div>
           <b>{{ taxes.length }}</b>
           <span>Total de Impostos / Taxas</span>
         </div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-orange"><i class="bi bi-layers"></i></div>
+        <div class="kpi-icon"><i class="bi bi-layers"></i></div>
         <div>
           <b>{{ compoundTaxesCount }}</b>
           <span>Impostos Compostos</span>
         </div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-green"><i class="bi bi-graph-up"></i></div>
+        <div class="kpi-icon alt"><i class="bi bi-graph-up"></i></div>
         <div>
           <b>{{ averageTaxRate }}%</b>
           <span>Taxa Média</span>
@@ -213,7 +213,7 @@
         <option value="simple">Simples</option>
         <option value="compound">Composto</option>
       </select>
-      <button class="btn-clear" (click)="resetTaxFilters()">
+      <button type="button" class="btn-clear" (click)="resetTaxFilters()">
         <i class="bi bi-arrow-clockwise"></i> Recarregar
       </button>
     </div>
@@ -248,10 +248,10 @@
               </td>
               <td class="text-right">
                 <div class="actions">
-                  <button class="btn-icon" title="Editar" (click)="openTaxModal(t)">
+                  <button type="button" class="btn-icon" title="Editar" (click)="openTaxModal(t)">
                     <i class="bi bi-pencil"></i>
                   </button>
-                  <button class="btn-icon btn-danger" title="Excluir" (click)="deleteTax(t)">
+                  <button type="button" class="btn-icon btn-danger" title="Excluir" (click)="deleteTax(t)">
                     <i class="bi bi-trash"></i>
                   </button>
                 </div>
@@ -266,7 +266,7 @@
     <div class="empty-state" *ngIf="!isLoadingTaxes && filteredTaxes.length === 0">
       <i class="bi bi-percent"></i>
       <p>Nenhum imposto/taxa encontrado.</p>
-      <button class="btn-primary" (click)="openTaxModal()">Criar Primeira Taxa / Imposto</button>
+      <button type="button" class="btn-primary" (click)="openTaxModal()">Criar Primeira Taxa / Imposto</button>
     </div>
   </div>
 
@@ -275,14 +275,14 @@
     <!-- KPIs de Centros de Custo -->
     <div class="kpi-row kpi-row-2">
       <div class="kpi-card">
-        <div class="kpi-icon c-blue"><i class="bi bi-pie-chart"></i></div>
+        <div class="kpi-icon"><i class="bi bi-pie-chart"></i></div>
         <div>
           <b>{{ costCenters.length }}</b>
           <span>Total de Centros de Custo</span>
         </div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-icon c-purple"><i class="bi bi-funnel"></i></div>
+        <div class="kpi-icon alt"><i class="bi bi-funnel"></i></div>
         <div>
           <b>{{ filteredCostCenters.length }}</b>
           <span>Resultados Exibidos</span>
@@ -297,7 +297,7 @@
         <input type="text" placeholder="Buscar centro de custo por código ou descrição..." class="search-input"
           [(ngModel)]="costCenterSearchTerm" />
       </div>
-      <button class="btn-clear" (click)="resetCostCenterFilters()">
+      <button type="button" class="btn-clear" (click)="resetCostCenterFilters()">
         <i class="bi bi-arrow-clockwise"></i> Recarregar
       </button>
     </div>
@@ -324,10 +324,10 @@
               <td><b>{{ c.description }}</b></td>
               <td class="text-right">
                 <div class="actions">
-                  <button class="btn-icon" title="Editar" (click)="openCostCenterModal(c)">
+                  <button type="button" class="btn-icon" title="Editar" (click)="openCostCenterModal(c)">
                     <i class="bi bi-pencil"></i>
                   </button>
-                  <button class="btn-icon btn-danger" title="Excluir" (click)="deleteCostCenter(c)">
+                  <button type="button" class="btn-icon btn-danger" title="Excluir" (click)="deleteCostCenter(c)">
                     <i class="bi bi-trash"></i>
                   </button>
                 </div>
@@ -342,7 +342,7 @@
     <div class="empty-state" *ngIf="!isLoadingCostCenters && filteredCostCenters.length === 0">
       <i class="bi bi-pie-chart"></i>
       <p>Nenhum centro de custo encontrado.</p>
-      <button class="btn-primary" (click)="openCostCenterModal()">Criar Primeiro Centro de Custo</button>
+      <button type="button" class="btn-primary" (click)="openCostCenterModal()">Criar Primeiro Centro de Custo</button>
     </div>
   </div>
 
@@ -370,7 +370,7 @@
   <div class="modal-container" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h3>{{ isEditingBranch ? 'Editar' : 'Nova' }} Filial (Branch)</h3>
-      <button class="modal-close" (click)="closeBranchModal()">&times;</button>
+      <button type="button" class="modal-close" (click)="closeBranchModal()" aria-label="Fechar"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="modal-body">
       <div class="form-row">
@@ -414,8 +414,8 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeBranchModal()">Cancelar</button>
-      <button class="btn-primary" (click)="saveBranch()">Salvar Filial</button>
+      <button type="button" class="btn-clear" (click)="closeBranchModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="saveBranch()">Salvar Filial</button>
     </div>
   </div>
 </div>
@@ -425,7 +425,7 @@
   <div class="modal-container" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h3>{{ isEditingTax ? 'Editar' : 'Nova' }} Taxa / Imposto</h3>
-      <button class="modal-close" (click)="closeTaxModal()">&times;</button>
+      <button type="button" class="modal-close" (click)="closeTaxModal()" aria-label="Fechar"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="modal-body">
       <div class="form-row">
@@ -456,8 +456,8 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeTaxModal()">Cancelar</button>
-      <button class="btn-primary" (click)="saveTax()">Salvar Taxa</button>
+      <button type="button" class="btn-clear" (click)="closeTaxModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="saveTax()">Salvar Taxa</button>
     </div>
   </div>
 </div>
@@ -467,7 +467,7 @@
   <div class="modal-container" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h3>{{ isEditingCostCenter ? 'Editar' : 'Novo' }} Centro de Custo</h3>
-      <button class="modal-close" (click)="closeCostCenterModal()">&times;</button>
+      <button type="button" class="modal-close" (click)="closeCostCenterModal()" aria-label="Fechar"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="modal-body">
       <div class="form-row">
@@ -486,8 +486,8 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeCostCenterModal()">Cancelar</button>
-      <button class="btn-primary" (click)="saveCostCenter()">Salvar Centro de Custo</button>
+      <button type="button" class="btn-clear" (click)="closeCostCenterModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="saveCostCenter()">Salvar Centro de Custo</button>
     </div>
   </div>
 </div>

@@ -1,4 +1,4 @@
-<div class="stock-page">
+<div class="page">
   <!-- Header -->
   <div class="page-header">
     <div>
@@ -6,7 +6,7 @@
       <p>Gerenciamento de posições de stock, bins, lotes e quantidades em armazém</p>
     </div>
     <div class="header-actions">
-      <button class="btn-primary" (click)="openModal()">
+      <button type="button" class="btn-primary" (click)="openModal()">
         <i class="bi bi-plus-lg"></i> Nova Alocação de Stock
       </button>
     </div>
@@ -15,20 +15,20 @@
   <!-- KPI Row -->
   <div class="kpi-row">
     <div class="kpi-card">
-      <div class="kpi-icon c-blue"><i class="bi bi-geo-alt"></i></div>
-      <div><b>{{ totalAllocations }}</b><span>Posições Alocadas</span></div>
+      <div class="kpi-icon"><i class="bi bi-geo-alt"></i></div>
+      <div class="kpi-txt"><b>{{ totalAllocations }}</b><span>Posições Alocadas</span></div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-icon c-green"><i class="bi bi-box-seam"></i></div>
-      <div><b>{{ totalUnits }}</b><span>Total Unidades em Stock</span></div>
+      <div class="kpi-icon alt"><i class="bi bi-box-seam"></i></div>
+      <div class="kpi-txt"><b>{{ totalUnits }}</b><span>Total Unidades em Stock</span></div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-icon c-orange"><i class="bi bi-boxes"></i></div>
-      <div><b>{{ distinctProducts }}</b><span>Produtos Distintos</span></div>
+      <div class="kpi-icon"><i class="bi bi-boxes"></i></div>
+      <div class="kpi-txt"><b>{{ distinctProducts }}</b><span>Produtos Distintos</span></div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-icon c-pink"><i class="bi bi-exclamation-triangle"></i></div>
-      <div><b>{{ lowStockPositions }}</b><span>Posições com Stock Baixo (&lt;=5)</span></div>
+      <div class="kpi-icon muted"><i class="bi bi-exclamation-triangle"></i></div>
+      <div class="kpi-txt"><b>{{ lowStockPositions }}</b><span>Posições com Stock Baixo (&lt;=5)</span></div>
     </div>
   </div>
 
@@ -43,7 +43,7 @@
       <option *ngFor="let b of bins" [value]="b.id">{{ b.locationName ? b.locationName + ' - ' : '' }}{{ b.binCode }}
         (Zona {{ b.zoneCode }})</option>
     </select>
-    <button class="btn-clear" (click)="resetFilters()">
+    <button type="button" class="btn-clear" (click)="resetFilters()">
       <i class="bi bi-arrow-clockwise"></i> Recarregar
     </button>
   </div>
@@ -88,10 +88,10 @@
             <td>{{ formatDate(item.lastMoved) }}</td>
             <td class="text-right">
               <div class="actions">
-                <button class="btn-icon" title="Editar" (click)="openModal(item)">
+                <button type="button" class="btn-icon" title="Editar" aria-label="Editar" (click)="openModal(item)">
                   <i class="bi bi-pencil"></i>
                 </button>
-                <button class="btn-icon btn-danger" title="Excluir" (click)="deleteAllocation(item)">
+                <button type="button" class="btn-icon btn-danger" title="Excluir" aria-label="Excluir" (click)="deleteAllocation(item)">
                   <i class="bi bi-trash"></i>
                 </button>
               </div>
@@ -106,16 +106,16 @@
   <div class="empty-state" *ngIf="!isLoading && stockLocations.length === 0">
     <i class="bi bi-inboxes"></i>
     <p>Nenhuma posição de stock alocada.</p>
-    <button class="btn-primary" (click)="openModal()">Alocar Primeiro Produto</button>
+    <button type="button" class="btn-primary" (click)="openModal()">Alocar Primeiro Produto</button>
   </div>
 
   <!-- Paginação -->
   <div class="pagination-bar" *ngIf="totalPages > 1">
-    <button class="btn-page" [disabled]="currentPage === 0" (click)="changePage(currentPage - 1)">
+    <button type="button" class="btn-page" [disabled]="currentPage === 0" (click)="changePage(currentPage - 1)">
       <i class="bi bi-chevron-left"></i> Anterior
     </button>
     <span>Página {{ currentPage + 1 }} de {{ totalPages }} ({{ totalElements }} alocações)</span>
-    <button class="btn-page" [disabled]="currentPage >= totalPages - 1" (click)="changePage(currentPage + 1)">
+    <button type="button" class="btn-page" [disabled]="currentPage >= totalPages - 1" (click)="changePage(currentPage + 1)">
       Próxima <i class="bi bi-chevron-right"></i>
     </button>
   </div>
@@ -125,8 +125,8 @@
 <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
   <div class="modal-container" (click)="$event.stopPropagation()">
     <div class="modal-header">
-      <h3>{{ isEditing ? 'Editar' : 'Nova' }} Alocação de Stock</h3>
-      <button class="modal-close" (click)="closeModal()">&times;</button>
+      <h3><span class="icon-wrap"><i class="bi bi-geo-alt"></i></span>{{ isEditing ? 'Editar' : 'Nova' }} Alocação de Stock</h3>
+      <button type="button" class="modal-close" (click)="closeModal()" aria-label="Fechar"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="modal-body">
       <div class="form-row">
@@ -169,8 +169,8 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeModal()">Cancelar</button>
-      <button class="btn-primary" (click)="saveAllocation()">Salvar Alocação</button>
+      <button type="button" class="btn-clear" (click)="closeModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="saveAllocation()">Salvar Alocação</button>
     </div>
   </div>
 </div>

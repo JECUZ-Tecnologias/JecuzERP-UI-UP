@@ -1,4 +1,4 @@
-import { Component, OnInit, Renderer2, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, OnInit, Renderer2, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { InventoryTransactionService } from '../../core/services/inventory-transaction.service';
@@ -26,7 +26,7 @@ import { ProductLotModel } from '../../core/models/product-lot.model';
   templateUrl: './history.html',
   styleUrls: ['./history.scss'],
 })
-export class History implements OnInit {
+export class History implements OnInit, AfterViewInit {
   private readonly transactionService = inject(InventoryTransactionService);
   private readonly balanceService = inject(InventoryBalanceService);
   private readonly warehouseService = inject(WarehouseService);
@@ -34,6 +34,7 @@ export class History implements OnInit {
   private readonly lotService = inject(ProductLotService);
   private readonly notification = inject(StockNotificationService);
   private readonly renderer = inject(Renderer2);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   activeTab: 'transactions' | 'balances' = 'transactions';
   isLoading = false;
@@ -74,6 +75,27 @@ export class History implements OnInit {
     this.loadLookups();
     this.loadTransactions();
     this.loadBalances();
+  }
+
+  ngAfterViewInit(): void {
+    this.removeShellGutters();
+  }
+
+  /** Só visual: anula o padding do layout para o fundo ocupar 100% da largura e altura. */
+  @HostListener('window:resize')
+  removeShellGutters(): void {
+    const host = this.host.nativeElement;
+    const sides: [string, string][] = [['top', '--pad-t'], ['right', '--pad-r'], ['bottom', '--pad-b'], ['left', '--pad-l']];
+    for (const [side, prop] of sides) {
+      let el = host.parentElement;
+      let value = 0;
+      while (el && el !== document.body) {
+        const v = parseFloat(getComputedStyle(el).getPropertyValue(`padding-${side}`)) || 0;
+        if (v > 0) { value = v; break; }
+        el = el.parentElement;
+      }
+      host.style.setProperty(prop, `${value}px`);
+    }
   }
 
   loadLookups(): void {

@@ -1,4 +1,4 @@
-import { Component, OnInit, Renderer2, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, OnInit, Renderer2, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { StockLocationService } from '../../core/services/stock-location.service';
@@ -20,7 +20,7 @@ import { ProductLotModel } from '../../core/models/product-lot.model';
   templateUrl: './stock.html',
   styleUrls: ['./stock.scss'],
 })
-export class Stock implements OnInit {
+export class Stock implements OnInit, AfterViewInit {
   private readonly stockLocationService = inject(StockLocationService);
   private readonly productService = inject(ProductService);
   private readonly binService = inject(LocationBinService);
@@ -28,6 +28,7 @@ export class Stock implements OnInit {
   private readonly lotService = inject(ProductLotService);
   private readonly notification = inject(StockNotificationService);
   private readonly renderer = inject(Renderer2);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   isLoading = false;
 
@@ -60,6 +61,27 @@ export class Stock implements OnInit {
   ngOnInit(): void {
     this.loadLookups();
     this.loadStockLocations();
+  }
+
+  ngAfterViewInit(): void {
+    this.removeShellGutters();
+  }
+
+  /** Só visual: anula o padding do layout para o fundo ocupar 100% da largura e altura. */
+  @HostListener('window:resize')
+  removeShellGutters(): void {
+    const host = this.host.nativeElement;
+    const sides: [string, string][] = [['top', '--pad-t'], ['right', '--pad-r'], ['bottom', '--pad-b'], ['left', '--pad-l']];
+    for (const [side, prop] of sides) {
+      let el = host.parentElement;
+      let value = 0;
+      while (el && el !== document.body) {
+        const v = parseFloat(getComputedStyle(el).getPropertyValue(`padding-${side}`)) || 0;
+        if (v > 0) { value = v; break; }
+        el = el.parentElement;
+      }
+      host.style.setProperty(prop, `${value}px`);
+    }
   }
 
   loadLookups(): void {

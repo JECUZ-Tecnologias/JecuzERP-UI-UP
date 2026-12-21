@@ -1,4 +1,4 @@
-<div class="mov-page">
+<div class="page">
   <!-- Page Header -->
   <div class="page-header">
     <div>
@@ -6,10 +6,10 @@
       <p>Rastreabilidade completa de transações e saldos de inventário em tempo real</p>
     </div>
     <div>
-      <button class="btn-primary" *ngIf="activeTab === 'transactions'" (click)="openModal()">
+      <button type="button" class="btn-primary" *ngIf="activeTab === 'transactions'" (click)="openModal()">
         <i class="bi bi-plus-lg"></i> Novo Movimento / Ajuste
       </button>
-      <button class="btn-primary" *ngIf="activeTab === 'balances'" (click)="openBalanceModal()">
+      <button type="button" class="btn-primary" *ngIf="activeTab === 'balances'" (click)="openBalanceModal()">
         <i class="bi bi-plus-lg"></i> Atualizar Saldo (Inventory Balance)
       </button>
     </div>
@@ -17,14 +17,14 @@
 
   <!-- Navigation Tabs -->
   <div class="section-tabs">
-    <button
+    <button type="button"
       class="tab-btn"
       [class.active]="activeTab === 'transactions'"
       (click)="activeTab = 'transactions'"
     >
       <i class="bi bi-clock-history"></i> Transações / Movimentações ({{ filteredTransactions.length }})
     </button>
-    <button
+    <button type="button"
       class="tab-btn"
       [class.active]="activeTab === 'balances'"
       (click)="activeTab = 'balances'"
@@ -36,19 +36,19 @@
   <!-- KPI Row -->
   <div class="kpi-row">
     <div class="kpi-card">
-      <div class="kpi-icon c-blue"><i class="bi bi-arrow-left-right"></i></div>
+      <div class="kpi-icon"><i class="bi bi-arrow-left-right"></i></div>
       <div><b>{{ totalTransactions }}</b><span>Total de Transações</span></div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-icon c-green"><i class="bi bi-box-arrow-in-down"></i></div>
+      <div class="kpi-icon alt"><i class="bi bi-box-arrow-in-down"></i></div>
       <div><b>{{ totalIn }}</b><span>Entradas (+)</span></div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-icon c-orange"><i class="bi bi-box-arrow-up"></i></div>
+      <div class="kpi-icon"><i class="bi bi-box-arrow-up"></i></div>
       <div><b>{{ totalOut }}</b><span>Saídas (-)</span></div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-icon c-pink"><i class="bi bi-box-seam"></i></div>
+      <div class="kpi-icon muted"><i class="bi bi-box-seam"></i></div>
       <div><b>{{ totalOnHand }}</b><span>Saldo Total em Mão</span></div>
     </div>
   </div>
@@ -81,7 +81,7 @@
       <option [ngValue]="'all'">Todos os Armazéns</option>
       <option *ngFor="let w of warehouses" [ngValue]="w.id">{{ w.warehouseName }}</option>
     </select>
-    <button class="btn-clear" (click)="resetFilters()">
+    <button type="button" class="btn-clear" (click)="resetFilters()">
       <i class="bi bi-arrow-clockwise"></i> Limpar Filtros
     </button>
   </div>
@@ -121,7 +121,7 @@
               <td>{{ getWarehouseName(t.warehouseId) }}</td>
               <td><b>{{ getProductName(t.productId) }}</b></td>
               <td>{{ getLotNumber(t.lotId) }}</td>
-              <td class="font-bold" [style.color]="t.quantityChange >= 0 ? '#10b981' : '#ef4444'">
+              <td class="font-bold" [class.pos]="t.quantityChange >= 0" [class.neg]="t.quantityChange < 0">
                 {{ t.quantityChange > 0 ? '+' : '' }}{{ t.quantityChange }}
               </td>
               <td><b>{{ t.balanceAfter }}</b> un</td>
@@ -138,7 +138,7 @@
       <i class="bi bi-clock-history"></i>
       <h3>Nenhuma transação de inventário encontrada</h3>
       <p>Registe movimentações ou ajustes para acompanhar o histórico de alterações no stock.</p>
-      <button class="btn-primary" (click)="openModal()">
+      <button type="button" class="btn-primary" (click)="openModal()">
         <i class="bi bi-plus-lg"></i> Lançar Primeiro Movimento
       </button>
     </div>
@@ -165,11 +165,11 @@
               <td><strong>{{ getProductName(b.productId) }}</strong></td>
               <td>{{ getLotNumber(b.lotId) }}</td>
               <td>
-                <b style="font-size: 0.95rem; color: var(--primary, #2563eb)">{{ b.quantityOnHand }} un</b>
+                <b class="qty-strong">{{ b.quantityOnHand }} un</b>
               </td>
               <td>{{ formatDate(b.lastUpdated) }}</td>
               <td class="text-right">
-                <button class="btn-icon" title="Editar Saldo" (click)="openBalanceModal(b)">
+                <button type="button" class="btn-icon" title="Editar Saldo" (click)="openBalanceModal(b)">
                   <i class="bi bi-pencil"></i>
                 </button>
               </td>
@@ -183,7 +183,7 @@
       <i class="bi bi-pie-chart"></i>
       <h3>Nenhum saldo em mão encontrado</h3>
       <p>Os saldos serão atualizados automaticamente conforme as entradas e saídas forem lançadas.</p>
-      <button class="btn-primary" (click)="openModal()">
+      <button type="button" class="btn-primary" (click)="openModal()">
         <i class="bi bi-plus-lg"></i> Lançar Ajuste de Saldo
       </button>
     </div>
@@ -195,10 +195,10 @@
   <div class="modal-container" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h3>
-        <i class="bi bi-arrow-left-right"></i>
+        <span class="icon-wrap"><i class="bi bi-arrow-left-right"></i></span>
         Novo Movimento / Ajuste de Stock
       </h3>
-      <button class="modal-close" (click)="closeModal()">&times;</button>
+      <button type="button" class="modal-close" (click)="closeModal()" aria-label="Fechar"><i class="bi bi-x-lg"></i></button>
     </div>
 
     <div class="modal-body">
@@ -284,8 +284,8 @@
     </div>
 
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeModal()">Cancelar</button>
-      <button class="btn-primary" (click)="saveTransaction()" [disabled]="isLoading">
+      <button type="button" class="btn-clear" (click)="closeModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="saveTransaction()" [disabled]="isLoading">
         <i class="bi bi-check-lg"></i>
         {{ isLoading ? 'Gravando...' : 'Lançar Transação' }}
       </button>
@@ -298,10 +298,10 @@
   <div class="modal-container" (click)="$event.stopPropagation()">
     <div class="modal-header">
       <h3>
-        <i class="bi bi-pie-chart"></i>
+        <span class="icon-wrap"><i class="bi bi-pie-chart"></i></span>
         {{ isEditingBalance ? 'Editar' : 'Novo' }} Saldo de Inventário (Inventory Balance)
       </h3>
-      <button class="modal-close" (click)="closeBalanceModal()">&times;</button>
+      <button type="button" class="modal-close" (click)="closeBalanceModal()" aria-label="Fechar"><i class="bi bi-x-lg"></i></button>
     </div>
     <div class="modal-body">
       <div class="form-row">
@@ -333,8 +333,8 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn-clear" (click)="closeBalanceModal()">Cancelar</button>
-      <button class="btn-primary" (click)="saveBalance()" [disabled]="isLoading">
+      <button type="button" class="btn-clear" (click)="closeBalanceModal()">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="saveBalance()" [disabled]="isLoading">
         <i class="bi bi-check-lg"></i> Salvar Saldo
       </button>
     </div>

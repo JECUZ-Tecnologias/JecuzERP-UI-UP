@@ -1,4 +1,4 @@
-import { Component, OnInit, Renderer2, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, OnInit, Renderer2, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -42,7 +42,7 @@ import { ProductImageModel, ProductImageRequest } from '../../core/models/produc
   templateUrl: './products.html',
   styleUrls: ['./products.scss'],
 })
-export class Products implements OnInit {
+export class Products implements OnInit, AfterViewInit {
   private readonly productService = inject(ProductService);
   private readonly categoryService = inject(ProductCategoryService);
   private readonly brandService = inject(ProductBrandService);
@@ -57,6 +57,7 @@ export class Products implements OnInit {
   private readonly notification = inject(StockNotificationService);
   private readonly renderer = inject(Renderer2);
   private readonly router = inject(Router);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   // Tabs
   activeTab:
@@ -182,6 +183,27 @@ export class Products implements OnInit {
     this.loadVariationsData();
     this.loadSerials();
     this.loadImages();
+  }
+
+  ngAfterViewInit(): void {
+    this.removeShellGutters();
+  }
+
+  /** Só visual: anula o padding do layout para o fundo ocupar 100% da largura e altura. */
+  @HostListener('window:resize')
+  removeShellGutters(): void {
+    const host = this.host.nativeElement;
+    const sides: [string, string][] = [['top', '--pad-t'], ['right', '--pad-r'], ['bottom', '--pad-b'], ['left', '--pad-l']];
+    for (const [side, prop] of sides) {
+      let el = host.parentElement;
+      let value = 0;
+      while (el && el !== document.body) {
+        const v = parseFloat(getComputedStyle(el).getPropertyValue(`padding-${side}`)) || 0;
+        if (v > 0) { value = v; break; }
+        el = el.parentElement;
+      }
+      host.style.setProperty(prop, `${value}px`);
+    }
   }
 
   syncTabWithRoute(): void {

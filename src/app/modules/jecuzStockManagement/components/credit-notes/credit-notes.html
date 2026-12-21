@@ -1,18 +1,18 @@
-﻿<div class="notas-page">
+﻿<div class="page">
   <div class="page-header">
     <div><h1>Notas de Crédito</h1><p>Gestão de devoluções e notas de crédito</p></div>
-    <button class="btn-primary" (click)="openModal()"><i class="bi bi-plus-lg"></i> Nova Nota</button>
+    <button type="button" class="btn-primary" (click)="openModal()"><i class="bi bi-plus-lg"></i> Nova Nota</button>
   </div>
   <div class="kpi-row">
-    <div class="kpi-card"><div class="kpi-icon c-blue"><i class="bi bi-file-earmark-x"></i></div><div><b>{{ totalNotes }}</b><span>Total Notas</span></div></div>
-    <div class="kpi-card"><div class="kpi-icon c-green"><i class="bi bi-cash-stack"></i></div><div><b>{{ formatCurrency(totalValue) }}</b><span>Valor Total</span></div></div>
-    <div class="kpi-card"><div class="kpi-icon c-orange"><i class="bi bi-check-circle"></i></div><div><b>{{ approvedNotes }}</b><span>Aprovadas</span></div></div>
-    <div class="kpi-card"><div class="kpi-icon c-pink"><i class="bi bi-clock"></i></div><div><b>{{ pendingNotes }}</b><span>Pendentes</span></div></div>
+    <div class="kpi-card"><div class="kpi-icon"><i class="bi bi-file-earmark-x"></i></div><div><b>{{ totalNotes }}</b><span>Total Notas</span></div></div>
+    <div class="kpi-card"><div class="kpi-icon alt"><i class="bi bi-cash-stack"></i></div><div><b>{{ formatCurrency(totalValue) }}</b><span>Valor Total</span></div></div>
+    <div class="kpi-card"><div class="kpi-icon"><i class="bi bi-check-circle"></i></div><div><b>{{ approvedNotes }}</b><span>Aprovadas</span></div></div>
+    <div class="kpi-card"><div class="kpi-icon muted"><i class="bi bi-clock"></i></div><div><b>{{ pendingNotes }}</b><span>Pendentes</span></div></div>
   </div>
   <div class="filters-bar">
     <div class="search-box"><i class="bi bi-search"></i><input type="text" placeholder="Buscar..." class="search-input" [(ngModel)]="searchTerm" (input)="applyFilters()"></div>
     <select class="filter-select" [(ngModel)]="statusFilter" (change)="applyFilters()"><option value="all">Todos Status</option><option value="approved">Aprovada</option><option value="pending">Pendente</option></select>
-    <button class="btn-clear" (click)="resetFilters()"><i class="bi bi-x-lg"></i> Limpar</button>
+    <button type="button" class="btn-clear" (click)="resetFilters()"><i class="bi bi-x-lg"></i> Limpar</button>
   </div>
   <div class="card">
     <div class="table-scroll">
@@ -22,7 +22,7 @@
           <tr *ngFor="let n of filteredNotes">
             <td><span class="code">{{ n.number }}</span></td><td>{{ n.invoiceNumber }}</td><td><b>{{ n.clientName }}</b></td><td>{{ n.date }}</td><td>{{ n.reason }}</td><td>{{ formatCurrency(n.total) }}</td>
             <td><span class="tg" [class.tg-ok]="n.status==='approved'" [class.tg-pen]="n.status==='pending'">{{ n.status === 'approved' ? 'Aprovada' : 'Pendente' }}</span></td>
-            <td><div class="actions"><button class="btn-icon" (click)="openModal(n)"><i class="bi bi-pencil"></i></button><button class="btn-icon" (click)="approve(n)" *ngIf="n.status==='pending'"><i class="bi bi-check-lg"></i></button><button class="btn-icon" (click)="deleteNote(n)"><i class="bi bi-trash"></i></button></div></td>
+            <td><div class="actions"><button type="button" class="btn-icon" title="Editar" (click)="openModal(n)"><i class="bi bi-pencil"></i></button><button type="button" class="btn-icon btn-success" title="Aprovar" (click)="approve(n)" *ngIf="n.status==='pending'"><i class="bi bi-check-lg"></i></button><button type="button" class="btn-icon btn-danger" title="Excluir" (click)="deleteNote(n)"><i class="bi bi-trash"></i></button></div></td>
           </tr>
         </tbody>
       </table>
@@ -31,24 +31,24 @@
 </div>
 
 <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
-  <div class="modal-container" (click)="$event.stopPropagation()">
-    <div class="modal-header"><h3>{{ isEditing ? 'Editar' : 'Nova' }} Nota de Crédito</h3><button class="modal-close" (click)="closeModal()">&times;</button></div>
+  <div class="modal-container modal-lg" (click)="$event.stopPropagation()">
+    <div class="modal-header"><h3><span class="icon-wrap"><i class="bi bi-file-earmark-text"></i></span>{{ isEditing ? 'Editar' : 'Nova' }} Nota de Crédito</h3><button type="button" class="modal-close" (click)="closeModal()" aria-label="Fechar"><i class="bi bi-x-lg"></i></button></div>
     <div class="modal-body">
       <div class="form-row"><div class="form-group"><label>Fatura</label><input type="text" class="form-input" [(ngModel)]="current.invoiceNumber"></div><div class="form-group"><label>Cliente</label><select class="form-input" [(ngModel)]="current.clientId" (change)="onClientSelect()"><option value="">Selecionar</option><option *ngFor="let c of clients" [value]="c.id">{{ c.name }}</option></select></div><div class="form-group"><label>Data</label><input type="date" class="form-input" [(ngModel)]="current.date"></div></div>
       <div class="form-row"><div class="form-group"><label>Motivo</label><select class="form-input" [(ngModel)]="current.reason"><option>Devolução</option><option>Produto Danificado</option><option>Erro Faturação</option></select></div><div class="form-group"><label>Status</label><select class="form-input" [(ngModel)]="current.status"><option value="pending">Pendente</option><option value="approved">Aprovada</option></select></div></div>
       <h4>Itens</h4>
-      <table class="tbl"><thead><tr><th>Produto</th><th>Qtd</th><th>Preço</th><th>Total</th><th></th></tr></thead><tbody>
+      <div class="modal-items-box"><table class="modal-tbl"><thead><tr><th>Produto</th><th>Qtd</th><th>Preço</th><th>Total</th><th></th></tr></thead><tbody>
         <tr *ngFor="let item of currentItems; let idx = index">
           <td><select class="form-input" [(ngModel)]="item.productCode" (change)="onProductSelect(item)"><option value="">Selecionar</option><option *ngFor="let p of products" [value]="p.code">{{ p.name }}</option></select></td>
-          <td><input type="number" class="form-input" [(ngModel)]="item.quantity" (input)="calculateTotals()" style="width:80px"></td>
+          <td><input type="number" class="form-input qty-input" [(ngModel)]="item.quantity" (input)="calculateTotals()"></td>
           <td>{{ formatCurrency(item.unitPrice) }}</td>
           <td>{{ formatCurrency(item.total) }}</td>
-          <td><button class="btn-icon" (click)="removeItem(idx)"><i class="bi bi-trash"></i></button></td>
+          <td><button type="button" class="btn-icon btn-danger" title="Excluir" (click)="removeItem(idx)"><i class="bi bi-trash"></i></button></td>
         </tr>
-      </tbody></table>
-      <button class="btn-primary" (click)="addItem()"><i class="bi bi-plus"></i> Adicionar Item</button>
+      </tbody></table></div>
+      <button type="button" class="btn-add-item" (click)="addItem()"><i class="bi bi-plus"></i> Adicionar Item</button>
       <div class="totals"><div><span>Subtotal</span><b>{{ formatCurrency(current.subtotal) }}</b></div><div><span>IVA (14%)</span><b>{{ formatCurrency(current.tax) }}</b></div><div class="grand"><span>Total</span><b>{{ formatCurrency(current.total) }}</b></div></div>
     </div>
-    <div class="modal-footer"><button class="btn-clear" (click)="closeModal()">Cancelar</button><button class="btn-primary" (click)="save()">Salvar</button></div>
+    <div class="modal-footer"><button type="button" class="btn-clear" (click)="closeModal()">Cancelar</button><button type="button" class="btn-primary" (click)="save()">Salvar</button></div>
   </div>
 </div>
